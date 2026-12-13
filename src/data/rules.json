@@ -1,0 +1,22 @@
+{
+  "basic": {
+    "W1": "Kabın kaç eş parçaya ayrıldığını bul. Dolu dilimleri tek tek say.",
+    "W2": "İki kabı da aynı büyüklükte dilimlere ayır. Dolu dilimleri birlikte say.",
+    "W3": "Depodaki boş bölmeleri say. Bir bölmenin kaç litre aldığına bak.",
+    "G1": "Parkın içindeki birim kareleri satır satır say.",
+    "G2": "Bir köşeden başla ve dış sınırdaki birim kenarları say.",
+    "G3": "Önce içerideki kareleri, sonra dış sınırdaki birim kenarları say.",
+    "M1": "Her ürünün adediyle birim fiyatını eşleştir. Ara toplamları birleştir.",
+    "M2": "Sepetin tutarından verilen paraya kadar sayarak farkı bul.",
+    "M3": "Fiyatı yüz eş parçaya ayırdığını düşün. İndirimden sonra kaç parça ödenir?"
+  },
+  "candidates": {
+    "add-both": "Pay ve paydayı ayrı ayrı toplamış olabilirsin. Önce dilimleri eşitle.",
+    "filled": "Dolu miktarı seçmiş olabilirsin. Boş bölmelere bak.",
+    "perimeter": "Çevreyi saymış olabilirsin. İçerideki karelere bak.",
+    "area": "Alanı saymış olabilirsin. Çit dış kenarlardan geçer.",
+    "cost": "Sepet tutarını seçmiş olabilirsin. Ödenenle arasındaki farkı bul.",
+    "payment": "Ödenen parayı seçmiş olabilirsin. Alışveriş tutarını çıkar.",
+    "discount": "İndirim tutarını bulmuş olabilirsin. Kalan fiyatı düşün."
+  }
+}
