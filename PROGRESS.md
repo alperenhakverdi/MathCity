@@ -1,8 +1,8 @@
 # MathCity v2.0 — İlerleme ve test raporu
 
-**13 Aralık 2026 · Aşama 1 onaylandı. Aşama 2'nin ilk oyun döngüsü çalışıyor. Görsel ve ek etkileşim kontrolleri sürüyor.**
+**13 Aralık 2026 · Aşama 1 onaylandı. Aşama 2 tamamlandı. Aşama 3 başlamadı ve ayrı onay bekliyor.**
 
-Kapsam [PLAN.md](PLAN.md), aşama koşulları [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), çalışma kuralları [AGENTS.md](AGENTS.md). Son doğrulanan uygulama commit'i `4495702`. Bu raporun kendi commit'i `git log -1 -- PROGRESS.md` ile bulunabilir.
+Kapsam [PLAN.md](PLAN.md), aşama koşulları [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), çalışma kuralları [AGENTS.md](AGENTS.md). Son doğrulanan uygulama commit'i `c49a02b`. Bu raporun kendi commit'i `git log -1 -- PROGRESS.md` ile bulunabilir.
 
 ## Aşama 0 — Gerçekleştirilen işler
 
@@ -119,3 +119,63 @@ V8 dal sayaçları city 34/34, math 128/128, missions 16/16, progress 16/16, rul
 ## Aşama 2 — Şehir ve su yönetimi
 
 Başlangıç noktası `720e69d`. İlk Playwright testi Aşama 1 ekranında Yeni oyun düğmesini bulamadı. Menü, öğretici, Phaser şehir sahnesi, su paneli, ev inşaatı ve rapor bağlandıktan sonra `npm.cmd run check` (972/972, 8 asset kimliği, 5 PNG, üretim derlemesi) ve `npm.cmd run test:e2e` (6/6) geçti. Zorunlu akışta yenilemeden sonra 200 altın, 50 XP, iki ev, iki rozet ve bir destekli görev doğrulandı.
+
+### Uygulama ve dosyalar
+
+- `d131e28` — `index.html`, `src/main.ts`, `src/game/BootScene.ts` ve `src/game/CityScene.ts` ile menü, öğretici, şehir, yerleştirme ve devam akışı bağlandı. Tek Phaser canvas menüde 320×160, şehirde 320×320. Harita 10×10 ve kamera sabit. Şehrin görsel ölçeği 1366×768'de 2×, diğer iki boyutta 1×. HTML düğmeler klavye, fare ve dokunma girişini alıyor. Modal açıkken arka plan etkin değil.
+- `src/ui/art.ts`, `src/style.css`, `src/clouds.svg`, `src/hills.svg` özgün arayüz şekillerini ve dekoru içeriyor. Kenney PNG dosyaları, manifest, lisanslar ve bağımlılıklar korundu. Park ve market noktaları pasif. Ev, fiyatını `src/domain/city.ts` içindeki mevcut fiyat tablosundan alıyor. Değişiklik tablonun dışa açılmasıyla sınırlı.
+- `src/ui/missionPanel.ts` dilim ve litre seçimini, ipucunu, gönderimi ve kapatmayı store üzerinden yürütüyor. Geçerli seçimi ve deneme bilgisini GameState sağlıyor. Ödül gösterimi geçişten önceki ve sonraki değerlerin farkını kullanıyor. `src/ui/report.ts` su görevlerinin yerel özetini ve kazanılan rozetleri gösteriyor.
+- `019b88d` — `tests/e2e/city.spec.ts` kapsamı genişledi. Küçük ekranda görev etiketi alttaki kareye 15 piksel taşıyordu. İnşaat sırasında veya altta ev olduğunda taşan etiket gizleniyor. Kullanılamayan noktalarda kilit gösteriliyor. Dokunarak noktanın hemen altına ev yerleştirme testi geçti.
+- `84e6693` — Şehir paneli ödül penceresi kapanana kadar eski XP değerini gösteriyordu. Artık doğru yanıt geçişinden hemen sonra yenileniyor. Yenilemede her zaman genel ipucunu açan panel için `src/app/store.ts` içindeki mevcut ipucu seçimi ortak bir fonksiyona çıkarıldı. Aynı görev, deneme ve seçim için aynı ipucu gösteriliyor. 844×390'da yanlış ve ipucu birlikteyken litre panelinin yüksekliği azaltıldı.
+- `c49a02b` — 800×600'de uzun W3 sorusu ikinci satıra geçince ipuçlu panelde iç kaydırma oluşuyordu. Yeterli alanda panel genişletildi. Gözlemsiz raporda 0 / 0 yerine çizgi gösterildi. Farklı paydalı W2 ile yedek ve iki sekme testleri eklendi.
+- `bbdf931` — `docs/stage2/` altında 37 ham PNG. Son koşudaki 37 dosyanın SHA-256 değerleri önceki incelenen çıktılarla eşleşti. Bu raporun commit'i `git log -1 -- PROGRESS.md` ile bulunabilir.
+
+### Son kontroller
+
+Windows, Node 24.11.1, npm 11.6.2, Phaser 3.90.0, Playwright Chromium 160.0.8195.19. Üretim build, localhost:4173, tek işçi, yeniden deneme yok. Sentetik test verisi. Son kontroller 13 Aralık 2026 tarihinde `c49a02b` uygulama sürümünde ayrı ayrı çalıştırıldı.
+
+| Komut | Sonuç |
+|---|---|
+| `npm.cmd run typecheck` | Strict TypeScript geçti |
+| `npm.cmd run check:assets` | 8 kimlik, 5 PNG doğrulandı |
+| `npm.cmd run test` | 8 dosyada 972/972 geçti |
+| `npm.cmd run test:coverage` | 972/972 geçti. Domain 253/253 dal, app 197/205, ölçülen tüm dosyalar 518/532 (%97,36) |
+| `npm.cmd run build` | Üretim derlemesi geçti |
+| `npm.cmd run test:e2e` | 5 önceki ve 11 yeni senaryo, 16/16 geçti (24,8 sn) |
+| `npm.cmd run check` | Tür, asset, 972 Vitest ve üretim derlemesi geçti |
+
+Altı domain modülünün her biri %100 dal kapsamına ulaştı. V8 dal sayıları city 34/34, math 128/128, missions 16/16, progress 16/16, rules 48/48, types 11/11. Ölçüm yapılandırması değişmedi. Arayüz ve Phaser, Playwright ile kontrol edildi. Eski testlerde, bağımlılıklarda, manifestte, doğrulanmış assetlerde ve kayıt şemasında değişiklik yok.
+
+### Yeniden üretme ve kabul
+
+Proje dizininde kurulum yoksa `npm.cmd ci` çalıştır. Ardından `npm.cmd run build` ve `npm.cmd run preview` ile [yerel oyunu](http://localhost:4173) aç. Kayıt aynı tarayıcı profili ve origin'e bağlı. Geliştirme sunucusu için `npm.cmd run dev` kullanılabilir. Playwright çalıştırmadan önce 4173 portunu serbest bırak.
+
+1. Yeni oyun → Şehre git → Su. İlk görevde üç dilimden ikisini seçip kontrol et. Bir geçerli yanlış kaydedilir. İpucu al ve tek dilime dön. Doğru cevap +100 altın ve +50 XP verir.
+2. Şehre dön → Ev inşa et → başlangıç evinin sağındaki boş kare. Yenile → Devam et → Gelişim raporu. Üç boyutta da **200 altın, 50 XP, bir yeni ev (toplam iki), İlk görev ve İlk inşaat rozetleri, bir destekli ve ipuçlu tamamlanma, 0/1 bağımsız** doğrulandı.
+3. Diğer testlerde W1'de farklı dilim konumları, W2'de 1/2 + 3/8 = 7/8 ve W3'te 84 litrelik 2/3 dolu depoya 28 L ekleme sınandı. 315 L örneğinde 135 L seçimi, ilgili ipucu ve görev yenilemeden sonra korundu. İki yanlışın ardından 9. görev W2, 10. görev W3 oldu.
+4. Boş gönderim ve litre sınır ihlali deneme sayılmadı. Çift gönderimde tek ödül, yeni pratikte yeni kimlik, açık ve kapalı yarım görev, ödül sonrası yenileme, yedek, sekme çakışması, yeni oyun onayı ve iptali doğrulandı. Dolu kare, yol, görev noktaları, sıfır bakiye, ücretsiz görev, klavye yön tuşları, dokunma ve öğretici arkasındaki haritaya tıklama sınandı.
+
+### Görsel inceleme
+
+Üç boyutta başlangıç, öğretici, şehir, su, ipucu, ödül, inşaat, devam ve rapor görüntüleri incelendi. Türkçe metin, seçim işaretleri, doluluk, hücre hizası ve kontrol alanları kontrol edildi. Son görüntülerde kırpılan kontrol veya eksik grafik görülmedi. Çekimlerde belge ve modal taşması da test edildi. W2 ve W3 örnekleri farklı görevlerden alınmıştır.
+
+| Görüntü | 1366×768 | 800×600 | 844×390 |
+|---|---|---|---|
+| Başlangıç | [PNG](docs/stage2/1366-start.png) | [PNG](docs/stage2/800-start.png) | [PNG](docs/stage2/844-start.png) |
+| Öğretici | [PNG](docs/stage2/1366-tutorial.png) | [PNG](docs/stage2/800-tutorial.png) | [PNG](docs/stage2/844-tutorial.png) |
+| Şehir | [PNG](docs/stage2/1366-city.png) | [PNG](docs/stage2/800-city.png) | [PNG](docs/stage2/844-city.png) |
+| Su seçimi (W1) | [PNG](docs/stage2/1366-water.png) | [PNG](docs/stage2/800-water.png) | [PNG](docs/stage2/844-water.png) |
+| İpucu | [PNG](docs/stage2/1366-hint.png) | [PNG](docs/stage2/800-hint.png) | [PNG](docs/stage2/844-hint.png) |
+| Ödül | [PNG](docs/stage2/1366-reward.png) | [PNG](docs/stage2/800-reward.png) | [PNG](docs/stage2/844-reward.png) |
+| Yerleştirme | [PNG](docs/stage2/1366-build.png) | [PNG](docs/stage2/800-build.png) | [PNG](docs/stage2/844-build.png) |
+| İnşa edilen ev | [PNG](docs/stage2/1366-built.png) | [PNG](docs/stage2/800-built.png) | [PNG](docs/stage2/844-built.png) |
+| Yeniden açılış | [PNG](docs/stage2/1366-resume.png) | [PNG](docs/stage2/800-resume.png) | [PNG](docs/stage2/844-resume.png) |
+| Gelişim raporu | [PNG](docs/stage2/1366-report.png) | [PNG](docs/stage2/800-report.png) | [PNG](docs/stage2/844-report.png) |
+| Su toplamı (W2) | [PNG](docs/stage2/1366-w2.png) | [PNG](docs/stage2/800-w2-hint.png) | [PNG](docs/stage2/844-w2.png) |
+| Litre (W3) | [PNG](docs/stage2/1366-w3.png) | [PNG](docs/stage2/800-w3-hint.png) | [PNG](docs/stage2/844-w3-hint.png) |
+
+Ek [350 XP şehir görüntüsü](docs/stage2/844-level3.png).
+
+### Açık konular ve sonraki aşama
+
+Bilinen kritik veya yüksek öncelikli Aşama 2 hatası yok. Vite büyük paket uyarısı ve terminalin renk uyarısı sürüyor. Ölçekler Chromium'da kontrol edildi. Dokunma Playwright emülasyonuyla sınandı, fiziksel telefon veya tablet provası yapılmadı. Öğrenme etkisine dair çıkarım yok. Park ve market oyunları Aşama 3 onayı bekliyor. Ayrıntılı ses ve efekt çalışmaları Aşama 4 kapsamında.
