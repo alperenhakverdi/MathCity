@@ -66,3 +66,4 @@ Kodlamadan önce [dokuz şablonun MEB eşleştirmesi](docs/MEB.md) kaydedildi. E
 - **1C** Önce matematik, sonra olası hata ipucu, konu önerisi, son beş ve tek kullanımlık destek. 6 yeni test, check 944/944, E2E 5/5.
 - **1D** 86 boş hücre, atomik inşaat, XP eşikleri, dört rozet, dolu şehir ve taşma. 5 yeni test, check 949/949, E2E 5/5.
 - **1E · geçişler** Kimlik, geçerli seçim, çift gönderim ve atomik tamamlama. 100 görevlik seri dahil 6 yeni test, check 955/955, E2E 5/5. Kayıt doğrulaması sırada.
+- **1E · kayıt** Ana kayıt ve yedek, bozulma, sürüm, kota, sekmeler, onaylı sıfırlama, bekleyen desteğin saklanması ve tüketimi. 12 yeni test, check 967/967, E2E 5/5.

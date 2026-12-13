@@ -1,0 +1,87 @@
+import { validCity } from '../domain/city'
+import { check, validTask } from '../domain/math'
+import { generate } from '../domain/missions'
+import { badges } from '../domain/progress'
+import { topics, type Topics, type TopicProgress } from '../domain/rules'
+import { integer, keys, record } from '../domain/types'
+import type { GameState } from './store'
+
+export const primaryKey = 'mathcity.primary'
+export const backupKey = 'mathcity.backup'
+export type StoragePort = Pick<Storage, 'getItem' | 'setItem'>
+
+function validRow(row: unknown): row is TopicProgress {
+  if (!record(row) || !keys(row, 'level', 'completed', 'independent', 'hinted', 'recent', 'pending') ||
+      !integer(row.completed) || !integer(row.independent, 0, row.completed) ||
+      !integer(row.hinted, 0, row.completed - row.independent) || typeof row.pending !== 'boolean' ||
+      !integer(row.level, 1, Math.min(3, Math.max(1, row.completed - 3))) ||
+      !Array.isArray(row.recent) || row.recent.length !== Math.min(5, row.completed) ||
+      !Array.from(row.recent).every(value => typeof value === 'boolean')) return false
+  const hits = row.recent.filter(Boolean).length
+  return hits <= row.independent && row.independent - hits <= row.completed - row.recent.length
+}
+
+function validTopics(rows: unknown): rows is Topics {
+  return record(rows) && keys(rows, ...topics) && topics.every(k => validRow(rows[k]))
+}
+
+function validMission(m: unknown, rows: Topics, id: number): boolean {
+  if (!record(m) || !keys(m, 'id', 'seed', 'topic', 'task', 'selection', 'wrong', 'hinted', 'open', 'easier') ||
+      m.id !== id || m.seed !== id || typeof m.open !== 'boolean' || !integer(m.wrong) ||
+      typeof m.hinted !== 'boolean' || typeof m.easier !== 'boolean' ||
+      (m.topic !== 'W' && m.topic !== 'G' && m.topic !== 'M') || !validTask(m.task)) return false
+  const row = rows[m.topic]
+  if ((m.wrong >= 2) !== row.pending || (row.pending && !m.hinted) ||
+      (m.wrong > 0 && m.selection === null)) return false
+  const level = m.easier && row.level > 1 ? (row.level === 3 ? 2 : 1) : row.level
+  const expected = generate(`${m.topic}${level}`, id)
+  const params = m.task
+  return Object.entries(expected).every(([key, value]) =>
+    JSON.stringify(Reflect.get(params, key)) === JSON.stringify(value)) &&
+    (m.selection === null || check(params, m.selection) !== 'invalid')
+}
+
+export function validSave(data: unknown): data is GameState {
+  if (!record(data) || !keys(data, 'schemaVersion', 'city', 'rows', 'badges', 'active', 'nextId',
+    'lastCompletedId', 'settings') || data.schemaVersion !== 1 || !validTopics(data.rows) ||
+    !integer(data.nextId, 1) || !integer(data.lastCompletedId, 0, data.nextId - 1) ||
+    !record(data.settings) || !keys(data.settings, 'mute', 'volume') ||
+    typeof data.settings.mute !== 'boolean' || !integer(data.settings.volume, 0, 100)) return false
+  const { rows, nextId, lastCompletedId, active } = data
+  const total = rows.W.completed + rows.G.completed + rows.M.completed
+  if (lastCompletedId < total || (total === 0) !== (lastCompletedId === 0) ||
+      !validCity(data.city, total) || JSON.stringify(data.badges) !== JSON.stringify(badges(data.city, rows))) return false
+  return active === null ? lastCompletedId === nextId - 1 :
+    lastCompletedId < nextId - 1 && validMission(active, rows, nextId - 1)
+}
+
+function parse(raw: string | null) {
+  if (raw === null) return null
+  try {
+    const value: unknown = JSON.parse(raw)
+    if (record(value) && typeof value.schemaVersion === 'number' && value.schemaVersion > 1) return 'newer'
+    return validSave(value) ? value : 'corrupt'
+  } catch {
+    return 'corrupt'
+  }
+}
+
+export function readSave(storage: StoragePort) {
+  const primary = parse(storage.getItem(primaryKey))
+  const backup = parse(storage.getItem(backupKey))
+  if (primary === 'newer' || backup === 'newer') return { status: 'newer' } as const
+  if (primary && primary !== 'corrupt') return { status: 'ready', state: primary } as const
+  if (backup && backup !== 'corrupt') return { status: 'backup', backup } as const
+  return { status: primary === null && backup === null ? 'empty' : 'corrupt' } as const
+}
+
+export function writeSave(storage: StoragePort, next: GameState, reset: boolean) {
+  const old = storage.getItem(primaryKey)
+  const previous = parse(old)
+  if (previous === 'newer' || parse(storage.getItem(backupKey)) === 'newer') return 'newer'
+  const json = JSON.stringify(next)
+  if (reset) storage.setItem(backupKey, json)
+  else if (old && previous && previous !== 'corrupt') storage.setItem(backupKey, old)
+  storage.setItem(primaryKey, json)
+  return 'ready'
+}

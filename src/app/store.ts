@@ -4,6 +4,7 @@ import { generate } from '../domain/missions'
 import { badges, reward, type Badge } from '../domain/progress'
 import { assess, basicHint, complete, initialTopics, takeLevel, topics, type Hint, type Topics } from '../domain/rules'
 import { integer, type Answer, type Task, type Topic, type Verdict } from '../domain/types'
+import { backupKey, primaryKey, readSave, writeSave, type StoragePort } from './save'
 
 export interface ActiveMission {
   id: number
@@ -14,6 +15,7 @@ export interface ActiveMission {
   open: boolean
   wrong: number
   hinted: boolean
+  easier: boolean
 }
 
 export interface GameState {
@@ -73,7 +75,8 @@ export function transition(state: GameState, action: GameAction): Result {
       const { level, row } = takeLevel(rows[topic])
       const task = generate(`${topic}${level}`, nextId)
       return change({ nextId: nextId + 1, rows: { ...rows, [topic]: row },
-        active: { topic, task, id: nextId, seed: nextId, open: true, selection: null, hinted: false, wrong: 0 } })
+        active: { topic, task, id: nextId, seed: nextId, open: true, selection: null,
+          hinted: false, wrong: 0, easier: rows[topic].pending } })
     }
   }
   if (!active?.open || active.id !== action.id) return reject
@@ -109,5 +112,72 @@ export function transition(state: GameState, action: GameAction): Result {
       }
     }
     default: return reject
+  }
+}
+
+const warnings = {
+  empty: '', ready: '',
+  backup: 'Ana kayıt okunamadı. Yedek geri yüklensin mi? Son işlemler eksik olabilir.',
+  corrupt: 'Geçerli kayıt yok. Yeni oyun önceki kaydı değiştirir.',
+  newer: 'Daha yeni kayıt sürümü bulundu. Yazma durduruldu.',
+  memory: 'Yalnız bellekte oynuyorsunuz. Yenilemede kaydedilmemiş ilerleme kaybolur.',
+  conflict: 'Diğer sekmede kayıt değişti. Tek sekmede yeniden yükleyin.',
+}
+
+export function createStore(
+  getStorage: () => StoragePort = () => window.localStorage,
+  events: EventTarget | undefined = typeof window === 'undefined' ? undefined : window,
+) {
+  let status: keyof typeof warnings
+  let state: GameState | null = null
+  let backup: GameState | null = null
+  try {
+    const loaded = readSave(getStorage())
+    status = loaded.status
+    if (loaded.status === 'ready') state = loaded.state
+    if (loaded.status === 'backup') backup = loaded.backup
+    if (loaded.status === 'empty') state = initialState()
+  } catch {
+    status = 'memory'
+    state = initialState()
+  }
+
+  function onStorage(event: Event) {
+    const { key } = event as StorageEvent
+    if (key === null || key === primaryKey || key === backupKey) status = 'conflict'
+  }
+  events?.addEventListener('storage', onStorage)
+
+  function commit(next: GameState, reset = false) {
+    if (status === 'newer' || status === 'conflict') return
+    if (status !== 'memory') {
+      try {
+        status = writeSave(getStorage(), next, reset)
+        if (status === 'newer') return
+      } catch {
+        status = 'memory'
+      }
+    }
+    state = next
+    backup = null
+  }
+
+  return {
+    get status() { return status },
+    get warning() { return warnings[status] },
+    snapshot: () => structuredClone(state),
+    dispose: () => events?.removeEventListener('storage', onStorage),
+    restore(confirmed: boolean) {
+      if (confirmed === true && status === 'backup' && backup) commit(backup)
+    },
+    reset(confirmed: boolean) {
+      if (confirmed === true) commit(initialState(), true)
+    },
+    dispatch(action: GameAction) {
+      if (!state || status === 'conflict' || status === 'newer') return { outcome: 'blocked' as const }
+      const result = transition(state, action)
+      if (result.state !== state) commit(result.state)
+      return { outcome: result.outcome, hint: result.hint }
+    },
   }
 }
