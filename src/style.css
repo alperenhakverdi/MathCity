@@ -200,6 +200,7 @@ dd { font-size: 23px; font-weight: 800; color: #0b6153 }
   .sources { margin-top: 4px }
   .gauge { height: 26px }
   #tank { margin: 7px auto; height: 64px }
+  dialog:has(#more) #tank { height: 50px }
   .actions { margin-top: 10px }
   .actions button { font-size: 16px; min-height: 40px; padding-block: 6px 9px }
   #feedback:not(:empty), #hint:not(:empty) { font-size: 14px; padding: 3px; margin-top: 5px }

@@ -127,7 +127,8 @@ function water() {
   }
   placing = false
   render()
-  waterPanel(dialog, store, () => { render(); button('water').focus() }, notify)
+  waterPanel(dialog, store, render, notify)
+  dialog.addEventListener('close', () => button('water').focus(), { once: true })
 }
 
 function pick(index: number) {

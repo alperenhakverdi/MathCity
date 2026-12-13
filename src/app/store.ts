@@ -49,6 +49,11 @@ export function initialState(): GameState {
     active: null, nextId: 1, lastCompletedId: 0, settings: { mute: false, volume: 100 } }
 }
 
+export function missionHint({ wrong, task, selection }: ActiveMission) {
+  const candidate = wrong === 1 ? assess(task, selection).hint : undefined
+  return candidate ?? basicHint(task.kind)
+}
+
 export function transition(state: GameState, action: GameAction): Result {
   const { active, rows, nextId } = state
   const reject: Result = { state, outcome: 'invalid' }
@@ -90,8 +95,7 @@ export function transition(state: GameState, action: GameAction): Result {
       return change({ active: { ...active, selection: structuredClone(action.answer as Answer) } })
     }
     case 'hint': {
-      const candidate = wrong === 1 ? assess(task, active.selection).hint : undefined
-      return { ...change({ active: { ...active, hinted: true } }), hint: candidate ?? basicHint(task.kind) }
+      return { ...change({ active: { ...active, hinted: true } }), hint: missionHint(active) }
     }
     case 'submit': {
       // An input event carries the attempt count visible when it was created.

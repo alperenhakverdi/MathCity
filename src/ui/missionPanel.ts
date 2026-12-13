@@ -1,6 +1,5 @@
-import type { ActiveMission, createStore } from '../app/store'
+import { missionHint, type ActiveMission, type createStore } from '../app/store'
 import { lcm, sliceCount } from '../domain/math'
-import { basicHint } from '../domain/rules'
 import { icon } from './art'
 
 function gauge(filled: number, divisions: number) {
@@ -21,7 +20,7 @@ function waterModel(t: ActiveMission['task']) {
       count: lcm(t.d1, t.d2),
     }
     case 'W3': return {
-      question: `${t.d * t.q} L deponun ${t.n}/${t.d} kadarı dolu. Kaç litre eklemelisin?`,
+      question: `${t.d * t.q} litrelik deponun ${t.n}/${t.d} kadarı dolu. Kaç litre eklemelisin?`,
       info: `Her bölme ${t.q} L. Mavi bölmeler depodaki suyu gösteriyor.`,
       count: t.d,
     }
@@ -29,7 +28,7 @@ function waterModel(t: ActiveMission['task']) {
   }
 }
 
-export function waterPanel(dialog: HTMLDialogElement, store: ReturnType<typeof createStore>, back: () => void,
+export function waterPanel(dialog: HTMLDialogElement, store: ReturnType<typeof createStore>, refresh: () => void,
   notify: () => void) {
   const before = store.snapshot()!
   const { task, id } = before.active!
@@ -97,7 +96,7 @@ export function waterPanel(dialog: HTMLDialogElement, store: ReturnType<typeof c
   function close() {
     store.dispatch({ type: 'close', id })
     dialog.close()
-    back()
+    notify()
   }
   dialog.oncancel = event => { event.preventDefault(); close() }
   el('close').onclick = close
@@ -124,13 +123,14 @@ export function waterPanel(dialog: HTMLDialogElement, store: ReturnType<typeof c
         break
       case 'correct': {
         const after = store.snapshot()!
+        refresh()
         dialog.innerHTML = `<div class="success">${icon('cup')}
           <h2 id="modal-title">Görev tamamlandı!</h2>
           <div class="rewards"><strong>${icon('coin')} +${after.city.coins - before.city.coins} altın</strong>
           <strong>${icon('star')} +${after.city.xp - before.city.xp} XP</strong></div>
           ${after.badges.length > before.badges.length ? '<p>Yeni bir rozet kazandın!</p>' : ''}
           <button class="gold">Şehre dön</button></div>`
-        const done = () => { dialog.close(); back() }
+        const done = () => dialog.close()
         dialog.oncancel = event => { event.preventDefault(); done() }
         const button = dialog.querySelector('button')!
         button.onclick = done
@@ -139,7 +139,7 @@ export function waterPanel(dialog: HTMLDialogElement, store: ReturnType<typeof c
       }
     }
   }
-  if (current().hinted) hint.textContent = basicHint(task.kind).text
+  if (current().hinted) hint.textContent = missionHint(current()).text
   paint()
   dialog.showModal()
 }
