@@ -37,36 +37,44 @@ async function capture(p: Page, screen: string) {
 }
 
 test('ses ilk jestten sonra başlar, üç dosya gerçekten oynar, sesler üst üste binmez', async ({ page: p }) => {
-  const played: string[] = []
   await p.addInitScript(() => {
+    const events: string[] = []
+    Object.defineProperty(window, 'playback', { get: () => events })
     document.addEventListener('playing', event => {
       const self = event.target
       if (self instanceof HTMLAudioElement) {
         const live = [...document.querySelectorAll('audio')].filter(a => !a.paused).length
-        console.log('playing', self.src.split('/').pop(), live)
+        events.push([document.visibilityState, self.src.split('/').pop(), live].join(' '))
       }
     }, true)
   })
-  p.on('console', msg => { if (msg.text().startsWith('playing ')) played.push(msg.text()) })
+  const played = () => p.evaluate(() => {
+    const host: Window & { playback?: string[] } = window
+    if (!host.playback) throw Error('Ses gözlemcisi kurulmadı')
+    return host.playback
+  })
   await p.goto('/')
+  await p.bringToFront()
   await expect(btn(p, 'Yeni oyun')).toBeEnabled()
-  expect(played).toEqual([])
+  await expect.poll(() => p.evaluate(() => document.visibilityState)).toBe('visible')
+  expect(await played()).toEqual([])
+  await expect(p.locator('audio')).toHaveCount(0)
   await btn(p, 'Yeni oyun').click()
-  await expect.poll(() => played).toContain('playing soundClick.ogg 1')
+  await expect.poll(played).toContain('visible soundClick.ogg 1')
   await expect(p.locator('audio[src$="soundClick.ogg"]')).toHaveJSProperty('ended', true)
   await btn(p, 'Şehre git').click()
   await btn(p, 'Ev inşa et').click()
   await field(p, 80).click()
-  await expect.poll(() => played).toContain('playing soundBuild.ogg 1')
+  await expect.poll(played).toContain('visible soundBuild.ogg 1')
   await expect(p.locator('audio[src$="soundBuild.ogg"]')).toHaveJSProperty('ended', true)
   await earn(p)
-  await expect.poll(() => played).toContain('playing soundSuccess.ogg 1')
+  await expect.poll(played).toContain('visible soundSuccess.ogg 1')
   await expect(p.locator('audio[src$="soundSuccess.ogg"]')).toHaveJSProperty('ended', true)
   await expect.poll(() => p.locator('audio').evaluateAll(items => items.every(el => {
     const clip = el as HTMLAudioElement
     return clip.paused && clip.played.length > 0 && clip.played.end(0) > 0
   }))).toBe(true)
-  expect(played.every(s => s.endsWith(' 1'))).toBe(true)
+  expect((await played()).every(s => s.endsWith(' 1'))).toBe(true)
 })
 
 test('menü ve şehir ses ayarları, sessizlik, yeni oyun ve yeniden yükleme', async ({ page: p }) => {
@@ -227,7 +235,22 @@ test('20 görev penceresi ve sahne dönüşlerinde tek canvas, sabit dinleyici v
   test.setTimeout(60000)
   await p.addInitScript(() => {
     const active = new Set<number>()
+    const repeats = new Set<number>()
     const host: Window = window
+    const schedule = host.setTimeout.bind(host)
+    const cancel = host.clearTimeout.bind(host)
+    // Market holds use one timeout at a time, including the initial delay.
+    host.setTimeout = (fn, delay, ...args) => {
+      if (typeof fn !== 'function' || ![360, 80, 24].includes(delay ?? 0)) return schedule(fn, delay, ...args)
+      const id = schedule(() => {
+        repeats.delete(id)
+        fn(...args)
+      }, delay)
+      repeats.add(id)
+      return id
+    }
+    host.clearTimeout = id => { if (id !== undefined) repeats.delete(id); cancel(id) }
+    Object.defineProperty(window, 'pendingRepeats', { get: () => repeats.size })
     const start = host.setInterval.bind(host)
     const stop = host.clearInterval.bind(host)
     host.setInterval = (fn, delay, ...args) => {
@@ -242,7 +265,7 @@ test('20 görev penceresi ve sahne dönüşlerinde tek canvas, sabit dinleyici v
   async function counts() {
     const { result } = await cdp.send('Runtime.evaluate', {
       includeCommandLineAPI: true, returnByValue: true,
-      expression: `[window.activeIntervals, ...[window,document,document.querySelector('dialog'),document.querySelector('canvas')]
+      expression: `[window.pendingRepeats, window.activeIntervals, ...[window,document,document.querySelector('dialog'),document.querySelector('canvas')]
         .map(o=>Object.values(getEventListeners(o)).flat().length)]`,
     })
     expect(result.type).toBe('object')
@@ -261,6 +284,7 @@ test('20 görev penceresi ve sahne dönüşlerinde tek canvas, sabit dinleyici v
   }
   await cycle()
   const baseline = await counts()
+  expect(baseline[0]).toBe(0)
   for (let i = 0; i < 20; i++) await cycle()
   expect(await counts()).toEqual(baseline)
   await expect(p.locator('canvas')).toHaveCount(1)
