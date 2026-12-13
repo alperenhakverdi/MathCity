@@ -1,6 +1,6 @@
 # MathCity v2.0 — İlerleme ve test raporu
 
-**13 Aralık 2026 · Aşama 1 tamamlandı. Aşama 2 başlamadı ve ayrı onay bekliyor.**
+**13 Aralık 2026 · Aşama 1 onaylandı. Aşama 2'nin ilk oyun döngüsü çalışıyor. Görsel ve ek etkileşim kontrolleri sürüyor.**
 
 Kapsam [PLAN.md](PLAN.md), aşama koşulları [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), çalışma kuralları [AGENTS.md](AGENTS.md). Son doğrulanan uygulama commit'i `4495702`. Bu raporun kendi commit'i `git log -1 -- PROGRESS.md` ile bulunabilir.
 
@@ -114,4 +114,8 @@ V8 dal sayaçları city 34/34, math 128/128, missions 16/16, progress 16/16, rul
 - Geçişten hemen önce ileri şemalı kayıt yazıldığında koruma çalışıyor fakat çağırana başarı dönüyordu. Yeni regresyon bunu yakaladı. İşlem artık engellendi sonucunu veriyor. Boş komutların hata fırlatması ve ilk yanlışta öneriyle gösterilen ipucunun karışması da giderildi.
 - Tarayıcı testinin ilk yüklemesinde paket adı betik kapsamında kalıyordu. Teste özel izole belgede görünür kılındı. Aşama 0 üretim sayfasına test arayüzü eklenmedi.
 - Bilinen kritik veya yüksek hata yok. Vite boyut ve terminal rengi uyarıları sürüyor. Linux CI çalıştırılmadı. Yedek önceki snapshot olduğundan son işlem kaybolabilir. RAM modunda yenileme kalıcılığı ve tamamen eşzamanlı sekmelerde atomiklik garanti edilmez.
-- Sonraki adım kullanıcı onayıyla Aşama 2'nin ilk oynanabilir su görevi döngüsüdür. Şu aşamada görsel oyun akışı ve gerçek öğrenme etkisi doğrulanmadı.
+- Aşama 1 sonunda görsel oyun akışı ve gerçek öğrenme etkisi doğrulanmadı.
+
+## Aşama 2 — Şehir ve su yönetimi
+
+Başlangıç noktası `720e69d`. İlk Playwright testi Aşama 1 ekranında Yeni oyun düğmesini bulamadı. Menü, öğretici, Phaser şehir sahnesi, su paneli, ev inşaatı ve rapor bağlandıktan sonra `npm.cmd run check` (972/972, 8 asset kimliği, 5 PNG, üretim derlemesi) ve `npm.cmd run test:e2e` (6/6) geçti. Zorunlu akışta yenilemeden sonra 200 altın, 50 XP, iki ev, iki rozet ve bir destekli görev doğrulandı.

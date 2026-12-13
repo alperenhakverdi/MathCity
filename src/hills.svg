@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 120" shape-rendering="crispEdges">
+  <defs>
+    <path id="pine" d="M0 0h3v5h3v5h3v4h-3v3h5v6H-8v-6h5v-3h-3v-4h3V5h3z"/>
+    <path id="grass" fill="#6ac25d" d="M0 0h2v2h2v-4h2v4h2v-2h2v4H0z"/>
+  </defs>
+  <path fill="#8fd5ce" d="M0 30h18v-7h15v-8h12V8h27v7h13v10h12v6h11v9h44v-6h14v-9h33v13h18v11h51v-7h23v-8h19v-9h16v-9h14V8h32v9h14v8h14v9h15v7h26v-6h18v-5h21v90H0Z"/>
+  <path fill="#66bcb0" d="M0 52h34v-7h34v6h19v7h38v-9h22v-7h37v7h24v9h79v-7h27v-5h42v8h29v6h28v-8h67v68H0Z"/>
+  <g fill="#459d83">
+    <use href="#pine" x="28" y="48"/><use href="#pine" x="43" y="40"/><use href="#pine" x="57" y="51"/>
+    <use href="#pine" x="114" y="57"/><use href="#pine" x="178" y="50"/><use href="#pine" x="195" y="48"/>
+    <use href="#pine" x="320" y="53"/><use href="#pine" x="398" y="46"/><use href="#pine" x="414" y="56"/>
+    <path d="M0 62h62v5h41v5h52v-7h83v5h85v-5h56v-4h27v5h44v-4h30v58H0Z"/>
+  </g>
+  <path fill="#78cd79" d="M0 80h22v-4h29v-4h39v5h36v7h58v-4h40v-5h84v-4h55v4h31v5h86v40H0Z"/>
+  <path fill="#9be16a" d="M0 85h46v5h49v6h55v4h55v-5h60v-5h83v4h58v-6h36v-3h38v35H0Z"/>
+  <use href="#grass" x="24" y="100"/><use href="#grass" x="66" y="109"/><use href="#grass" x="151" y="109"/>
+  <use href="#grass" x="318" y="99"/><use href="#grass" x="369" y="110"/><use href="#grass" x="420" y="98"/>
+</svg>

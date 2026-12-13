@@ -1,6 +1,6 @@
 import { integer, keys, record, type Level, type Topic } from './types'
 
-const prices = { house: 100, park: 150, market: 250 }
+export const prices = { house: 100, park: 150, market: 250 }
 export type Building = keyof typeof prices
 type Cell = Building | Topic | 'road' | null
 export interface City {

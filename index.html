@@ -8,10 +8,38 @@
   </head>
   <body>
     <main>
-      <h1>Math<span>City</span></h1>
-      <div id="preview" role="img" aria-label="Çimenlikte bir ev, park ve market ile önlerinden geçen yol"></div>
-      <p role="status">Görseller yükleniyor…</p>
+      <section id="start">
+        <h1 aria-label="MathCity"></h1>
+        <p class="tagline">Matematikle şehrini kur!</p>
+        <div id="preview" class="frame" role="img" aria-label="Çimenlikte bir ev, park ve market"></div>
+        <p id="loading" role="status">Görseller yükleniyor…</p>
+        <div class="actions">
+          <button id="resume" class="gold" hidden>Devam et</button>
+          <button id="new" disabled>Yeni oyun</button>
+        </div>
+      </section>
+      <section id="city" hidden>
+        <div id="board" class="frame">
+          <div id="map" aria-hidden="true"></div>
+          <div id="cells" role="group" aria-label="Şehir haritası"></div>
+        </div>
+        <aside class="paper">
+          <div class="bar">
+            <h2 id="level"></h2>
+            <button id="help" class="small" aria-label="Nasıl oynanır?">?</button>
+            <button id="home" class="small">Ana menü</button>
+          </div>
+          <div id="stats"></div>
+          <button id="water" class="blue"></button>
+          <button id="build" class="gold" aria-label="Ev inşa et"></button>
+          <button id="progress">Gelişim raporu</button>
+          <p id="notice" aria-live="polite"></p>
+        </aside>
+      </section>
+      <section id="report" class="paper" hidden></section>
+      <p id="warning" role="alert" hidden></p>
     </main>
+    <dialog aria-labelledby="modal-title"></dialog>
     <script type="module" src="./src/main.ts"></script>
   </body>
 </html>

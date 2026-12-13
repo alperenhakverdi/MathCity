@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 190" shape-rendering="crispEdges">
+  <defs>
+    <g id="cloud">
+      <path fill="#e2f8ff" d="M0 20V14H6V10H16V4H21V0H36V4H41V12H52V16H59V20Z"/>
+      <path fill="#fffef0" d="M0 16V12H6V9H16V4H21V0H36V4H41V10H52V14H59V16H30V18H13V16Z"/>
+    </g>
+  </defs>
+  <use href="#cloud" x="20" y="30"/>
+  <use href="#cloud" x="295" y="116"/>
+  <use href="#cloud" transform="translate(355 15) scale(.6)"/>
+  <use href="#cloud" transform="translate(104 155) scale(.7)"/>
+  <path fill="#fff" d="M160 25h2v3h3v2h-3v3h-2v-3h-3v-2h3zM391 93h2v2h-2zM53 117h2v2h-2zM270 59h2v2h-2z"/>
+</svg>

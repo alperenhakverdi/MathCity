@@ -4,13 +4,18 @@ import manifest from '../data/assets.json'
 const images = manifest.assets.filter(item => item.type === 'image')
 
 export class BootScene extends Phaser.Scene {
+  constructor(private ready: () => void) {
+    super('boot')
+  }
+
   preload() {
     for (const item of images) {
-      if (item.path) this.load.image(item.id, import.meta.env.BASE_URL + 'assets/' + item.path)
+      if (item.path && !this.textures.exists(item.id)) this.load.image(item.id, import.meta.env.BASE_URL + 'assets/' + item.path)
     }
   }
 
   create() {
+    this.scale.resize(320, 160)
     const status = document.querySelector('[role=status]')!
     if (images.some(item => item.path && !this.textures.exists(item.id))) {
       status.textContent = 'Görseller yüklenemedi. Sayfayı yenileyin.'
@@ -46,6 +51,8 @@ export class BootScene extends Phaser.Scene {
     }
     this.game.events.once(Phaser.Core.Events.POST_RENDER, () => {
       status.textContent = 'Görseller hazır'
+      status.classList.add('sr-only')
+      this.ready()
     })
   }
 }
