@@ -12,7 +12,7 @@ export function showReport(container: HTMLElement, state: GameState, back: () =>
     <h3>${icon('water')} Su yönetimi</h3>
     <dl>
       <div><dt>Tamamlanan</dt><dd id="completed">${w.completed}</dd></div>
-      <div><dt>İlk denemede ipucusuz</dt><dd id="independent">${w.independent} / ${w.completed}</dd></div>
+      <div><dt>İlk denemede ipucusuz</dt><dd id="independent">${w.completed ? w.independent + ' / ' + w.completed : '—'}</dd></div>
       <div><dt>Destekli</dt><dd id="supported">${w.completed - w.independent}</dd></div>
       <div><dt>İpucu kullanılan</dt><dd id="hinted">${w.hinted}</dd></div>
     </dl>
