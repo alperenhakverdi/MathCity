@@ -61,3 +61,4 @@ Aşama 0 kapsamında bilinen kritik veya yüksek hata yok. Vite, Phaser içeren 
 ## Aşama 1
 
 Kodlamadan önce [dokuz şablonun MEB eşleştirmesi](docs/MEB.md) kaydedildi. Eğitimsel etkinlik ve 2027 yarışma uygunluğu doğrulanmadı.
+- **1A** Dokuz doğrulayıcı, güvenli kesirler ve geometri. 9 yeni test, check 28/28, E2E 5/5.
