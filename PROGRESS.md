@@ -1,8 +1,8 @@
 # MathCity v2.0 — İlerleme ve test raporu
 
-**13 Aralık 2026 · Aşama 0 onaylandı. Aşama 1 sürüyor.**
+**13 Aralık 2026 · Aşama 1 tamamlandı. Aşama 2 başlamadı ve ayrı onay bekliyor.**
 
-Kapsam [PLAN.md](PLAN.md), aşama koşulları [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), çalışma kuralları [AGENTS.md](AGENTS.md). Son doğrulanan uygulama ve kanıt commit'i `8c22205`. Bu raporun kendi commit'i `git log -1 -- PROGRESS.md` ile bulunabilir.
+Kapsam [PLAN.md](PLAN.md), aşama koşulları [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), çalışma kuralları [AGENTS.md](AGENTS.md). Son doğrulanan uygulama commit'i `4495702`. Bu raporun kendi commit'i `git log -1 -- PROGRESS.md` ile bulunabilir.
 
 ## Aşama 0 — Gerçekleştirilen işler
 
@@ -69,3 +69,49 @@ Kodlamadan önce [dokuz şablonun MEB eşleştirmesi](docs/MEB.md) kaydedildi. E
 - **1E · kayıt** Ana kayıt ve yedek, bozulma, sürüm, kota, sekmeler, onaylı sıfırlama, bekleyen desteğin saklanması ve tüketimi. 12 yeni test, check 967/967, E2E 5/5.
 - **1E · tarayıcı** Yalıtılmış Chromium belgesinde gerçek yenileme ve sekmeler ile yazma anındaki ileri sürüm koruması. 2 yeni test, check 969/969, E2E 5/5. Kapsam app modüllerine genişletildi, domain dosyası başına %90 dal eşiği etkin.
 - **1E · sınırlar** Boş komut, önerilen/açılmış ipucu ayrımı ve genel 800 L hesabı için regresyonlar. 24 hedefli test, check 972/972, E2E 5/5.
+
+### Aşama 1 kabul raporu — 13 Aralık 2026
+
+Windows 11 Pro, Node 24.11.1, npm 11.6.2 ve Chromium 160.0.8195.19 kullanıldı. Bağımlılıklar, lockfile, Phaser sahnesi, giriş noktası, arayüz, assetler ve Aşama 0 testleri değişmedi. Vitest kapsamına src/app eklendi. Her domain dosyasında dal eşiği %90. Kapsam dışında bırakılan yeni modül yok.
+
+| Commit | Değişiklik |
+|---|---|
+| a434be6 | docs/MEB.md ve ilerleme kaydı |
+| 043a28b | src/domain/types.ts, math.ts ve tests/unit/math.test.ts |
+| 3a1060d | missions.ts, tests/solve.ts ve missions.test.ts |
+| d3def25 | rules.ts, src/data/rules.json ve rules.test.ts |
+| 4f4f003 | city.ts, progress.ts ve city.test.ts |
+| 2bd37bf | src/app/store.ts ve tests/integration/store.test.ts |
+| c5903c5 | src/app/save.ts, store bağlantısı ve save.test.ts |
+| 5e83de9 | browser.test.ts, ileri sürüm regresyonu ve vite.config.ts kapsam ayarları |
+| 4495702 | Komut güvenliği, ipucu, kapasite ve ilgili regresyonlar |
+
+#### Matematik ve davranış kanıtları
+
+- W1 için tüm 15 parametre çifti, W2 için 784 pozitif basit kesir çifti arasından geçerli 166 çift ve 1.408 dilim sayısı karşılaştırması, W3 için 1.148 parametre üçlüsü sınandı. 800 L örneği üretim alanı dışında yalnız genel hesap testinde kullanıldı.
+- 6×6 içinde 441 farklı dikdörtgenin her biri 3 × 25 hedefle karşılaştırıldı. Beklenen alan hücre, çevre açık kenar sayımıyla bulundu. 33.075 karşılaştırmaya ek olarak kopuk, delikli, yinelenen ve sınır dışı seçimler reddedildi.
+- M1 tek ürün için 130 fiyat-adet çifti, çoklu sepet örnekleri ve 450 TL üst sınırı, M2 için 2.028 ödeme kombinasyonu, M3 için 20 indirim kombinasyonu. M1 çok ürünlü sepetlerin tüm Kartezyen çarpımı taranmadı.
+- 9 × 100 sabit seed bağımsız çözümle değerlendirildi. Son beş, ipucu, iki yanlış, aynı konuya dönüş, tek kullanımlık destek ve 100 ardışık pratikte benzersiz kimlik ve ödül sınandı.
+- Kimlik yeni görev oluşturulurken ayrılır ve seed olarak kullanılır. Seçimler sıfır tabanlı dilim veya hücre indisleriyle, tutarlar kuruşla taşınır. Gönderim aktif kimlik ve görünür yanlış deneme sayısını içerir. İlk yanlışta öneri, ipucu açıldığında veya ikinci yanlışta destek kaydedilir. Kapanmış görev yeniden açılmadan gönderim kabul edilmez.
+- Bellek içi depolama taklidiyle bozulma, kota, erişim engeli, yedek, ileri sürüm ve reset sınandı. Ayrıca izole Chromium belgesinde gerçek LocalStorage, sayfa yenileme, ikinci sekme olayı ve ödül sonrası yenileme doğrulandı. Test için Vite yalnız bellekte paket üretti, üretim kodunda durum açığa çıkarılmadı.
+
+#### Son komutlar
+
+| Komut | Sonuç |
+|---|---|
+| `npm.cmd run typecheck` | Strict TypeScript geçti |
+| `npm.cmd run check:assets` | 8 kimlik, 5 PNG doğrulandı |
+| `npm.cmd run test` | 8 dosya, 972/972. 19 eski ve 953 yeni test |
+| `npm.cmd run test:coverage` | 972/972. Domain 253/253 dal, app 197/205, tüm ölçülen dosyalar 518/532 |
+| `npm.cmd run build` | Üretim derlemesi geçti |
+| `npm.cmd run test:e2e` | Üretim açılışı, eksik yol, ses çözümü 5/5 |
+| `npm.cmd run check` | Tür, asset, Vitest ve üretim derlemesi geçti |
+
+V8 dal sayaçları city 34/34, math 128/128, missions 16/16, progress 16/16, rules 48/48, types 11/11, save 104/105, store 93/100 ve asset kontrolü 68/74. Kapsam tüm olası girdilerin sınandığını göstermez. Son koşularda atlama veya yeniden deneme yok. Üç açılış ekran görüntüsünün SHA-256 değerleri önceki kanıtlarla eşleşti.
+
+#### Giderilen ve açık konular
+
+- Geçişten hemen önce ileri şemalı kayıt yazıldığında koruma çalışıyor fakat çağırana başarı dönüyordu. Yeni regresyon bunu yakaladı. İşlem artık engellendi sonucunu veriyor. Boş komutların hata fırlatması ve ilk yanlışta öneriyle gösterilen ipucunun karışması da giderildi.
+- Tarayıcı testinin ilk yüklemesinde paket adı betik kapsamında kalıyordu. Teste özel izole belgede görünür kılındı. Aşama 0 üretim sayfasına test arayüzü eklenmedi.
+- Bilinen kritik veya yüksek hata yok. Vite boyut ve terminal rengi uyarıları sürüyor. Linux CI çalıştırılmadı. Yedek önceki snapshot olduğundan son işlem kaybolabilir. RAM modunda yenileme kalıcılığı ve tamamen eşzamanlı sekmelerde atomiklik garanti edilmez.
+- Sonraki adım kullanıcı onayıyla Aşama 2'nin ilk oynanabilir su görevi döngüsüdür. Şu aşamada görsel oyun akışı ve gerçek öğrenme etkisi doğrulanmadı.
