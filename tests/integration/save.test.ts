@@ -242,3 +242,14 @@ it('parkı temizlemek denemeyi silmez, boş seçim yenilemede de geçersizdir', 
   reloaded.dispatch({ type: 'open', topic: 'M', replaceId: 1 })
   expect(reloaded.dispatch({ type: 'clearPark', id: 2 }).outcome).toBe('invalid')
 })
+
+it('yeni şehir önceki ses tercihini hem ana kayıtta hem yedekte korur', () => {
+  const f = fixture()
+  const store = f.load()
+  store.dispatch({ type: 'settings', mute: true, volume: 40 })
+  store.dispatch({ type: 'open', topic: 'G' })
+  store.reset(true)
+  const expected = { ...initialState(), settings: { mute: true, volume: 40 } }
+  expect(f.load().snapshot()).toEqual(expected)
+  expect(JSON.parse(f.data.get(backupKey)!)).toEqual(expected)
+})

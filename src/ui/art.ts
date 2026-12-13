@@ -1,5 +1,8 @@
 // Tiny inline glyphs for the title and controls. Game textures come from the manifest.
 const shapes = {
+  speaker: '<path fill="#194763" d="M1 6h3V4h2V2h3v12H6v-2H4v-2H1zM11 5h2v6h-2zM14 3h2v10h-2z"/>',
+  muted: '<path fill="#194763" d="M1 6h3V4h2V2h3v12H6v-2H4v-2H1z"/><path stroke="#bb3824" stroke-width="2" d="M11 6l4 4m-4 0 4-4"/>',
+  home: '<path fill="#16425d" d="M1 7h2V5h2V3h2V1h2v2h2v2h2v2h2v2h-2v6H9v-5H7v5H3V9H1z"/>',
   water: '<path fill="#2194db" d="M7 1h2v2h2v3h2v3h1v4h-2v2H4v-2H2V9h1V6h2V3h2z"/><path fill="#92eeff" d="M7 4h2v2H7v2H6v3h2v2H5v-2H4V8h1V6h2z"/>',
   coin: '<path fill="#eb9417" d="M5 1h6v2h2v2h2v6h-2v2h-2v2H5v-2H3v-2H1V5h2V3h2z"/><path fill="#ffdc47" d="M5 2h6v2h2v7h-2v2H5v-2H3V4h2z"/><path fill="#fffaad" d="M5 3h5v2H6v2H4V4h1z"/><path fill="#ed951d" d="M7 6h2v5H7z"/>',
   star: '<path fill="#ffcc3a" d="M7 1h2v2h1v3h5v2h-2v2h-2v2h1v3h-2v-1H8v-1H7v1H5v1H3v-3h1v-2H2V8H1V6h5V3h1z"/><path fill="#fff4a9" d="M7 4h1v4H4V7h3z"/>',

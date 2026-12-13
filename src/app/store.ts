@@ -182,7 +182,11 @@ export function createStore(
       if (confirmed === true && status === 'backup' && backup) commit(backup)
     },
     reset(confirmed: boolean) {
-      if (confirmed === true) commit(initialState(), true)
+      if (confirmed === true) {
+        const fresh = initialState()
+        if (state) fresh.settings = state.settings
+        commit(fresh, true)
+      }
     },
     dispatch(action: GameAction) {
       if (!state || status === 'conflict' || status === 'newer') return { outcome: 'blocked' as const }

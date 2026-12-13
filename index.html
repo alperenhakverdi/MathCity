@@ -16,6 +16,7 @@
         <div class="actions">
           <button id="resume" class="gold" hidden>Devam et</button>
           <button id="new" disabled>Yeni oyun</button>
+          <button class="sound" aria-label="Ses ayarları" disabled></button>
         </div>
       </section>
       <section id="city" hidden>
@@ -26,8 +27,9 @@
         <aside class="paper">
           <div class="bar">
             <h2 id="level"></h2>
+            <button class="small sound" aria-label="Ses ayarları"></button>
             <button id="help" class="small" aria-label="Nasıl oynanır?">?</button>
-            <button id="home" class="small">Ana menü</button>
+            <button id="home" class="small" aria-label="Ana menü" title="Ana menü"></button>
           </div>
           <div id="stats"></div>
           <div class="choices" role="group" aria-label="Görevler">
@@ -47,6 +49,7 @@
       <section id="report" class="paper" hidden></section>
       <p id="warning" role="alert" hidden></p>
     </main>
+    <p id="audioWarning" aria-live="polite" hidden></p>
     <dialog aria-labelledby="modal-title"></dialog>
     <script type="module" src="./src/main.ts"></script>
   </body>

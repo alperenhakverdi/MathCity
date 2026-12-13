@@ -1,6 +1,6 @@
 # MathCity v2.0 — İlerleme ve test raporu
 
-**14 Aralık 2026 · Aşama 2 onaylandı. Aşama 3 tamamlandı. Aşama 4 başlamadı ve ayrı onay bekliyor.**
+**14 Aralık 2026 · Aşama 3 onaylandı. Aşama 4 görsel kalite ve erişilebilirlik çalışmaları sürüyor.**
 
 Kapsam [PLAN.md](PLAN.md), aşama koşulları [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), çalışma kuralları [AGENTS.md](AGENTS.md). Son doğrulanan uygulama commit'i `a674347`. Bu raporun kendi commit'i `git log -1 -- PROGRESS.md` ile bulunabilir.
 
@@ -250,3 +250,7 @@ V8 dal sayaçları city 34/34, math 128/128, missions 16/16, progress 16/16, rul
 Kurulum gerekiyorsa `npm.cmd ci`. Proje dizininde `npm.cmd run build` ve `npm.cmd run preview` çalıştırıp [yerel oyunu](http://localhost:4173) aç. E2E için önce 4173 portunu boşalt.
 
 Aşama 3 için bilinen kritik veya yüksek öncelikli hata yok. Vite büyük JS parçası uyarısı (1.235,91 kB, gzip 335,13 kB) ve terminal renk uyarısı sürüyor. Dokunma Chromium emülasyonunda doğrulandı. Fiziksel cihaz ve ses provası yapılmadı. Aşama 4 için yeni onay gerekiyor.
+
+## Aşama 4 — Görsel kalite ve erişim
+
+Başlangıç `89c600a`. Üretim kontrolünde 26/26 Playwright geçti. [Geliştirme öncesi inceleme](docs/stage4/REVIEW.md) `d2611c5` ile kaydedildi. Yardım ve harita odağı, ses ayarları ve yeni şehir başlatırken tercihlerin korunması için regresyonlar eklendi. İlk ara kontrolde 974 Vitest ve ses/odak için 5 Playwright testi geçti. Kısa tıklama sesinin diğer efektleri kesmesi önlendi. Chromium'da her efekt için oynatma başlangıcı, ilerlemesi ve bitişi doğrulandı.

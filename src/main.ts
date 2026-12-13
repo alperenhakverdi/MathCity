@@ -3,6 +3,7 @@ import { createStore } from './app/store'
 import { level, prices, unlocked, unlockXP, type Building } from './domain/city'
 import { BootScene } from './game/BootScene'
 import { CityScene } from './game/CityScene'
+import { createAudio } from './game/audio'
 import { icon, tile, title } from './ui/art'
 import { topics } from './domain/rules'
 import type { Topic } from './domain/types'
@@ -16,6 +17,9 @@ const byId = (id: string) => document.getElementById(id)!
 const button = (id: string) => byId(id) as HTMLButtonElement
 const dialog = document.querySelector('dialog')!
 const board = byId('cells')
+const audio = createAudio(byId('audioWarning'))
+const soundButtons = document.querySelectorAll<HTMLButtonElement>('button.sound')
+let freshVisit = store.status === 'empty'
 const city = new CityScene(() => state().city)
 const buildings = ['house', 'park', 'market'] as const
 const labels = { house: 'Ev', park: 'Park', market: 'Market' }
@@ -26,6 +30,53 @@ let playing = false
 let cursor = 11
 
 byId('start').querySelector('h1')!.innerHTML = title()
+button('home').innerHTML = icon('home')
+document.addEventListener('click', event => {
+  if (!event.isTrusted || !(event.target instanceof Element)) return
+  const item = event.target.closest('button')
+  const settings = store.snapshot()?.settings
+  if (!settings || !item || item.disabled) return
+  audio.enable(settings)
+  if (!item.matches('#check,#mute,.placing .empty')) audio.play('soundClick')
+}, true)
+
+function syncSound() {
+  const settings = store.snapshot()?.settings
+  if (settings) audio.configure(settings)
+  for (const b of soundButtons) {
+    b.disabled = !settings
+    b.innerHTML = icon(settings?.mute || settings?.volume === 0 ? 'muted' : 'speaker')
+    b.title = 'Ses ayarları'
+  }
+}
+
+for (const opener of soundButtons) opener.onclick = () => {
+  const settings = state().settings
+  message('Ses ayarları', `<div class="mix">
+    <button id="mute"></button>
+    <div><label for="volume">Ses düzeyi</label> <b id="percent"></b></div>
+    <input id="volume" type="range" min="0" max="100" step="10" value="${settings.volume}">
+  </div>`, 'Tamam', () => opener.focus())
+  const slider = byId('volume') as HTMLInputElement
+  function paintSound() {
+    const { mute, volume } = state().settings
+    button('mute').innerHTML = icon(mute ? 'muted' : 'speaker') + (mute ? 'Sesi aç' : 'Sessize al')
+    button('mute').setAttribute('aria-pressed', String(mute))
+    byId('percent').textContent = '%' + volume
+  }
+  function save(mute: boolean) {
+    store.dispatch({ type: 'settings', mute, volume: slider.valueAsNumber })
+    notify()
+    if (slider.isConnected) {
+      syncSound()
+      paintSound()
+      audio.play('soundClick')
+    }
+  }
+  slider.oninput = () => save(state().settings.mute)
+  button('mute').onclick = () => save(!state().settings.mute)
+  paintSound()
+}
 const game = new Phaser.Game({
   type: Phaser.CANVAS,
   parent: 'preview',
@@ -56,6 +107,7 @@ function notify() {
 window.addEventListener('storage', () => { if (store.status === 'conflict') notify() })
 
 function menuReady() {
+  syncSound()
   const resume = button('resume')
   resume.hidden = !['ready', 'backup'].includes(store.status) && !(store.status === 'memory' && playing)
   resume.textContent = store.status === 'backup' ? 'Yedeği geri yükle' : 'Devam et'
@@ -75,17 +127,19 @@ function message(heading: string, content: string, label: string, accept: () => 
   dialog.showModal()
 }
 
-function tutorial() {
+function tutorial(first: boolean) {
   message('Şehrine hoş geldin!', `<div class="steps">
     <p>${icon('water')} Su, park veya market görevini seç.</p>
     <p>${icon('coin')} Görevleri çözerek altın ve XP kazan.</p>
-    <p>${tile('house')} Bir yapı seç ve boş kareye yerleştir.</p></div>`, 'Şehre git', () => button('water').focus())
+    <p>${tile('house')} Bir yapı seç ve boş kareye yerleştir.</p></div>`, 'Şehre git', () => button(first ? 'water' : 'help').focus())
 }
 
 function enter(fresh: boolean) {
   notify()
   if (dialog.open) return
   playing = true
+  freshVisit = false
+  syncSound()
   screen('city')
   game.scene.stop('boot')
   byId('map').append(game.canvas)
@@ -93,14 +147,14 @@ function enter(fresh: boolean) {
   cursor = 11
   placing = null
   render()
-  if (fresh) tutorial()
+  if (fresh) tutorial(true)
   else if (state().active?.open) openTask(state().active!.topic)
   else button('water').focus()
 }
 
 button('new').onclick = () => {
   const begin = () => { store.reset(true); enter(true) }
-  if (store.status === 'empty' || (store.status === 'memory' && !playing)) begin()
+  if (freshVisit || (store.status === 'memory' && !playing)) begin()
   else message('Yeni oyun başlatılsın mı?', '<p>Önceki şehir ve ilerlemen silinecek.</p>', 'Yeni oyun başlat', begin, true)
 }
 button('resume').onclick = () => {
@@ -115,7 +169,7 @@ button('home').onclick = () => {
   menuReady()
   button('resume').focus()
 }
-button('help').onclick = tutorial
+button('help').onclick = () => tutorial(false)
 button('progress').onclick = () => {
   screen('report')
   showReport(byId('report'), state(), () => {
@@ -139,8 +193,12 @@ function openTask(topic: Topic, replaceId?: number) {
   }
   placing = null
   render()
-  missionPanel(dialog, store, render, notify)
-  dialog.addEventListener('close', () => button(tasks[topic]).focus(), { once: true })
+  const opener = document.activeElement
+  if (!(opener instanceof HTMLButtonElement && opener.closest('#city'))) button(tasks[topic]).focus()
+  missionPanel(dialog, store, () => {
+    render()
+    audio.play('soundSuccess')
+  }, notify)
 }
 
 function pick(index: number) {
@@ -152,11 +210,14 @@ function pick(index: number) {
   }
   const result = store.dispatch({ type: 'build', x: index % 10, y: Math.floor(index / 10), building: placing })
   notify()
-  const name = labels[placing]
+  const building = placing
+  const name = labels[building]
   if (result.outcome === 'ok') {
     placing = null
     city.draw()
     render(`${name} hazır! Şehrine yeni bir yapı ekledin.`)
+    button(building).focus()
+    audio.play('soundBuild')
   } else {
     render(cell === null ? 'Altının yetersiz. Bir görev çözerek altın kazan.' : `Buraya ${name.toLowerCase()} yapılamaz. Boş bir kare seç.`)
   }
