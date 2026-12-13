@@ -1,0 +1,147 @@
+{
+  "packs": {
+    "tiny-city": {
+      "sourceURL": "https://kenney.nl/assets/tiny-city",
+      "license": "CC0-1.0",
+      "licenseSha256": "6e840200e1f9038bc1f3417326a87eccc4fc90f39a29e4e0995e7121c6aab27e",
+      "archiveSha256": "c20fa416e2eddeb4597da59dd15e321a58ce0a1797a9f84d39d2eb7305ffcf47"
+    },
+    "tiny-town": {
+      "sourceURL": "https://kenney.nl/assets/tiny-town",
+      "license": "CC0-1.0",
+      "licenseSha256": "c483c167cc3bdfe17c15f957ff847d409f64d81b410b28783636cf3b2b7814c5",
+      "archiveSha256": "9768692dccff1d706408a5aedd6ca4f6cd1409506cbc84cb2f862919764be977"
+    },
+    "interface-sounds": {
+      "sourceURL": "https://kenney.nl/assets/interface-sounds",
+      "license": "CC0-1.0",
+      "licenseSha256": "f7966c773bbed0eca6a9c75081c44a178b38eae112724dbb5fdfbd4192d118a9",
+      "archiveSha256": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232"
+    }
+  },
+  "assets": [
+    {
+      "id": "ground",
+      "type": "image",
+      "path": "ground.png",
+      "required": true,
+      "width": 32,
+      "height": 32,
+      "pack": "tiny-town",
+      "originals": {
+        "Tiles/tile_0000.png": "d4c692ef80ee97b3395b885ae07020d42a106683ff3650df240f8e972bd5a041",
+        "Tiles/tile_0001.png": "cf3b3df8669e621af90944fb3155b15f13adf203dda464e6149d7318f3660713"
+      },
+      "sha256": "b7c5a8f5cedfbcce45228fc5784be84d0fcd383eab45568f49f9d725fe58911b"
+    },
+    {
+      "id": "road",
+      "type": "image",
+      "path": "road.png",
+      "required": true,
+      "width": 32,
+      "height": 32,
+      "pack": "tiny-city",
+      "originals": {
+        "Tiles/tile_0064.png": "806493c4da3b08aa36103edda8165f888ec50529d7a8ba2de98e7705f5bc0637",
+        "Tiles/tile_0063.png": "ad45bbf5536504e460ff3e5692248e181d59a0906591630c4a60360c7a40e5bc",
+        "Tiles/tile_0076.png": "4819745264f45d076c2dc7f746b8f987ff1bb49cfd58464f97903e2c246fb46b",
+        "Tiles/tile_0075.png": "62984772dd0e7988bd55ac5f9d6a8198cf6f1dd0adaa27489683b8962e83eb96"
+      },
+      "sha256": "d5b1f09aa2b209423d0d648bdb0f546be794b4eb98c9c670bfa9ec3a2725de97"
+    },
+    {
+      "id": "house",
+      "type": "image",
+      "path": "house.png",
+      "required": true,
+      "width": 32,
+      "height": 32,
+      "pack": "tiny-town",
+      "originals": {
+        "Tiles/tile_0052.png": "1ef23eadba9701c44658f19569d6f27322d497ef5c03c4b5dd9dfe793091be53",
+        "Tiles/tile_0054.png": "0681770aa287aececae7838587b8305579c6fd655f4bc0951a2027a60ae09c8a",
+        "Tiles/tile_0064.png": "79c68a61e262de5f9895e8d82133b01d492acc2ce2037f5fb751a0c8cfbfffe9",
+        "Tiles/tile_0066.png": "8c622e9280a72751ff2131cdbeb4913b83cc723b86580c05b1cb35d64ed7f624",
+        "Tiles/tile_0072.png": "ff633e7a44d17849da050def1d96ebd431aa05147ac96938c3c5e1286d66b646",
+        "Tiles/tile_0084.png": "a652e2b1fbf1cff607f83db9c810a9fa65c794c55bebef5cb07658d960b6b219",
+        "Tiles/tile_0085.png": "7ca5d76ab45b5aa9be4f19c9953e3bee4b64822642f47a4c9b8bd3f94ab6f737",
+        "Tiles/tile_0075.png": "5c455ecf2c89e5bf6884cd02f63b3ecef79ea9669092ebfe3ac08933252ed0ff"
+      },
+      "sha256": "540da57182492a3e6961a6c1a04d0dacec10a8f4faeacf84357747e8f437137e"
+    },
+    {
+      "id": "park",
+      "type": "image",
+      "path": "park.png",
+      "required": true,
+      "width": 32,
+      "height": 32,
+      "pack": "tiny-town",
+      "originals": {
+        "Tiles/tile_0012.png": "e1b87cceac398679e30d7cd4feecf4f40b8104515c255ed2d8e4fd4f868bb35c",
+        "Tiles/tile_0014.png": "1209e77e92dc55b0c6aab326ccf714a6f48fdb8ca447c77aea779b1c95e4d41e",
+        "Tiles/tile_0036.png": "87f81fe427117ff6fcee2cf40c1b30688e7bcea78cc2933c7354c9d985ffffac",
+        "Tiles/tile_0038.png": "6bd82dfc79a21d7eeeacaaa9e6094be415b7a5d2190183ae28bc6ad764623255",
+        "Tiles/tile_0004.png": "5de3dff614fb984dedcbfb7551d13a984f66d5a0a835df3048b51bc7cfddba57",
+        "Tiles/tile_0005.png": "5c09569d7e0351146e194d9beb7b573e0869978334cc9e093a57dea8705e81da",
+        "Tiles/tile_0029.png": "0d55333ffe4c1d3be705978bdf1c176a871c25a6bde232dfba5c359b1a433294"
+      },
+      "sha256": "999f780af1728795283ca8aa79b256bc342b3b39fc29bbf73c502cc319775605"
+    },
+    {
+      "id": "market",
+      "type": "image",
+      "path": "market.png",
+      "required": true,
+      "width": 32,
+      "height": 32,
+      "pack": "tiny-city",
+      "originals": {
+        "Tiles/tile_0006.png": "65670a4b9215adc588cb328d9106af745baad1fdf6223aede20b88d792960d16",
+        "Tiles/tile_0008.png": "07587fbf1885fb61516e164a3d492564399b0f427648efca092631e612fef3ae",
+        "Tiles/tile_0054.png": "622e9b4e07866f4f37a896aa527bd4058c1564f48c833ee6620eb550fe5a7e9a",
+        "Tiles/tile_0056.png": "721fe71cfbc652a479fee8559aa3870c4fc487f7b5d3a90de0888b9b96d39961",
+        "Tiles/tile_0057.png": "97f3ac40c42490517d41f792e75f42f3c9fc986d7dc40f058321b9c83e2b8c26",
+        "Tiles/tile_0059.png": "000d7467ba9b1f7751b224ce059f444ae641361fba1d56950810e8d687aa42d1",
+        "Tiles/tile_0091.png": "775e519eed5c941100c0b03439f84b11dde671bd4a7a71021eb6881f2d129e41",
+        "Tiles/tile_0092.png": "1fb0f074406869bf4cda17efd35900e609770e2bd43c64b5eebd644e5d14ca4a",
+        "Tiles/tile_0038.png": "52a2fb0930e1de9c91f15a1b294da34010cbe914f37ec7039326304cd081bd7d"
+      },
+      "sha256": "88519ac0131d0bee2c722385fb6fa6ba90db410ee91d9d6b3796d1c5d2a0d17b"
+    },
+    {
+      "id": "soundClick",
+      "type": "audio",
+      "path": "soundClick.ogg",
+      "required": false,
+      "pack": "interface-sounds",
+      "originals": {
+        "Audio/click_001.ogg": "ccfb7fa0cccdd9faec0eb16033c732b1e308d139d80f799161495d58f7adcdb9"
+      },
+      "sha256": "ccfb7fa0cccdd9faec0eb16033c732b1e308d139d80f799161495d58f7adcdb9"
+    },
+    {
+      "id": "soundSuccess",
+      "type": "audio",
+      "path": "soundSuccess.ogg",
+      "required": false,
+      "pack": "interface-sounds",
+      "originals": {
+        "Audio/confirmation_002.ogg": "33b17a9a9a2397c62b285c52c33a907fdffb476909c99e42dde603f6a7a8b12c"
+      },
+      "sha256": "33b17a9a9a2397c62b285c52c33a907fdffb476909c99e42dde603f6a7a8b12c"
+    },
+    {
+      "id": "soundBuild",
+      "type": "audio",
+      "path": "soundBuild.ogg",
+      "required": false,
+      "pack": "interface-sounds",
+      "originals": {
+        "Audio/drop_002.ogg": "4ac4d1cef7e936965cbf795852ca2020300b9e2ba7daa59f2bf4f1f7bf416218"
+      },
+      "sha256": "4ac4d1cef7e936965cbf795852ca2020300b9e2ba7daa59f2bf4f1f7bf416218"
+    }
+  ]
+}
