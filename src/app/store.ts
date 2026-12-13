@@ -149,17 +149,18 @@ export function createStore(
   events?.addEventListener('storage', onStorage)
 
   function commit(next: GameState, reset = false) {
-    if (status === 'newer' || status === 'conflict') return
+    if (status === 'newer' || status === 'conflict') return false
     if (status !== 'memory') {
       try {
         status = writeSave(getStorage(), next, reset)
-        if (status === 'newer') return
+        if (status === 'newer') return false
       } catch {
         status = 'memory'
       }
     }
     state = next
     backup = null
+    return true
   }
 
   return {
@@ -176,7 +177,7 @@ export function createStore(
     dispatch(action: GameAction) {
       if (!state || status === 'conflict' || status === 'newer') return { outcome: 'blocked' as const }
       const result = transition(state, action)
-      if (result.state !== state) commit(result.state)
+      if (result.state !== state && !commit(result.state)) return { outcome: 'blocked' as const }
       return { outcome: result.outcome, hint: result.hint }
     },
   }

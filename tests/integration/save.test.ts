@@ -166,6 +166,15 @@ it.each([primaryKey, backupKey])('yazma hatasında önceki ana kayıt ve RAM kor
   expect(f.load().snapshot()!.city.coins).toBe(200)
 })
 
+it('yazmadan hemen önce ileri sürüm belirirse yanlış başarı bildirimi üretmez', () => {
+  const f = fixture()
+  const s = f.load()
+  f.data.set(primaryKey, '{"schemaVersion":9}')
+  expect(s.dispatch({ type: 'open', topic: 'M' }).outcome).toBe('blocked')
+  expect(s.status).toBe('newer')
+  expect(f.data.get(primaryKey)).toBe('{"schemaVersion":9}')
+})
+
 it('depolama erişimi engelliyken bellekten oynanır', () => {
   const s = createStore(() => { throw new Error('disabled') })
   expect(s.status).toBe('memory')
