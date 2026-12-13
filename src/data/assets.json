@@ -43,12 +43,11 @@
       "height": 32,
       "pack": "tiny-city",
       "originals": {
-        "Tiles/tile_0064.png": "806493c4da3b08aa36103edda8165f888ec50529d7a8ba2de98e7705f5bc0637",
         "Tiles/tile_0063.png": "ad45bbf5536504e460ff3e5692248e181d59a0906591630c4a60360c7a40e5bc",
-        "Tiles/tile_0076.png": "4819745264f45d076c2dc7f746b8f987ff1bb49cfd58464f97903e2c246fb46b",
-        "Tiles/tile_0075.png": "62984772dd0e7988bd55ac5f9d6a8198cf6f1dd0adaa27489683b8962e83eb96"
+        "Tiles/tile_0075.png": "62984772dd0e7988bd55ac5f9d6a8198cf6f1dd0adaa27489683b8962e83eb96",
+        "Tiles/tile_0064.png": "806493c4da3b08aa36103edda8165f888ec50529d7a8ba2de98e7705f5bc0637"
       },
-      "sha256": "d5b1f09aa2b209423d0d648bdb0f546be794b4eb98c9c670bfa9ec3a2725de97"
+      "sha256": "eeb41c11242a02419556e77cdb65df0a89ac188f85d9d06e69eb03b2c594fe1c"
     },
     {
       "id": "house",

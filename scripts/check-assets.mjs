@@ -30,6 +30,7 @@ export function checkFiles({ packs, assets }) {
   const images = []
   const warnings = []
   const pending = new Set([...visuals, ...effects])
+  const files = new Set()
   for (const name of ['tiny-city', 'tiny-town', 'interface-sounds']) {
     const pack = packs[name]
     const license = readExact('docs/licenses/' + name + '.txt')
@@ -52,6 +53,8 @@ export function checkFiles({ packs, assets }) {
     if (!(image ? ['tiny-city', 'tiny-town'].includes(pack) : pack === 'interface-sounds') ||
         !digest.test(sha256) || !/^[\w-]+\.(png|ogg)$/.test(path) ||
         !path.endsWith(image ? '.png' : '.ogg')) throw Error('Geçersiz kaynak ' + id)
+    if (files.has(path)) throw Error('Tekrarlı çıktı dosyası ' + path)
+    files.add(path)
     const originals = Object.entries(item.originals)
     if (!originals.length) throw Error('Kaynak parçası yok ' + id)
     for (const [original, expected] of originals) {

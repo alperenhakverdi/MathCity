@@ -30,11 +30,25 @@ for (const [width, height] of [[1366, 768], [800, 600], [844, 390]] as const) {
     expect(bounds!.x).toBeGreaterThanOrEqual(0)
     expect(bounds!.width % 320).toBe(0)
     expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(height)
+    const drawn = await canvas.evaluate(element => {
+      const context = (element as HTMLCanvasElement).getContext('2d')!
+      return [64, 160, 256].map(x => {
+        const tile = context.getImageData(x - 16, 64, 32, 32)
+        return new Set(new Uint32Array(tile.data.buffer)).size
+      })
+    })
+    for (const colors of drawn) expect(colors).toBeGreaterThan(5)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
     await page.screenshot({ path: `test-results/boot-${width}.png` })
     expect(errors).toEqual([])
   })
 }
+
+test('zorunlu yol görseli yüklenemezse başarı bildirmez', async ({ page }) => {
+  await page.route('**/assets/road.png', route => route.abort())
+  await page.goto('/')
+  await expect(page.getByRole('status')).toHaveText('Görseller yüklenemedi. Sayfayı yenileyin.')
+})
 
 test('üç seçili efekt yerel build üzerinden çözülebilir', async ({ page }) => {
   await page.goto('/')

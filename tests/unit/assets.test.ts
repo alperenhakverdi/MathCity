@@ -37,6 +37,11 @@ describe('Kenney kaynak sözleşmesi', () => {
     expect(() => checkFiles(withGround({ id: 'road' }))).toThrow()
   })
 
+  it('farklı kimliklere aynı çıktı dosyasının bağlanmasını engeller', () => {
+    const road = manifest.assets.find(a => a.id === 'road')!
+    expect(() => checkFiles(withGround({ ...road, id: 'ground' }))).toThrow(/dosya/i)
+  })
+
   it('kaynağı ve özgün lisansı zorunlu tutar', () => {
     const copy = structuredClone(manifest)
     const pack = copy.packs['tiny-city']
