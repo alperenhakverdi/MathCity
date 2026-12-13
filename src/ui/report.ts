@@ -1,8 +1,12 @@
 import type { GameState } from '../app/store'
 import { recommend, report, topics } from '../domain/rules'
-import { icon, tile } from './art'
+import { badgeNames, icon, tile } from './art'
+import type { Badge } from '../domain/progress'
 
-const badges = { first: 'İlk görev', builder: 'İlk inşaat', all: 'Üç görev türü', city: 'Küçük şehir' }
+const badges = ['first', 'builder', 'all', 'city'] as const
+const medals: Record<Badge, string> = {
+  first: icon('star'), builder: tile('house'), all: icon('chart'), city: icon('cup'),
+}
 const names = { W: 'Su', G: 'Park', M: 'Market' }
 
 export function showReport(container: HTMLElement, state: GameState, back: () => void) {
@@ -33,7 +37,13 @@ export function showReport(container: HTMLElement, state: GameState, back: () =>
     <p><b>B</b> Bağımsız · İlk denemede ipucusuz doğru &nbsp; <b>D</b> Destekli · İpucu veya ek deneme</p>
     <p id="advice"><strong>Öneri · ${names[advice.topic]}</strong> ${advice.reason}</p>
     <h3>${icon('cup')} ${state.badges.length} / 4 rozet</h3>
-    <div class="recent">${state.badges.map(key => `<span class="earned">${badges[key]}</span>`).join('') || 'İlk rozetin için bir görev tamamla.'}</div>`
+    <div class="medals">${badges.map(key => {
+      const earned = state.badges.includes(key)
+      return `<div class="${earned ? 'earned' : 'locked'}">
+        ${earned ? medals[key] : icon('lock')}
+        <span class="sr-only">${earned ? 'Kazanıldı' : 'Kilitli'}</span>
+        ${badgeNames[key]}</div>`
+    }).join('')}</div>`
   const button = container.querySelector('button')!
   button.onclick = back
   button.focus()

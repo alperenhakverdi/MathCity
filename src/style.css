@@ -349,3 +349,136 @@ aside .bar { gap: 7px }
 .mix input { width: 100%; accent-color: #147666; min-height: 38px; cursor: pointer }
 .mix input:focus-visible { outline: 3px solid #8738be }
 #audioWarning { position: fixed; bottom: 3px; left: 3px; padding: 5px 12px; background: #fff3c9; color: #583414; border-radius: 8px; font-size: 13px; pointer-events: none }
+
+/* The town uses the same navy outlines, honey-coloured wood and cream as the menu. */
+body { background: linear-gradient(#58b8f4, #a8edff 42%, #fff3c4 83%) }
+.frame {
+  background: #f0a34d !important;
+  box-shadow: inset 0 3px #ffed9f, inset 0 -4px #b36133, 0 6px var(--ink), 0 13px #22486442;
+}
+#start .tagline {
+  width: fit-content; margin-inline: auto; padding: 3px 28px 5px;
+  background: #165574; color: #fff7ce;
+  clip-path: polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%);
+}
+h1 { position: relative }
+h1::before, h1::after {
+  content: ""; position: absolute; top: 36%; left: -10%;
+  width: 7%; aspect-ratio: 1; background: #ffed78;
+  clip-path: polygon(40% 0,60% 0,60% 32%,100% 32%,100% 66%,60% 66%,60% 100%,40% 100%,40% 66%,0 66%,0 32%,40% 32%);
+}
+h1::after { left: 103%; background: white; top: 49% }
+#start .gold { --face: #ffda50; --base: #e88619 }
+#start button.sound { background: #e9fcff }
+#start .actions { gap: 16px }
+#board::before, #board::after {
+  content: ""; position: absolute; width: 10px; height: 10px;
+  left: -4px; top: -4px; background: #ffe193; border: 3px solid var(--ink);
+  border-radius: 4px; pointer-events: none;
+}
+#board::after { top: auto; left: auto; bottom: -4px; right: -4px }
+aside.paper { width: 362px; gap: 12px; padding: 16px 18px 20px; border-radius: 14px }
+aside .bar {
+  margin: -16px -18px 0; padding: 10px 14px 14px;
+  background: #164963; color: white; border-radius: 9px 9px 0 0;
+  box-shadow: inset 0 -5px #0e344e;
+}
+aside .bar button { border-color: #092b41; box-shadow: inset 0 -3px #beddea, 0 3px #092b41 }
+#level { font-size: 24px; color: #fff4c7 }
+#stats { padding: 0; gap: 8px; font-size: 18px; background: none }
+#stats span {
+  flex: 1; padding: 7px 2px; background: #ffebac; color: #704013;
+  box-shadow: inset 0 -3px #eac36c; border-radius: 7px;
+}
+#stats span + span { background: #d7ebff; color: #134679; box-shadow: inset 0 -3px #abcde3 }
+#growth { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #184e5e }
+#xp { flex: 1; height: 16px; background: #254761; border: 2px solid #163148; border-radius: 6px; overflow: hidden }
+#xp i { display: block; height: 100%; background: linear-gradient(#b3fc95 25%,#58de83 25% 75%,#33a57a 75%) }
+.groupTitle {
+  display: flex; align-items: center; gap: 8px; font-size: 15px; color: #75502a; letter-spacing: .5px;
+}
+.groupTitle::before, .groupTitle::after { content: ""; flex: 1; height: 2px; background: #ebd7a7 }
+.choices { gap: 8px }
+.choices button { font-size: 16px; gap: 4px; min-height: 68px }
+.choices .sprite, .choices .icon { width: 32px; height: 32px }
+.choices .lock { width: 14px; height: 14px; filter: none; margin-right: 3px }
+.construction small { font-weight: 800 }
+.construction button:disabled .sprite { filter: grayscale(.85); opacity: .68 }
+#progress { background: #e7f8f4; --base: #aedfd2; margin-top: 4px }
+#notice { display: grid; align-content: center; min-height: 36px; line-height: 1.25; font-size: 14px }
+#cells button:is(.W,.G,.M):enabled { cursor: pointer }
+#cells button > :is(.sprite,.icon) { border-color: #13334b; outline: 2px solid #fff4b2 }
+#cells .W span { background: #075383 }
+#cells span { font-weight: 800; top: 95% }
+#cells .pop { position: absolute; inset: 0; background-size: cover; pointer-events: none; image-rendering: pixelated }
+#cells .pop img { position: static; border: none; width: 100%; height: 100%; padding: 0; background: none; border-radius: 0; box-shadow: none; transform-origin: bottom center }
+@keyframes rise { 0%, 65%, 100% { translate: 0 0 } 82% { translate: 0 -4px } }
+@keyframes place { from { transform: scale(.55) } 72% { transform: scale(1.07) } to { transform: scale(1) } }
+@keyframes levelUp { from { transform: scale(.7); opacity: .4 } 66% { transform: scale(1.06) } to { transform: scale(1) } }
+@property --gain { syntax: '<integer>'; inherits: false; initial-value: 0 }
+.gain { --gain: var(--amount); counter-reset: earned var(--gain) }
+.gain::before { content: '+' counter(earned) }
+@keyframes count { from { --gain: 0 } to { --gain: var(--amount) } }
+@media (prefers-reduced-motion: no-preference) {
+  #cells:not(.placing) button > :is(.sprite,.icon) { animation: rise 3s ease-in-out infinite }
+  #cells:not(.placing) .G > .sprite { animation-delay: .32s }
+  #cells:not(.placing) .M > .sprite { animation-delay: .64s }
+  body:has(dialog[open]) #cells button > :is(.sprite,.icon) { animation-play-state: paused }
+  #cells .pop img { animation: place 200ms ease-out }
+  .gain { animation: count 400ms ease-out }
+  .celebrate { animation: levelUp 600ms ease-out }
+}
+.celebrate { background: #165574; color: #ffed95; border-radius: 8px; font-size: 20px; font-weight: 900; padding: 9px; margin-top: 10px }
+.success > .icon { filter: drop-shadow(0 4px #934630) }
+.success h2 { color: #096252 }
+.rewards strong { padding: 10px 16px; border-radius: 9px; background: #ffe398; font-variant-numeric: tabular-nums }
+.rewards strong + strong { background: #c8ecff }
+#report .bar { color: #0c5660 }
+#report thead { background: #18455b; color: white }
+#report th:first-child { border-radius: 8px 0 0 8px }
+#report tr > :last-child { border-radius: 0 8px 8px 0 }
+#report tbody tr:first-child { background: #d6f3ff }
+#report tbody tr:last-child { background: #ffe7ce }
+.medals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 14px; font-weight: 800 }
+.medals div { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 2px; border-radius: 10px }
+.medals .earned { border: 2px solid #c18024; box-shadow: inset 0 -3px #efbb5a }
+.medals .locked { background: #eef0ed; border: 2px dashed #8a9ba5; color: #415567 }
+#report .recent { gap: 3px }
+#report td span { border: 1px solid #619683 }
+#report td .assist { border-style: dashed; border-color: #3b6a9d }
+@media (max-height: 680px) {
+  aside.paper { gap: 8px }
+  .groupTitle { font-size: 14px }
+  .choices button { gap: 2px }
+  .choices .sprite, .choices .water { width: 26px; height: 26px }
+  .success > .icon { width: 56px; height: 56px; margin: 6px }
+  .rewards { margin: 12px 0 }
+  .success button { margin: 10px 0 4px }
+}
+@media (max-height: 470px) and (min-width: 720px) {
+  #start .tagline { padding-block: 1px }
+  #city { gap: 16px }
+  aside.paper { width: 380px; gap: 6px; padding: 8px 12px 10px; grid-template-columns: 1fr 1fr }
+  aside > * { grid-column: 1 / -1 }
+  aside .bar { margin: -8px -12px 0; padding: 4px 10px 8px }
+  #stats span { padding-block: 4px; font-size: 16px }
+  #stats .icon { width: 19px; height: 19px }
+  .groupTitle { display: none }
+  .choices button { min-height: 43px; font-size: 14px; padding: 5px 1px 7px; gap: 3px; flex-flow: row wrap }
+  .construction button { display: grid; grid-template-columns: 30px auto; gap: 0; align-content: center }
+  .construction .sprite { grid-row: span 2 }
+  .construction small { font-size: 12px }
+  #progress { min-height: 40px }
+  #notice { font-size: 13px; min-height: 32px }
+  .medals div { padding: 3px 2px }
+  .medals .icon, .medals .sprite { width: 20px; height: 20px }
+  #report table { font-size: 13px }
+  #report td, #report th { padding: 1px 4px }
+  .success > .icon { width: 44px; height: 44px }
+  .success button { min-height: 42px }
+}
+@media (max-width: 719px) {
+  aside.paper { width: min(350px, 95vw) }
+  .medals { grid-template-columns: 1fr 1fr }
+  h1::before, h1::after { display: none }
+}

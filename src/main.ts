@@ -4,7 +4,7 @@ import { level, prices, unlocked, unlockXP, type Building } from './domain/city'
 import { BootScene } from './game/BootScene'
 import { CityScene } from './game/CityScene'
 import { createAudio } from './game/audio'
-import { icon, tile, title } from './ui/art'
+import { icon, levelNames, tile, title } from './ui/art'
 import { topics } from './domain/rules'
 import type { Topic } from './domain/types'
 import { missionPanel } from './ui/missionPanel'
@@ -87,6 +87,7 @@ const game = new Phaser.Game({
 })
 
 function screen(id: string) {
+  board.querySelector('.pop')?.remove()
   for (const name of ['start', 'city', 'report']) byId(name).hidden = id !== name
 }
 
@@ -216,6 +217,15 @@ function pick(index: number) {
     placing = null
     city.draw()
     render(`${name} hazır! Şehrine yeni bir yapı ekledin.`)
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const pop = document.createElement('div')
+      pop.className = 'pop'
+      pop.style.backgroundImage = `url("${import.meta.env.BASE_URL}assets/ground.png")`
+      pop.innerHTML = tile(building)
+      board.children[index]!.append(pop)
+      pop.onanimationend = () => pop.remove()
+      pop.addEventListener('animationcancel', () => pop.remove())
+    }
     button(building).focus()
     audio.play('soundBuild')
   } else {
@@ -248,7 +258,15 @@ for (let i = 0; i < 100; i++) {
 
 function render(note = '') {
   const { city: map, active } = state()
-  byId('level').textContent = ['Köy', 'Kasaba', 'Küçük şehir'][level(map.xp) - 1]!
+  const rank = level(map.xp)
+  byId('level').textContent = levelNames[rank - 1]!
+  const target = rank === 1 ? unlockXP.park : unlockXP.market
+  const xp = byId('xp')
+  xp.setAttribute('aria-valuemax', String(target))
+  xp.setAttribute('aria-valuenow', String(Math.min(map.xp, target)))
+  xp.querySelector('i')!.style.width = Math.min(100, map.xp / target * 100) + '%'
+  byId('growth').querySelector('span')!.textContent = rank === 3 ? 'En yüksek seviye' :
+    `${levelNames[rank]} için ${target - map.xp} XP`
   byId('stats').innerHTML = `<span>${icon('coin')} ${map.coins} altın</span><span>${icon('star')} ${map.xp} XP</span>`
   for (const topic of topics) {
     const item = button(tasks[topic])
@@ -263,13 +281,14 @@ function render(note = '') {
     const selected = placing === type
     item.disabled = !unlocked(type, map.xp)
     const cost = item.disabled ? unlockXP[type] + ' XP' : prices[type] + ' altın'
-    item.innerHTML = `<span>${selected ? 'İptal' : labels[type]}</span><small>${cost}</small>`
+    item.innerHTML = `${tile(type)}<span>${selected ? 'İptal' : labels[type]}</span>
+      <small>${item.disabled ? icon('lock') : ''}${cost}</small>`
     item.setAttribute('aria-label', selected ? 'İnşaatı iptal et' : labels[type] + ' inşa et')
     item.setAttribute('aria-pressed', String(selected))
   }
   button('progress').innerHTML = icon('chart') + 'Gelişim raporu'
   byId('notice').textContent = note || (placing ? `${labels[placing]} için boş bir kare seç. Oklar ve Enter ile de yerleştirebilirsin.`
-    : active ? `${names[active.topic]} görevine ↩ ile dönebilirsin.` : 'Üst sıradan görev, alt sıradan yapı seç.')
+    : active ? `${names[active.topic]} görevine ↩ ile dönebilirsin.` : 'Görev çöz, altın kazan, şehrini büyüt!')
   board.classList.toggle('placing', !!placing)
   if (!placing) cursor = 11
   const cellNames = { ...labels, road: 'Yol', W: 'Su görevi', G: 'Park görevi', M: 'Market görevi' }

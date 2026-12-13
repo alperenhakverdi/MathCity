@@ -1,6 +1,7 @@
 import { missionHint, type ActiveMission, type createStore } from '../app/store'
 import { lcm, sliceCount } from '../domain/math'
-import { icon, tile } from './art'
+import { badgeNames, icon, levelNames, tile } from './art'
+import { level } from '../domain/city'
 import { park } from './park'
 import { market } from './market'
 
@@ -148,11 +149,17 @@ export function missionPanel(dialog: HTMLDialogElement, store: ReturnType<typeof
       case 'correct': {
         const after = store.snapshot()!
         refresh()
+        const rank = level(after.city.xp)
+        const promoted = rank > level(before.city.xp)
+        const earned = after.badges.filter(key => !before.badges.includes(key))
+        const reward = (n: number, unit: string) =>
+          `<span class="sr-only">+${n} ${unit}</span><span aria-hidden="true" class="gain" style="--amount:${n}"> ${unit}</span>`
         dialog.innerHTML = `<div class="success">${icon('cup')}
           <h2 id="modal-title">Görev tamamlandı!</h2>
-          <div class="rewards"><strong>${icon('coin')} +${after.city.coins - before.city.coins} altın</strong>
-          <strong>${icon('star')} +${after.city.xp - before.city.xp} XP</strong></div>
-          ${after.badges.length > before.badges.length ? '<p>Yeni bir rozet kazandın!</p>' : ''}
+          ${promoted ? `<div class="celebrate">★ Yeni seviye · ${levelNames[rank - 1]} ★</div>` : ''}
+          <div class="rewards"><strong>${icon('coin')} ${reward(after.city.coins - before.city.coins, 'altın')}</strong>
+          <strong>${icon('star')} ${reward(after.city.xp - before.city.xp, 'XP')}</strong></div>
+          ${earned.length ? `<p>Rozet kazandın! ${earned.map(k => badgeNames[k]).join(' · ')}</p>` : ''}
           <button class="gold">Şehre dön</button></div>`
         const done = () => dialog.close()
         dialog.oncancel = event => { event.preventDefault(); done() }

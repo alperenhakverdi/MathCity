@@ -1,5 +1,6 @@
 // Tiny inline glyphs for the title and controls. Game textures come from the manifest.
 const shapes = {
+  lock: '<path fill="#3b5066" d="M4 7V3h2V1h4v2h2v4h2v8H2V7zm2 0h4V4H6z" fill-rule="evenodd"/><path fill="#ffed99" d="M7 9h2v4H7z"/>',
   speaker: '<path fill="#194763" d="M1 6h3V4h2V2h3v12H6v-2H4v-2H1zM11 5h2v6h-2zM14 3h2v10h-2z"/>',
   muted: '<path fill="#194763" d="M1 6h3V4h2V2h3v12H6v-2H4v-2H1z"/><path stroke="#bb3824" stroke-width="2" d="M11 6l4 4m-4 0 4-4"/>',
   home: '<path fill="#16425d" d="M1 7h2V5h2V3h2V1h2v2h2v2h2v2h2v2h-2v6H9v-5H7v5H3V9H1z"/>',
@@ -11,8 +12,11 @@ const shapes = {
 }
 
 export function icon(name: keyof typeof shapes) {
-  return `<svg class="icon" aria-hidden="true" viewBox="0 0 16 16" shape-rendering="crispEdges">${shapes[name]}</svg>`
+  return `<svg class="icon ${name}" aria-hidden="true" viewBox="0 0 16 16" shape-rendering="crispEdges">${shapes[name]}</svg>`
 }
+
+export const levelNames = ['Köy', 'Kasaba', 'Küçük şehir'] as const
+export const badgeNames = { first: 'İlk görev', builder: 'İlk inşaat', all: 'Üç görev türü', city: 'Küçük şehir' }
 
 export function tile(name: 'house' | 'park' | 'market') {
   return `<img class="sprite" src="${import.meta.env.BASE_URL}assets/${name}.png" alt="">`

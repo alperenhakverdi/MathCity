@@ -134,3 +134,138 @@ test('klavye odağı yardım, ayarlar, harita görevi ve iptalden sonra kaynağa
   await close(p)
   await expect(field(p, 17)).toBeFocused()
 })
+
+async function freezeEffect(p: Page, selector: string, duration: number) {
+  // Observe and pause an actual browser animation before checking persistence mid-effect.
+  const effect = await p.evaluate(({ selector, duration }) => new Promise<boolean>(resolve => {
+    const end = performance.now() + 1000
+    function find() {
+      const animation = document.querySelector(selector)?.getAnimations({ subtree: true })
+        .find(a => a.effect?.getTiming().duration === duration)
+      if (animation) {
+        animation.pause()
+        animation.currentTime = duration / 2
+        resolve(true)
+      } else if (performance.now() > end) resolve(false)
+      else requestAnimationFrame(find)
+    }
+    find()
+  }), { selector, duration })
+  expect(effect, selector + ' ' + duration).toBe(true)
+}
+
+test('inşaat sırasında yenileme ve hızlı yeniden tıklama', async ({ page: p }) => {
+  await start(p)
+  await expect(p.locator('#house img')).toHaveCount(1)
+  await expect(p.locator('#park .lock')).toBeVisible()
+  await btn(p, 'Ev inşa et').click()
+  await field(p, 66).dblclick()
+  await freezeEffect(p, '#cells .pop', 200)
+  await capture(p, 'placement')
+  await resume(p)
+  await expect(field(p, 66)).toHaveAccessibleName(/^Ev/)
+  await expect(p.locator('#stats')).toContainText('100 altın')
+  await expect(p.locator('#cells .house')).toHaveCount(2)
+  await expect(p.locator('.pop')).toHaveCount(0)
+})
+
+test('ödül sayımı sırasında yenileme ve kesilen kutlamada gerçek seviye', async ({ page: p }) => {
+  await start(p)
+  await earn(p)
+  await freezeEffect(p, '.success', 400)
+  await resume(p)
+  await expect(p.locator('#stats')).toContainText('300 altın')
+  await expect(p.locator('#xp')).toHaveAttribute('aria-valuenow', '50')
+  await earn(p)
+  await btn(p, 'Şehre dön').click()
+  await earn(p)
+  await freezeEffect(p, '.celebrate', 600)
+  await expect(p.locator('.celebrate')).toContainText('Kasaba')
+  await capture(p, 'celebration')
+  await close(p)
+  await expect(p.locator('#level')).toHaveText('Kasaba')
+  await expect(p.locator('#stats')).toContainText('500 altın')
+  await expect(btn(p, 'Park inşa et')).toBeEnabled()
+  await btn(p, 'Gelişim raporu').click()
+  await expect(p.locator('.earned')).toHaveCount(1)
+  await expect(p.locator('.locked')).toHaveCount(3)
+})
+
+test('hareket azaltma, dokunma ve inşaatın kesilmesi', async ({ browser }) => {
+  const p = await browser.newPage({ hasTouch: true, viewport: { width: 844, height: 390 }, reducedMotion: 'no-preference' })
+  try {
+    await start(p)
+    const pins = () => p.locator('#cells').evaluate(el => el.getAnimations({ subtree: true }).length)
+    expect(await pins()).toBe(3)
+    await btn(p, 'Ev inşa et').tap()
+    await field(p, 72).tap()
+    await freezeEffect(p, '#cells .pop', 200)
+    await p.emulateMedia({ reducedMotion: 'reduce' })
+    await expect.poll(pins).toBe(0)
+    await expect(field(p, 72)).toHaveAccessibleName(/^Ev/)
+    await btn(p, 'Ev inşa et').tap()
+    await field(p, 73).tap()
+    await expect(p.locator('#stats span').first()).toHaveText('0 altın')
+    expect(await pins()).toBe(0)
+    for (let i = 0; i < 3; i++) {
+      await earn(p)
+      expect(await p.evaluate(() => document.getAnimations().length)).toBe(0)
+      await btn(p, 'Şehre dön').tap()
+    }
+    await expect(p.locator('#level')).toHaveText('Kasaba')
+    await sound(p).tap()
+    await btn(p, 'Sessize al').tap()
+    await btn(p, 'Tamam').tap()
+    await expect(sound(p)).toBeFocused()
+  } finally {
+    await p.close()
+  }
+})
+
+test('20 görev penceresi ve sahne dönüşlerinde tek canvas, sabit dinleyici ve zamanlayıcılar', async ({ page: p }) => {
+  test.setTimeout(60000)
+  await p.addInitScript(() => {
+    const active = new Set<number>()
+    const host: Window = window
+    const start = host.setInterval.bind(host)
+    const stop = host.clearInterval.bind(host)
+    host.setInterval = (fn, delay, ...args) => {
+      const id = start(fn, delay, ...args)
+      active.add(id)
+      return id
+    }
+    host.clearInterval = id => { if (id !== undefined) active.delete(id); stop(id) }
+    Object.defineProperty(window, 'activeIntervals', { get: () => active.size })
+  })
+  const cdp = await p.context().newCDPSession(p)
+  async function counts() {
+    const { result } = await cdp.send('Runtime.evaluate', {
+      includeCommandLineAPI: true, returnByValue: true,
+      expression: `[window.activeIntervals, ...[window,document,document.querySelector('dialog'),document.querySelector('canvas')]
+        .map(o=>Object.values(getEventListeners(o)).flat().length)]`,
+    })
+    expect(result.type).toBe('object')
+    return result.value
+  }
+  await start(p)
+  async function cycle() {
+    await btn(p, 'Market yönetimi').or(btn(p, 'Göreve devam et')).click()
+    await btn(p, '1 TL ekle').press('Space')
+    await close(p)
+    await btn(p, 'Ana menü').click()
+    await expect(p.locator('#preview canvas')).toHaveAttribute('height', '160')
+    expect(await p.evaluate(() => document.getAnimations().length)).toBe(0)
+    await btn(p, 'Devam et').click()
+    await expect(p.locator('#map canvas')).toHaveAttribute('height', '320')
+  }
+  await cycle()
+  const baseline = await counts()
+  for (let i = 0; i < 20; i++) await cycle()
+  expect(await counts()).toEqual(baseline)
+  await expect(p.locator('canvas')).toHaveCount(1)
+  await expect(p.locator('audio')).toHaveCount(3)
+  expect(await p.evaluate(() => document.getAnimations().length)).toBe(3)
+  await btn(p, 'Göreve devam et').click()
+  await expect(p.locator('#cash')).toHaveText('21 TL')
+  await cdp.detach()
+})
