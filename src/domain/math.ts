@@ -69,6 +69,12 @@ export function sliceCount(input: unknown, divisions: number) {
   return divisions % denominator === 0 ? input.n / factor * (divisions / denominator) : null
 }
 
+export function missingLitres(divisions: number, filled: number, unit: number) {
+  if (!integer(divisions, 1) || !integer(filled, 0, divisions) ||
+      !integer(unit, 1) || !integer(divisions * unit)) throw new RangeError('Geçersiz kapasite')
+  return (divisions - filled) * unit
+}
+
 function verdict(ok: boolean): Verdict {
   return ok ? 'correct' : 'wrong'
 }
@@ -84,7 +90,7 @@ export function check(task: Task, input: unknown): Verdict {
       return verdict(n === goal)
     }
     case 'W3': {
-      const needed = (task.d - task.n) * task.q
+      const needed = missingLitres(task.d, task.n, task.q)
       return integer(input, 0, needed) && input % task.q === 0 ? verdict(input === needed) : 'invalid'
     }
     case 'G1': case 'G2': case 'G3': {

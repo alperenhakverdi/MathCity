@@ -41,6 +41,7 @@ interface Result {
   state: GameState
   outcome: Verdict | 'ok' | 'confirm' | 'limit'
   hint?: Hint
+  suggestion?: Hint
 }
 
 export function initialState(): GameState {
@@ -51,6 +52,7 @@ export function initialState(): GameState {
 export function transition(state: GameState, action: GameAction): Result {
   const { active, rows, nextId } = state
   const reject: Result = { state, outcome: 'invalid' }
+  if (!action || typeof action !== 'object') return reject
   const limit: Result = { state, outcome: 'limit' }
   const change = (patch: Partial<GameState>): Result => ({ state: { ...state, ...patch }, outcome: 'ok' })
 
@@ -87,8 +89,10 @@ export function transition(state: GameState, action: GameAction): Result {
       if (check(task, action.answer) === 'invalid') return reject
       return change({ active: { ...active, selection: structuredClone(action.answer as Answer) } })
     }
-    case 'hint':
-      return { ...change({ active: { ...active, hinted: true } }), hint: basicHint(task.kind) }
+    case 'hint': {
+      const candidate = wrong === 1 ? assess(task, active.selection).hint : undefined
+      return { ...change({ active: { ...active, hinted: true } }), hint: candidate ?? basicHint(task.kind) }
+    }
     case 'submit': {
       // An input event carries the attempt count visible when it was created.
       if (action.attempt !== wrong) return reject
@@ -97,7 +101,7 @@ export function transition(state: GameState, action: GameAction): Result {
       if (feedback.result === 'wrong') {
         if (!integer(wrong + 1)) return limit
         const support = wrong + 1 >= 2
-        return { outcome: 'wrong', hint: support ? basicHint(task.kind) : feedback.hint,
+        return { outcome: 'wrong', ...(support ? { hint: basicHint(task.kind) } : { suggestion: feedback.hint }),
           state: { ...state, active: { ...active, wrong: wrong + 1, hinted: hinted || support },
             rows: support ? { ...rows, [topic]: { ...rows[topic], pending: true } } : rows } }
       }
@@ -178,7 +182,7 @@ export function createStore(
       if (!state || status === 'conflict' || status === 'newer') return { outcome: 'blocked' as const }
       const result = transition(state, action)
       if (result.state !== state && !commit(result.state)) return { outcome: 'blocked' as const }
-      return { outcome: result.outcome, hint: result.hint }
+      return { outcome: result.outcome, hint: result.hint, suggestion: result.suggestion }
     },
   }
 }

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { initialState, transition, type GameState } from '../../src/app/store'
+import { initialState, transition, type GameAction, type GameState } from '../../src/app/store'
 import type { Topic } from '../../src/domain/types'
 import { solve } from '../solve'
 
@@ -95,7 +95,20 @@ it('sınır aşımında yarım ödül, kimlik veya rapor oluşmaz', () => {
 
 it('görev açıkken inşa ve hatalı ayar reddedilir', () => {
   const s = open(initialState())
+  for (const invalid of [null, undefined, {}, { type: 'start' }])
+    expect(transition(s, invalid as GameAction).state).toBe(s)
   expect(transition(s, { type: 'build', x: 0, y: 0, building: 'house' }).state).toBe(s)
   expect(transition(s, { type: 'settings', mute: true, volume: 101 }).state).toBe(s)
   expect(transition(s, { type: 'open', topic: 'X' as Topic }).state).toBe(s)
+})
+
+it('önerilen ipucu ancak açılınca kullanılmış sayılır', () => {
+  const s = open(initialState())
+  const first = submit(select(s, { slices: [] }))
+  expect(first.suggestion?.id).toBe('W1')
+  expect(first.hint).toBeUndefined()
+  expect(first.state.active!.hinted).toBe(false)
+  const shown = transition(first.state, { type: 'hint', id: 1 })
+  expect(shown.hint).toEqual(first.suggestion)
+  expect(shown.state.active!.hinted).toBe(true)
 })

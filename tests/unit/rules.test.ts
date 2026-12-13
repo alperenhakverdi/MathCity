@@ -32,6 +32,18 @@ it('yalnız gözlenebilir yanlışlar için koşullu ipucu', () => {
   expect(assess(samples[0]![0], { slices: [] })).toMatchObject({ hint: basicHint('W2') })
 })
 
+it('kalıba uymayan yanlışta konuya özel genel yönlendirme', () => {
+  const cases: [Task, unknown][] = [
+    [{ kind: 'W3', d: 6, n: 2, q: 10 }, 10],
+    [{ kind: 'G1', a: 3, b: 3 }, [0]],
+    [{ kind: 'G2', a: 3, b: 3 }, [0]],
+    [{ kind: 'M3', price: 4000, percent: 25 }, 100],
+  ]
+  for (const [task, answer] of cases) {
+    expect(assess(task, answer)).toEqual({ result: 'wrong', hint: basicHint(task.kind) })
+  }
+})
+
 it('900 soruda cevap önceliği ve şablonla uyumlu temel destek', () => {
   for (const kind of ['W1','W2','W3','G1','G2','G3','M1','M2','M3'] as const satisfies Kind[]) {
     expect(basicHint(kind).text.length).toBeGreaterThan(15)

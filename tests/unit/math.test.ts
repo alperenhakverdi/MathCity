@@ -1,10 +1,16 @@
 import { describe, it, expect } from 'vitest'
-import { check, equal, gcd, lcm, rectangle, validTask } from '../../src/domain/math'
+import { check, equal, gcd, lcm, missingLitres, rectangle, validTask } from '../../src/domain/math'
 import type { Task } from '../../src/domain/types'
 
 export const water = { kind: 'W2', n1: 1, d1: 2, n2: 1, d2: 4 } as const
 
 describe('matematik sözleşmesi', () => {
+  it('genel kapasite hesabı ve W3 üretim sınırı ayrıdır', () => {
+    expect(missingLitres(8, 3, 100)).toBe(500)
+    expect(missingLitres(8, 3, 50)).toBe(250)
+    expect(() => missingLitres(2, 1, Number.MAX_SAFE_INTEGER)).toThrow()
+    expect(() => missingLitres(2, 3, 10)).toThrow()
+  })
   it('denkliği taşma ve sıfır payda olmadan kontrol eder', () => {
     const max = Number.MAX_SAFE_INTEGER
     expect(gcd(36, 24)).toBe(12)

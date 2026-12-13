@@ -68,3 +68,4 @@ Kodlamadan önce [dokuz şablonun MEB eşleştirmesi](docs/MEB.md) kaydedildi. E
 - **1E · geçişler** Kimlik, geçerli seçim, çift gönderim ve atomik tamamlama. 100 görevlik seri dahil 6 yeni test, check 955/955, E2E 5/5. Kayıt doğrulaması sırada.
 - **1E · kayıt** Ana kayıt ve yedek, bozulma, sürüm, kota, sekmeler, onaylı sıfırlama, bekleyen desteğin saklanması ve tüketimi. 12 yeni test, check 967/967, E2E 5/5.
 - **1E · tarayıcı** Yalıtılmış Chromium belgesinde gerçek yenileme ve sekmeler ile yazma anındaki ileri sürüm koruması. 2 yeni test, check 969/969, E2E 5/5. Kapsam app modüllerine genişletildi, domain dosyası başına %90 dal eşiği etkin.
+- **1E · sınırlar** Boş komut, önerilen/açılmış ipucu ayrımı ve genel 800 L hesabı için regresyonlar. 24 hedefli test, check 972/972, E2E 5/5.
