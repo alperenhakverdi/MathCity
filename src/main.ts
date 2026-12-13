@@ -1,9 +1,10 @@
 import Phaser from 'phaser'
 import { createStore } from './app/store'
-import { level, prices } from './domain/city'
+import { level, prices, unlocked, type Building } from './domain/city'
 import { BootScene } from './game/BootScene'
 import { CityScene } from './game/CityScene'
 import { icon, tile, title } from './ui/art'
+import { topics } from './domain/rules'
 import type { Topic } from './domain/types'
 import { missionPanel } from './ui/missionPanel'
 import { showReport } from './ui/report'
@@ -16,7 +17,11 @@ const button = (id: string) => byId(id) as HTMLButtonElement
 const dialog = document.querySelector('dialog')!
 const board = byId('cells')
 const city = new CityScene(() => state().city)
-let placing = false
+const buildings = ['house', 'park', 'market'] as const
+const labels = { house: 'Ev', park: 'Park', market: 'Market' }
+const tasks = { W: 'water', G: 'gardenTask', M: 'shopTask' }
+const names = { W: 'Su', G: 'Park', M: 'Market' }
+let placing: Building | null = null
 let playing = false
 let cursor = 11
 
@@ -72,9 +77,9 @@ function message(heading: string, content: string, label: string, accept: () => 
 
 function tutorial() {
   message('Şehrine hoş geldin!', `<div class="steps">
-    <p>${icon('water')} Su damlasını seç ve depoyu doldur.</p>
+    <p>${icon('water')} Su, park veya market görevini seç.</p>
     <p>${icon('coin')} Görevleri çözerek altın ve XP kazan.</p>
-    <p>${tile('house')} Ev inşa etmek için boş bir kare seç.</p></div>`, 'Şehre git', () => button('water').focus())
+    <p>${tile('house')} Bir yapı seç ve boş kareye yerleştir.</p></div>`, 'Şehre git', () => button('water').focus())
 }
 
 function enter(fresh: boolean) {
@@ -86,7 +91,7 @@ function enter(fresh: boolean) {
   byId('map').append(game.canvas)
   game.scene.start('city')
   cursor = 11
-  placing = false
+  placing = null
   render()
   if (fresh) tutorial()
   else if (state().active?.open) openTask(state().active!.topic)
@@ -132,10 +137,10 @@ function openTask(topic: Topic, replaceId?: number) {
     byId('notice').textContent = 'Görev açılamadı. Ana menüden kaydını kontrol et.'
     return
   }
-  placing = false
+  placing = null
   render()
   missionPanel(dialog, store, render, notify)
-  dialog.addEventListener('close', () => button('water').focus(), { once: true })
+  dialog.addEventListener('close', () => button(tasks[topic]).focus(), { once: true })
 }
 
 function pick(index: number) {
@@ -145,14 +150,15 @@ function pick(index: number) {
     if (cell === 'W' || cell === 'G' || cell === 'M') openTask(cell)
     return
   }
-  const result = store.dispatch({ type: 'build', x: index % 10, y: Math.floor(index / 10), building: 'house' })
+  const result = store.dispatch({ type: 'build', x: index % 10, y: Math.floor(index / 10), building: placing })
   notify()
+  const name = labels[placing]
   if (result.outcome === 'ok') {
-    placing = false
+    placing = null
     city.draw()
-    render('Evin hazır! Yeni evini haritada görebilirsin.')
+    render(`${name} hazır! Şehrine yeni bir yapı ekledin.`)
   } else {
-    render(cell === null ? 'Altının yetersiz. Su göreviyle altın kazan.' : 'Buraya ev yapılamaz. Boş bir kare seç.')
+    render(cell === null ? 'Altının yetersiz. Bir görev çözerek altın kazan.' : `Buraya ${name.toLowerCase()} yapılamaz. Boş bir kare seç.`)
   }
 }
 
@@ -183,26 +189,39 @@ function render(note = '') {
   const { city: map, active } = state()
   byId('level').textContent = ['Köy', 'Kasaba', 'Küçük şehir'][level(map.xp) - 1]!
   byId('stats').innerHTML = `<span>${icon('coin')} ${map.coins} altın</span><span>${icon('star')} ${map.xp} XP</span>`
-  button('water').innerHTML = (active?.topic === 'G' ? tile('park') : active?.topic === 'M' ? tile('market') : icon('water')) + (active ? 'Göreve devam et' : 'Su yönetimi')
-  button('build').innerHTML = placing ? 'İnşaatı iptal et' : `${tile('house')} Ev inşa et <b>${prices.house} altın</b>`
-  button('build').setAttribute('aria-label', placing ? 'İnşaatı iptal et' : 'Ev inşa et')
-  button('build').setAttribute('aria-pressed', String(placing))
+  for (const topic of topics) {
+    const item = button(tasks[topic])
+    const resume = active?.topic === topic
+    const glyph = topic === 'W' ? icon('water') : tile(topic === 'G' ? 'park' : 'market')
+    item.innerHTML = glyph + '<span>' + names[topic] + (resume ? ' ↩' : '') + '</span>'
+    item.setAttribute('aria-label', resume ? 'Göreve devam et' : { W: 'Su yönetimi', G: 'Park tasarımı', M: 'Market yönetimi' }[topic])
+    item.classList.toggle('resume', resume)
+  }
+  for (const type of buildings) {
+    const item = button(type)
+    const selected = placing === type
+    item.disabled = !unlocked(type, map.xp)
+    const cost = item.disabled ? (type === 'park' ? '150 XP' : '350 XP') : prices[type] + ' altın'
+    item.innerHTML = `<span>${selected ? 'İptal' : labels[type]}</span><small>${cost}</small>`
+    item.setAttribute('aria-label', selected ? 'İnşaatı iptal et' : labels[type] + ' inşa et')
+    item.setAttribute('aria-pressed', String(selected))
+  }
   button('progress').innerHTML = icon('chart') + 'Gelişim raporu'
-  byId('notice').textContent = note || (placing ? 'Boş bir kare seç. Klavyede okları ve Enter tuşunu kullan.'
-    : 'Su görevini çöz, altın kazan ve şehrini büyüt.')
-  board.classList.toggle('placing', placing)
+  byId('notice').textContent = note || (placing ? `${labels[placing]} için boş bir kare seç. Oklar ve Enter ile de yerleştirebilirsin.`
+    : active ? `${names[active.topic]} görevine ↩ ile dönebilirsin.` : 'Üst sıradan görev, alt sıradan yapı seç.')
+  board.classList.toggle('placing', !!placing)
   if (!placing) cursor = 11
-  const names = { house: 'Ev', road: 'Yol', W: 'Su görevi', G: 'Park görevi', M: 'Market görevi', park: 'Park', market: 'Market' }
+  const cellNames = { ...labels, road: 'Yol', W: 'Su görevi', G: 'Park görevi', M: 'Market görevi' }
   board.querySelectorAll('button').forEach((button, i) => {
     const value = map.cells[i]!
     const pin = value === 'G' || value === 'M' || value === 'W'
-    const name = value ? names[value] : 'Boş'
+    const name = value ? cellNames[value] : 'Boş'
     button.tabIndex = (placing ? cursor === i : pin) ? 0 : -1
     button.disabled = !placing && !pin
     button.className = value === null ? 'empty' : value
     if (pin) {
       // Pin labels extend below the cell and can span three columns at 1×.
-      button.classList.toggle('compact', placing || map.cells.slice(i + 9, i + 12).includes('house'))
+      button.classList.toggle('compact', !!placing || map.cells.slice(i + 9, i + 12).some(Boolean))
     }
     button.setAttribute('aria-label', `${name}, sütun ${i % 10 + 1}, satır ${Math.floor(i / 10) + 1}`)
     button.innerHTML = value === 'W' ? icon('water') + '<span>Su</span>' :
@@ -210,16 +229,19 @@ function render(note = '') {
   })
 }
 
-button('water').onclick = () => openTask(state().active?.topic ?? 'W')
-button('build').onclick = () => {
-  placing = !placing
-  render()
-  if (placing) focusCell(0)
+for (const topic of topics) button(tasks[topic]).onclick = () => openTask(topic)
+for (const type of buildings) {
+  button(type).onclick = () => {
+    placing = placing === type ? null : type
+    render()
+    if (placing) focusCell(0)
+  }
 }
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && placing && !dialog.open && !byId('city').hidden) {
-    placing = false
+    const item = button(placing)
+    placing = null
     render()
-    button('build').focus()
+    item.focus()
   }
 })

@@ -23,7 +23,7 @@ export function level(xp: number): Level {
   return xp >= 350 ? 3 : xp >= 150 ? 2 : 1
 }
 
-function unlocked(type: unknown, xp: number): type is Building {
+export function unlocked(type: unknown, xp: number): type is Building {
   return type === 'house' || (type === 'park' && level(xp) >= 2) || (type === 'market' && level(xp) === 3)
 }
 

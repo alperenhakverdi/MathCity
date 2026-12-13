@@ -17,9 +17,10 @@ export class CityScene extends Phaser.Scene {
       const x = i % 10 * 32
       const y = Math.floor(i / 10) * 32
       this.add.image(x, y, cell === 'road' ? 'road' : 'ground').setOrigin(0)
-      if (cell === 'house') {
+      if (cell === 'house' || cell === 'park' || cell === 'market') {
         if (this.textures.exists(cell)) this.add.image(x, y, cell).setOrigin(0)
-        else this.add.text(x + 16, y + 16, 'Ev', { backgroundColor: '#17384d' }).setOrigin(0.5)
+        else this.add.text(x + 16, y + 16, { house: 'Ev', park: 'Park', market: 'Market' }[cell],
+          { font: '9px sans-serif', backgroundColor: '#17384d' }).setOrigin(0.5)
       }
     })
   }

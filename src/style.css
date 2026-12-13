@@ -315,3 +315,36 @@ dd { font-size: 23px; font-weight: 800; color: #0b6153 }
   .shelf, .receipt, #basket { flex-wrap: wrap }
   .product { width: 138px; padding: 4px 6px 8px }
 }
+
+/* City tasks remain available independently of construction. */
+.choices { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px }
+.choices button { flex-direction: column; gap: 3px; font-size: 15px; padding: 7px 1px 10px }
+.choices button.resume { outline: 3px dashed #145a57; outline-offset: 1px }
+#gardenTask { --face: #a8ef99; --base: #69c28c }
+#shopTask { --face: #ffbea0; --base: #ef8766 }
+.construction button:disabled { --face: #e6ebed; --base: #bfd0d7; color: #445865; cursor: not-allowed }
+.construction button[aria-pressed=true] { --face: #ffecb0; --base: #f0bb67 }
+#level { font-size: 22px }
+aside .bar { gap: 7px }
+#report { width: min(790px, 96vw) }
+.results { overflow-x: auto }
+#report table { margin: 16px auto 0; width: 100%; border-spacing: 0 4px }
+#report td, #report th { padding: 8px 5px }
+#report tbody tr { background: #e3f3e7 }
+#report tbody th { text-align: left }
+#report td { font-weight: 800 }
+#report td:last-child { width: 160px }
+#report td span { padding: 2px 6px }
+#report small { color: #526678; font-weight: 600 }
+#report #advice { background: #dbedff; color: #164167; padding: 10px; border-radius: 8px }
+#advice strong { margin-right: 8px }
+@media (max-height: 470px) and (min-width: 720px) {
+  aside.paper { gap: 8px; padding-block: 9px 12px }
+  .choices button { font-size: 14px; min-height: 42px; padding: 4px 0 7px; gap: 1px }
+  .choices img, .choices svg { width: 22px; height: 22px }
+  #report table { margin-top: 3px; font-size: 14px; border-spacing: 0 2px }
+  #report td, #report th { padding: 2px 4px }
+  #report td .recent, #report td small { display: inline-flex; gap: 2px }
+  #report #advice { padding: 5px }
+  #report td span { font-size: 13px }
+}
