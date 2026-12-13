@@ -1,6 +1,6 @@
 # MathCity v2.0 — İlerleme ve test raporu
 
-**13 Aralık 2026 · Aşama 0 tamamlandı. Aşama 1 için onay bekleniyor.**
+**13 Aralık 2026 · Aşama 0 onaylandı. Aşama 1 sürüyor.**
 
 Kapsam [PLAN.md](PLAN.md), aşama koşulları [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), çalışma kuralları [AGENTS.md](AGENTS.md). Son doğrulanan uygulama ve kanıt commit'i `8c22205`. Bu raporun kendi commit'i `git log -1 -- PROGRESS.md` ile bulunabilir.
 
@@ -58,4 +58,6 @@ Son tam koşuda atlanan test ve yeniden deneme yok. Açılış kontrolleri dış
 
 Aşama 0 kapsamında bilinen kritik veya yüksek hata yok. Vite, Phaser içeren 1 201,79 kB JS parçası için 500 kB uyarısı veriyor (gzip 322,21 kB). Eşik değiştirilmedi. Playwright alt süreçlerinde renk ortam değişkeni uyarıları görüldü. Linux CI çalıştırılmadı. Gerçek cihaz ses provası, tam çevrim dışı demo ve 20 dakikalık dayanıklılık testi ileriki aşamalardadır.
 
-**Sonraki adım** Kullanıcı onayından sonra Aşama 1'in ilk işi dokuz şablonu güncel resmî MEB 5–6. sınıf kazanımlarıyla eşleştirmektir. Geçersiz girdi, destek tüketimi ve görev koruma testleri domain uygulamasından önce yazılacak. Eğitimsel etkinlik ve 2027 yarışma uygunluğu doğrulanmadı.
+## Aşama 1
+
+Kodlamadan önce [dokuz şablonun MEB eşleştirmesi](docs/MEB.md) kaydedildi. Eğitimsel etkinlik ve 2027 yarışma uygunluğu doğrulanmadı.
