@@ -65,7 +65,7 @@ function repeat(button: HTMLButtonElement, change: () => boolean) {
 
 export function market(t: Extract<Task, {kind: 'M1' | 'M2' | 'M3'}>, { root, select, current }: Controls) {
   const shopping = t.kind === 'M1'
-  const question = shopping ? 'Listeyi sepete koy ve toplamı ayarla.'
+  const question = shopping ? 'Sepeti hazırla ve toplamı ayarla.'
     : t.kind === 'M2' ? 'Müşteriye para üstünü ver.' : 'İndirimli fiyatı ayarla.'
   const shelf = shopping ? t.prices.map((price, i) => `
     <div class="product">${product(i, price)}

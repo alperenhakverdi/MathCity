@@ -32,7 +32,7 @@ body::after {
   background: url('./hills.svg') center bottom / auto 100% repeat-x;
 }
 main { padding: 14px 8px; text-align: center }
-h1,h2,h3,p,dl,dd { margin: 0 }
+h1,h2,h3,p { margin: 0 }
 h1 { width: 460px; margin: auto; line-height: 0; filter: drop-shadow(0 5px 0 #3979874d) }
 h1 svg { width: 100% }
 h2 { font-size: 27px; font-weight: 850; line-height: 1.2; letter-spacing: -.6px }
@@ -103,7 +103,6 @@ canvas { display: block; width: 100% !important; height: 100% !important; image-
   box-shadow: 0 2px var(--ink);
 }
 #cells .icon { cursor: pointer; background: #c8f7ff }
-#cells .sprite { filter: saturate(.45); opacity: .92 }
 #cells span { position: absolute; top: 94%; padding: 2px 6px; border-radius: 5px; color: white; background: #425966; font-size: 11px; font-weight: 700; z-index: 1; pointer-events: none }
 #cells .W span { background: #13588a }
 #cells .compact span { display: none }
@@ -119,7 +118,6 @@ aside { width: 326px; display: grid; gap: 16px }
 #help { width: 38px }
 #stats { background: #f3e9cc; border-radius: 8px; padding: 12px; justify-content: space-between; font-weight: 800 }
 #stats .icon { width: 23px; height: 23px; margin-right: 3px }
-aside button b { font-size: 14px }
 #notice { font-size: 15px; min-height: 42px; color: #39545c }
 dialog { width: min(580px, 96vw); max-height: calc(100svh - 24px); max-width: none; color: inherit; text-align: center }
 dialog::backdrop { background: #112a40a8 }
@@ -154,11 +152,7 @@ dialog .bar { border-bottom: 2px solid #e1d8bd; padding-bottom: 12px }
 .success > .icon { width: 72px; height: 72px; margin: 12px }
 .rewards { margin: 22px 0; font-size: 21px; gap: 28px }
 .success button { margin: 18px 0 8px }
-#report { width: min(650px, 94vw) }
 #report h3 { margin: 16px 0 10px }
-dl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
-dl div { padding: 10px; background: #e0f2eb; border-radius: 10px }
-dd { font-size: 23px; font-weight: 800; color: #0b6153 }
 #report p { margin-top: 9px; font-size: 14px; color: #45606a }
 .recent { gap: 6px; flex-wrap: wrap }
 .recent span { padding: 5px 10px; font-size: 14px; border-radius: 8px }
@@ -204,9 +198,6 @@ dd { font-size: 23px; font-weight: 800; color: #0b6153 }
   #feedback:not(:empty), #hint:not(:empty) { font-size: 14px; padding: 3px; margin-top: 5px }
   #report h3 { margin: 8px 0 4px; font-size: 16px }
   #report p { margin-top: 4px; font-size: 13px }
-  dl { grid-template-columns: repeat(4, 1fr); font-size: 13px }
-  dl div { padding: 4px }
-  dd { font-size: 18px }
 }
 @media (max-width: 719px) {
   h1 { width: min(368px, 88vw) }
@@ -218,9 +209,9 @@ dd { font-size: 23px; font-weight: 800; color: #0b6153 }
 }
 
 #cells .G span { background: #175d42 }
-#cells .G .sprite { background: #f2ffdb; filter: none; opacity: 1; cursor: pointer }
+#cells .G .sprite { background: #f2ffdb; cursor: pointer }
 #cells .M span { background: #904123 }
-#cells .M .sprite { background: #ffefd0; filter: none; opacity: 1; cursor: pointer }
+#cells .M .sprite { background: #ffefd0; cursor: pointer }
 .plot { display: flex; gap: 20px; justify-content: center; align-items: center; margin-top: 12px }
 #garden {
   display: grid; grid-template: repeat(6, 1fr) / repeat(6, 1fr); width: 270px; aspect-ratio: 1;

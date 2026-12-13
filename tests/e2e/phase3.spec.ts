@@ -74,9 +74,14 @@ test('G1 → G2 → G3, köşeler, temizleme, geçersiz ve yanlış, altı birim
     if ([1, 6, 7].includes(id)) {
       await check(p)
       await expect(p.locator('#attempts')).toHaveText('Deneme: 0')
-      await park(p, 0).press('Space')
-      await park(p, 0).press('Enter')
-      await expect(p.locator('#garden [aria-pressed=true]')).toHaveCount(1)
+      if (id === 7) {
+        // Equal perimeter (18), different area (18 instead of 20).
+        await draw(p, 3, 6)
+      } else {
+        await park(p, 0).press('Space')
+        await park(p, 0).press('Enter')
+        await expect(p.locator('#garden [aria-pressed=true]')).toHaveCount(1)
+      }
       await check(p)
       await expect(p.locator('#attempts')).toHaveText('Deneme: 1')
       await btn(p, 'İpucu').click()
@@ -235,8 +240,25 @@ test('market basılı tutma, fare ve klavye bırakma, sınırlar ve odak kaybı'
   await stopped(p)
 })
 
-test.describe('dokunmatik market', () => {
+test.describe('dokunmatik park ve market', () => {
   test.use({ hasTouch: true })
+  test('park köşelerini dokunarak seçme ve sepeti tek dokunuşla düzenleme', async ({ page: p }) => {
+    await start(p)
+    await p.setViewportSize({ width: 844, height: 390 })
+    await btn(p, 'Park tasarımı').tap()
+    await park(p, 12).tap()
+    await park(p, 18).tap()
+    await expect(p.locator('#dimensions')).toHaveText('1 × 2')
+    await btn(p, 'Kontrol et').tap()
+    await btn(p, 'Şehre dön').tap()
+    await btn(p, 'Market yönetimi').tap()
+    await btn(p, 'Elma artır').tap()
+    await expect(p.locator('.quantity').first()).toHaveText('1')
+    await btn(p, 'Elma azalt').tap()
+    await expect(p.locator('.quantity').first()).toHaveText('0')
+    await btn(p, '1 TL ekle').tap()
+    expect(await cash(p)).toBe(1)
+  })
   test('dokunma bittiğinde ve iptal edildiğinde tekrar durur', async ({ page: p }) => {
     await start(p)
     await slot(p, 17).tap()
@@ -271,6 +293,8 @@ test('şehir kilitleri, üç yapı, dört rozet, öneri ve yenilemeden sonra ser
   await expect(level).toHaveText('Köy')
   await expect(green).toBeDisabled()
   await expect(shop).toBeDisabled()
+  await expect(green).toContainText('150 XP')
+  await expect(shop).toContainText('350 XP')
   await capture(p, 'village')
   await build(p, 'Ev', 63)
   await slot(p, 17).click()
@@ -290,6 +314,7 @@ test('şehir kilitleri, üç yapı, dört rozet, öneri ve yenilemeden sonra ser
     if (id === 3) {
       await expect(level).toHaveText('Kasaba')
       await expect(stats).toContainText('150 XP')
+      await expect(green).toContainText('150 altın')
       await expect(shop).toBeDisabled()
       await build(p, 'Park', 65)
       await capture(p, 'town')
@@ -298,6 +323,7 @@ test('şehir kilitleri, üç yapı, dört rozet, öneri ve yenilemeden sonra ser
   }
   await expect(level).toHaveText('Küçük şehir')
   await expect(stats).toContainText('350 XP')
+  await expect(shop).toContainText('250 altın')
   await build(p, 'Market', 67)
   await expect(stats).toContainText('400 altın')
   await reload(p)
@@ -383,7 +409,7 @@ test('konu değişimi iptal ve onay, bekleyen destek ve konu izolasyonu', async 
   await expect(p.locator('.meta')).toContainText('#11 · G2')
 })
 
-test('son boş kareyi doldurunca sıfır altınla park görevi ve dokunma', async ({ page: p }) => {
+test('son boş kareyi doldurunca sıfır altınla park görevi ve market erişimi', async ({ page: p }) => {
   await start(p)
   // Synthetic valid save with 84 completed water missions and one vacant lot.
   await p.evaluate(() => {
@@ -409,4 +435,23 @@ test('son boş kareyi doldurunca sıfır altınla park görevi ve dokunma', asyn
   await expect(p.locator('#stats')).toContainText('100 altın')
   await slot(p, 17).click()
   await expect(p.locator('.meta')).toContainText('#86 · M1')
+})
+
+test('450 TL üst sınırı ve doğru tutara rağmen hatalı sepet', async ({ page: p }) => {
+  await start(p)
+  await slot(p, 17).click()
+  const target = await basket(p)
+  await btn(p, 'Elma azalt').click()
+  await setCash(p, target)
+  await check(p)
+  await expect(p.locator('#attempts')).toHaveText('Deneme: 1')
+  await btn(p, '1 TL ekle').focus()
+  await p.keyboard.down('Space')
+  await expect.poll(() => cash(p), { timeout: 22000 }).toBe(450)
+  await stopped(p)
+  await p.keyboard.up('Space')
+  await expect(p.locator('#attempts')).toHaveText('Deneme: 1')
+  await expect(p.locator('#feedback')).toContainText('sınır')
+  await btn(p, '1 TL çıkar').click()
+  expect(await cash(p)).toBe(449)
 })

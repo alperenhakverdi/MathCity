@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import { createStore } from './app/store'
-import { level, prices, unlocked, type Building } from './domain/city'
+import { level, prices, unlocked, unlockXP, type Building } from './domain/city'
 import { BootScene } from './game/BootScene'
 import { CityScene } from './game/CityScene'
 import { icon, tile, title } from './ui/art'
@@ -201,7 +201,7 @@ function render(note = '') {
     const item = button(type)
     const selected = placing === type
     item.disabled = !unlocked(type, map.xp)
-    const cost = item.disabled ? (type === 'park' ? '150 XP' : '350 XP') : prices[type] + ' altın'
+    const cost = item.disabled ? unlockXP[type] + ' XP' : prices[type] + ' altın'
     item.innerHTML = `<span>${selected ? 'İptal' : labels[type]}</span><small>${cost}</small>`
     item.setAttribute('aria-label', selected ? 'İnşaatı iptal et' : labels[type] + ' inşa et')
     item.setAttribute('aria-pressed', String(selected))

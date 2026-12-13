@@ -1,6 +1,7 @@
 import { integer, keys, record, type Level, type Topic } from './types'
 
 export const prices = { house: 100, park: 150, market: 250 }
+export const unlockXP = { house: 0, park: 150, market: 350 }
 export type Building = keyof typeof prices
 type Cell = Building | Topic | 'road' | null
 export interface City {
@@ -20,7 +21,7 @@ export function initialCity(): City {
 }
 
 export function level(xp: number): Level {
-  return xp >= 350 ? 3 : xp >= 150 ? 2 : 1
+  return xp >= unlockXP.market ? 3 : xp >= unlockXP.park ? 2 : 1
 }
 
 export function unlocked(type: unknown, xp: number): type is Building {
