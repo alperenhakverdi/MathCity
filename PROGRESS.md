@@ -1,0 +1,61 @@
+# MathCity v2.0 — İlerleme ve test raporu
+
+**13 Aralık 2026 · Aşama 0 tamamlandı. Aşama 1 için onay bekleniyor.**
+
+Kapsam [PLAN.md](PLAN.md), aşama koşulları [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), çalışma kuralları [AGENTS.md](AGENTS.md). Son doğrulanan uygulama ve kanıt commit'i `8c22205`. Bu raporun kendi commit'i `git log -1 -- PROGRESS.md` ile bulunabilir.
+
+## Aşama 0 — Gerçekleştirilen işler
+
+- Git deposu oluşturuldu, başlangıç belgeleri korundu. Görev bırakma, kimlikler, geçerli görsel seçimler, yanlış ve geçersiz ayrımı, konuya özel tek kullanımlık destek, müfredat ön koşulu ve market kontrolleri belgelendi.
+- Mevcut Windows 11 Pro x64 (26300), Node 24.11.1, npm 11.6.2, Git 2.53.0.windows.2 korundu. Paketlerin yayımlanmış engines ve peerDependencies alanları incelendi. Phaser 3.90.0, TypeScript 7.0.2, Vite 8.4.2, Vitest ve @vitest/coverage-v8 5.1.2, @playwright/test 1.66.0, @types/node 24.19.5 kesin sürümlere sabitlendi.
+- Üç Kenney ZIP'i indirildi. Arşiv özetleri, özgün CC0 metinleri, 132'şer karo ve 100 sesin envanteri incelendi. Büyütülmüş kontakt sayfalarından beş tek hücrelik görsel ve üç yerel ses seçildi. Üç yapının her biri 32×32. Programatik bina yedeğine ihtiyaç olmadı. [Envanter ve birleştirme tarifi](docs/ASSETS.md).
+- Phaser Canvas açılış önizlemesi 320×160 mantıksal pikselde beş gerçek görseli yükler. Oynanabilir 320×320 şehir, görev, uzman sistem, ekonomi ve LocalStorage uygulanmadı. Önizlemede etkileşim veya ses oynatma bulunmuyor.
+- Vitest, Playwright ve Linux için sağlayıcıdan bağımsız CI komut dizisi hazırlandı. E2E yerel üretim derlemesinde açılır, var olan sunucuyu devralmaz. Üretimde test state'i yok.
+
+## Dosyalar ve Git geçmişi
+
+| Commit | Dosyalar ve sonuç |
+|---|---|
+| `1c6f0da` | Başlangıç PLAN.md, AGENTS.md ve CLAUDE.md |
+| `aac2de6` | PLAN.md ve AGENTS.md uyumu, IMPLEMENTATION_PLAN.md, .gitattributes ve .gitignore |
+| `a34e0db` | .nvmrc, package.json ve lockfile, TypeScript/Vite/Playwright ayarları, index.html, src/main.ts, src/style.css, src/game/BootScene.ts, src/phaser-xml.d.ts, src/data/assets.json, public/assets, docs kaynakları, lisanslar, kontakt görselleri, scripts/check-assets.mjs ve tests |
+| `8c22205` | Yol ve manifest düzenlemesi, dosya tekrarını önleme, tests/unit/assets.test.ts ve tests/e2e/boot.spec.ts regresyonları, scripts/ci.sh, MIT lisansları, docs/ASSETS.md, karolar ve üç ekran görüntüsü |
+
+## Gerçek komutlar ve son sonuçlar
+
+Windows PowerShell'de npm.cmd kullanıldı. Node ağ isteklerinde bu oturum için NODE_USE_SYSTEM_CA=1 etkinleştirildi. Sistem ayarları ve TLS doğrulaması korunuyor.
+
+| Komut | Sonuç |
+|---|---|
+| `npm.cmd install --package-lock-only --engine-strict --no-fund` | Kilit dosyası oluşturuldu |
+| `npm.cmd ci --engine-strict` | Temiz kurulum tekrarlandı. 57 paket kuruldu, 58 denetlendi, npm 0 bulgu bildirdi. Lockfile değişmedi |
+| `npm.cmd ls --depth=0` | 7 doğrudan paket beklenen sürümlerde |
+| `.\node_modules\.bin\playwright.cmd install chromium` | Chrome for Testing ve Headless Shell 160.0.8195.19, revizyon 1259 |
+| `npm.cmd run typecheck` | Strict TypeScript geçti |
+| `npm.cmd run check:assets` | 8 kimlik, 5 PNG, kaynaklar, hash ve lisanslar geçti |
+| `npm.cmd test` | 19/19 geçti. Hatalı yol, harf büyüklüğü, kaynak, lisans, boyut, özet, kimlik, yedek, bozuk PNG ve eksik opsiyonel ses dahil |
+| `npm.cmd run check` | Türler, asset, Vitest ve üretim derlemesi geçti |
+| `npm.cmd run build` | Ayrı çalıştırma da geçti. dist çıktısı yerelde |
+| `npm.cmd run test:coverage` | 19/19 geçti. Yalnız check-assets.mjs için dal %91,89 (68/74), satır %84,93. Domain ölçülmedi |
+| `npm.cmd run test:e2e` | Chromium 5/5 geçti. Üç görünüm, eksik zorunlu yol bildirimi ve üç OGG çözümü |
+| `git diff --cached --check` | Son uygulama commit'i öncesinde geçti |
+
+Son tam koşuda atlanan test ve yeniden deneme yok. Açılış kontrolleri dış origin isteklerini engelleyip hata sayar. Normal açılışta dış istek ve konsol hatası görülmedi. OGG dosyaları OfflineAudioContext ile çözüldü. İşitsel prova yapılmadı.
+
+### Görsel kontrol
+
+[1366×768](docs/boot-1366.png) ve [800×600](docs/boot-800.png) görüntülerinde 2×, [844×390](docs/boot-844.png) görüntüsünde 1× ölçek görüldü. Üçünde de başlık, Türkçe durum yazısı, ev, park, market, zemin ve yol çerçeveye sığdı. İlk yol örneğindeki çapraz çizgi tekrarı düzeltildi. Kırmızı-beyaz tenteyle market evden ayrıldı. Bu görüntüler yalnız açılışı doğrular. Kullanıcı girdileri ilgili oynanabilir aşamalarda incelenecek.
+
+### Yeniden üretim ve giderilen sorunlar
+
+- İlk paket isteğinde güven zinciri hatası çıktı. Windows sertifika deposuyla tekrarlandı. Kenney sayfası ve Chromium indirmesindeki zaman aşımı yeniden denemeyle aşıldı. Ara doğrulamada .work içinde ayrı headless kurulum kullanıldı. Son temiz koşu varsayılan Playwright önbelleğiyle geçti.
+- Kurulum bitmeden Vitest bulunamadı. Kurulumdan sonraki ilk test, henüz oluşturulmayan check-assets.mjs için beklendiği gibi başarısız oldu.
+- `npm.cmd run typecheck` Phaser ParseXML bildirimindeki eksik ActiveXObject tipini gösterdi. Yalnız eski XML nesnesinin kullandığı loadXML üyesi bildirildi. Kütüphane tip kontrolü açık kaldı.
+- İlk Playwright çalıştırması JSON içe aktarma niteliği eksik olduğundan testleri keşfedemedi. ESM içe aktarımı düzeltildi.
+- Birim testinde yol dosyası zemin kimliği altında da kullanıldığında doğrulayıcı hatayı kaçırdı. Tekil çıktı yolu kontrolü eklendi. Yeni test önce başarısız oldu, düzeltmeden sonra geçti.
+
+## Açık noktalar ve sonraki aşama
+
+Aşama 0 kapsamında bilinen kritik veya yüksek hata yok. Vite, Phaser içeren 1 201,79 kB JS parçası için 500 kB uyarısı veriyor (gzip 322,21 kB). Eşik değiştirilmedi. Playwright alt süreçlerinde renk ortam değişkeni uyarıları görüldü. Linux CI çalıştırılmadı. Gerçek cihaz ses provası, tam çevrim dışı demo ve 20 dakikalık dayanıklılık testi ileriki aşamalardadır.
+
+**Sonraki adım** Kullanıcı onayından sonra Aşama 1'in ilk işi dokuz şablonu güncel resmî MEB 5–6. sınıf kazanımlarıyla eşleştirmektir. Geçersiz girdi, destek tüketimi ve görev koruma testleri domain uygulamasından önce yazılacak. Eğitimsel etkinlik ve 2027 yarışma uygunluğu doğrulanmadı.
