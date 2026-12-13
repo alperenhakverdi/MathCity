@@ -110,7 +110,7 @@ export function market(t: Extract<Task, {kind: 'M1' | 'M2' | 'M3'}>, { root, sel
       products.forEach((card, i) => { card.querySelector('.quantity')!.textContent = String(counts[i]) })
       if (shopping) {
         const items = counts.map((n, i) => n ? `<span>${goods[i]![0]} × ${n}</span>` : '').join('')
-        root.querySelector('#basket')!.innerHTML = `<i aria-hidden="true"></i>${items || 'Sepet boş'}`
+        root.querySelector('#basket')!.innerHTML = icon('basket') + (items || 'Sepet boş')
       }
       root.querySelector('#cash')!.textContent = `${total / 100} TL`
     },

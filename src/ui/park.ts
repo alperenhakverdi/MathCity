@@ -1,5 +1,6 @@
 import type { Task } from '../domain/types'
 import type { Controls } from './missionPanel'
+import { icon } from './art'
 
 export function park(t: Extract<Task, { a: number }>, { root, select, current }: Controls) {
   const area = `${t.a * t.b} birimkare`
@@ -8,8 +9,9 @@ export function park(t: Extract<Task, { a: number }>, { root, select, current }:
   root.innerHTML = `<h3 id="question">Park hedefin · ${goal}</h3>
     <div class="plot">
       <div id="garden" role="group" aria-label="6 × 6 park alanı"></div>
-      <div class="gardenTools"><p>Bir köşe seç, sonra karşı köşeyi seç. Her kare bir birimkare.</p>
-        <strong id="dimensions" aria-live="polite"></strong>
+      <div class="gardenTools"><p>İki karşı köşeyi seç. Her kare bir birimkare.</p>
+        <div class="measure">${icon('ruler')}<strong id="dimensions" aria-live="polite"></strong></div>
+        <small>Çit dış kenarlarda.</small>
         <button class="small" id="clear">Temizle</button>
       </div>
     </div>`

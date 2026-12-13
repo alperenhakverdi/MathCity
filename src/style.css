@@ -125,30 +125,52 @@ dialog::backdrop { background: #112a40a8 }
   dialog:has(#more) { width: 660px }
 }
 dialog h2 + p { margin-top: 14px }
-dialog .bar { border-bottom: 2px solid #e1d8bd; padding-bottom: 12px }
+dialog:has(#tank) { --tint: #c2ecff }
+dialog:has(#garden) { --tint: #c0efb0 }
+dialog:has(.shelf) { --tint: #ffcfac }
+dialog .bar { background: var(--tint); border-radius: 9px; padding: 6px }
+dialog .bar h2 { padding-left: 10px; font-size: clamp(18px, 4.8vw, 24px) }
+#close { font-size: 22px }
+#clue { --face: #fff0a8; --base: #efc958 }
+#warning, #audioWarning { border: 2px solid #bb6521 }
 .steps { width: fit-content; margin: 22px auto; text-align: left }
-.steps p { margin-bottom: 16px }
+.steps p { margin-bottom: 10px; border-radius: 10px; padding: 9px 14px; background: #d6f3ff }
+.steps p:nth-child(2) { background: #ffecae }
+.steps p:last-child { background: #d3efc7 }
 .meta { margin-top: 12px; color: #496273; font-size: 14px; justify-content: space-between }
 #question { margin: 14px 0 6px }
 .info { font-size: 15px; color: #41586a }
+.fraction { background: #d9f5ff; color: #00587f; padding-inline: 4px; border-radius: 6px; font-variant-numeric: tabular-nums }
 #tank,.gauge { display: flex; border: 4px solid var(--ink); overflow: hidden; border-radius: 6px 6px 18px 18px; background: #eafaff }
-#tank { height: 108px; margin: 18px auto 12px; max-width: 100% }
+#tank { height: 108px; margin: 18px auto 12px; max-width: 100%; box-shadow: 0 4px #6ea0b9, inset 0 6px #c4dfed }
 #tank > *, .gauge > i { flex: 1 1 0; min-width: 0; border: 0; padding: 0; margin: 0; border-radius: 0; background: transparent; box-shadow: inset 0 -6px #cfe7f1 }
 #tank > * + *, .gauge > i + i { border-left: 2px solid #284a63 }
 #tank button:focus-visible { outline-offset: -5px }
 #tank button[aria-pressed=true], #tank .full,.gauge .full, #tank .added {
-  background: linear-gradient(#64dbff 0 10%, #34b7ee 10% 70%, #2598db 70%);
+  background:
+    linear-gradient(white,white) 16% 16% / 15% 5% no-repeat,
+    linear-gradient(#95ebff,#95ebff) 80% 70% / 5px 5px no-repeat,
+    linear-gradient(#95ebff,#95ebff) 74% 78% / 3px 3px no-repeat,
+    linear-gradient(#a9f5ff 0 9%, #56d5fc 9% 23%, #36bafa 23% 73%, #2598db 73%);
   color: #123b5c; box-shadow: inset 0 -6px #146fb8;
 }
-#tank button::after { content: '+'; font-size: 24px; color: #397796 }
+#tank button::after { content: '+'; font-size: 23px; color: #397796 }
 #tank button[aria-pressed=true]::after, #tank .added::after { content: '✓'; font-size: 24px; font-weight: bold; color: #103349 }
-#tank .added { display: grid; place-content: center; background: #4ddbcc; box-shadow: inset 0 -6px #14a997 }
+#tank .added { display: grid; place-content: center; background: linear-gradient(#adffda 12%,#4ddbcc 12%); box-shadow: inset 0 -6px #14a997 }
+#more { --face: #88efce }
 .sources { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 22px }
-.gauge { height: 38px; flex: 1; border-width: 2px; border-radius: 6px }
+.gauge { height: 44px; flex: 1; border-width: 2px; border-radius: 6px 6px 12px 12px }
 .amount,.rewards,.recent { justify-content: center }
 .amount strong { color: #125f88; font-size: 18px }
 #feedback:not(:empty),#hint:not(:empty) { margin-top: 10px; border-radius: 8px; padding: 8px 12px; background: #ffe2c7; color: #813908 }
 #hint:not(:empty) { background: #fff0ac; color: #664118 }
+#feedback:not(:empty)::before { content: '!'; background: #964012; color: white; padding: 0 7px; margin-right: 5px; border-radius: 5px }
+#hint:not(:empty)::before { content: '✦ İpucu · '; font-weight: 800 }
+.success { position: relative }
+.success::before {
+  content: ''; position: absolute; top: 12%; left: 50%; width: 7px; height: 7px; pointer-events: none;
+  box-shadow: -78px 7px #f58944, -60px -11px #40bdb8, 61px -8px #ffb528, 82px 8px #45b4dc, -101px -9px #ffce29, 98px -13px #fa795f;
+}
 .success > .icon { width: 72px; height: 72px; margin: 12px }
 .rewards { margin: 22px 0; font-size: 21px; gap: 28px }
 .success button { margin: 18px 0 8px }
@@ -176,6 +198,14 @@ dialog .bar { border-bottom: 2px solid #e1d8bd; padding-bottom: 12px }
   #start .actions { margin-top: 16px }
   #start button { min-height: 48px; font-size: 18px }
 }
+@media (min-height: 471px) and (max-height: 680px) {
+  dialog:has(#tank) { padding: 14px 18px 18px }
+  #question, .sources, .meta { margin-top: 6px }
+  #tank { margin-block: 12px; height: 96px }
+  #feedback:not(:empty), #hint:not(:empty) { margin-top: 6px; padding: 4px 8px; font-size: 15px }
+  dialog .actions button { min-height: 44px; padding-block: 5px 8px }
+  .shelf .goods svg { width: 30px; height: 30px }
+}
 @media (max-height: 470px) and (min-width: 720px) {
   main { padding: 8px }
   h1 { width: 276px }
@@ -192,7 +222,7 @@ dialog .bar { border-bottom: 2px solid #e1d8bd; padding-bottom: 12px }
   .sources { margin-top: 4px }
   .gauge { height: 26px }
   #tank { margin: 7px auto; height: 64px }
-  dialog:has(#more) #tank { height: 50px }
+  dialog:has(#more, .sources) #tank { height: 50px }
   .actions { margin-top: 10px }
   .actions button { font-size: 16px; min-height: 40px; padding-block: 6px 9px }
   #feedback:not(:empty), #hint:not(:empty) { font-size: 14px; padding: 3px; margin-top: 5px }
@@ -215,20 +245,28 @@ dialog .bar { border-bottom: 2px solid #e1d8bd; padding-bottom: 12px }
 .plot { display: flex; gap: 20px; justify-content: center; align-items: center; margin-top: 12px }
 #garden {
   display: grid; grid-template: repeat(6, 1fr) / repeat(6, 1fr); width: 270px; aspect-ratio: 1;
-  border: 3px solid #784825; background: #fff8e0; border-radius: 7px; overflow: hidden;
+  border: 3px solid #784825; background: #fff8e0; border-radius: 7px; overflow: hidden; box-shadow: 0 4px #c68a51;
 }
 #garden button {
   border: 1px solid #91c775; border-radius: 0; padding: 0; min-height: 0;
-  background: #d3edab; color: white; box-shadow: none; outline-offset: -5px;
+  background: #d3edab; color: white; box-shadow: inset 0 -3px #b5db91; outline-offset: -5px;
 }
+#garden button[aria-pressed=false]::before {
+  content: ''; width: 3px; height: 6px; background: #80bd66;
+  box-shadow: 4px -3px #80bd66, -4px -1px #80bd66;
+}
+#garden button:nth-child(3n)::before { translate: -5px 5px }
+#garden button:nth-child(5n)::before { translate: 6px -4px }
 #garden button:hover { background: #f9ed8b }
-#garden button[aria-pressed=true] { background: #24845b; border-color: #60b883 }
+#garden button[aria-pressed=true] { background: #117058; border-color: #60b883; box-shadow: inset 0 0 0 2px #43b684 }
+#garden button:active { transform: none }
 #garden button.north { border-top: 4px solid #904619 }
 #garden button.south { border-bottom: 4px solid #904619 }
 #garden button.west { border-left: 4px solid #904619 }
 #garden button.east { border-right: 4px solid #904619 }
 .gardenTools { width: 175px; display: grid; gap: 14px; justify-items: center }
-.gardenTools strong { padding: 6px 15px; border-radius: 8px; background: #d9f2cf; color: #145437 }
+.measure { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 8px; background: #d9f2cf; color: #145437; font-size: 18px }
+.gardenTools small { border-bottom: 4px solid #904619; padding: 0 5px 3px; color: #763718 }
 @media (max-height: 680px) {
   #garden { width: 222px }
   dialog:has(#garden) { padding: 12px 18px 16px }
@@ -256,28 +294,29 @@ dialog .bar { border-bottom: 2px solid #e1d8bd; padding-bottom: 12px }
   padding: 10px 12px 13px; background: #fff; border: 2px solid #bb9362;
   border-radius: 12px; box-shadow: 0 3px #cd9c60;
 }
-.receipt { gap: 24px; font-size: 18px }
+.receipt { gap: 14px; font-size: 18px; border-style: dashed }
 .goods { flex-wrap: wrap; gap: 6px; font-weight: 800 }
-.goods svg { width: 32px; height: 32px }
+.goods svg { width: 36px; height: 36px; filter: drop-shadow(0 2px #0002) }
 .product { width: 155px }
 .product .price { width: 100% }
-.price, #discount { background: #ffe394; border-radius: 6px; padding: 2px 8px }
-#discount { background: #c93e39; color: white; padding: 10px }
+.price, #discount { background: #ffe394; color: #713715; border-radius: 5px; padding: 2px 8px; box-shadow: inset 0 -2px #eeaf51 }
+.price::before { content: '◆'; margin-right: 6px; color: #b4681b; font-size: 12px }
+#discount { background: #b32838; color: white; padding: 10px; box-shadow: 0 3px #6c2630 }
+#paid { display: block; color: #146258; white-space: nowrap }
 .requested { display: block; margin-block: 5px }
 .step button {
-  padding: 0 0 3px; width: 38px; min-height: 36px; border-width: 2px;
+  padding: 0 0 3px; width: 40px; min-height: 40px; border-width: 2px;
   font-size: 21px; touch-action: none; user-select: none;
 }
 .step button:last-child { --face: #abeac3; --base: #74c594 }
 .quantity { width: 20px; font-size: 20px }
-.till { background: #dcefea; border-radius: 10px; padding: 9px; color: #154a4a }
+.till { background: #dcefea; border-radius: 10px; padding: 9px; color: #154a4a; box-shadow: inset 0 0 0 2px #65a497, 0 3px #47817a }
 .till .step { margin: 5px 0 7px; gap: 7px }
 .till button { width: 54px; min-height: 40px }
 .till small { display: block }
-#cash { font-size: 21px; min-width: 80px }
+#cash { font-size: 20px; min-width: 95px; background: #153e45; color: #b7ffc4; border-radius: 6px; padding: 3px; font-variant-numeric: tabular-nums }
 #basket { padding: 3px 0 6px; margin-bottom: 5px; border-bottom: 2px dashed #9ac8bc; font-size: 15px }
-#basket i { width: 24px; height: 16px; background: repeating-linear-gradient(90deg,#b35930 0 3px,#ffbc53 3px 7px); border: 2px solid #7f4629; position: relative }
-#basket i::before { content: ""; position: absolute; width: 10px; height: 7px; border: 2px solid #7f4629; border-bottom: 0; left: 3px; top: -8px; border-radius: 6px 6px 0 0 }
+#basket .icon { width: 22px; height: 22px; filter: none }
 @media (max-height: 675px) {
   dialog:has(.shelf) { padding: 12px 16px 16px }
   dialog:has(.shelf) .bar { border: none; padding: 0 }
@@ -297,7 +336,10 @@ dialog .bar { border-bottom: 2px solid #e1d8bd; padding-bottom: 12px }
   .shelf { margin: 5px 0 8px }
   .till { padding: 5px; font-size: 14px }
   #basket { margin: 0; padding: 2px 0; border: none }
-  .till button { min-height: 34px }
+  .till button { min-height: 38px }
+  .step { gap: 6px }
+  .product .step button { min-height: 37px }
+  .receipt { font-size: 16px }
   .product .goods { gap: 2px }
   .product .goods svg { width: 24px; height: 24px }
 }

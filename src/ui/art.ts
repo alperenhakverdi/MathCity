@@ -1,5 +1,7 @@
 // Tiny inline glyphs for the title and controls. Game textures come from the manifest.
 const shapes = {
+  ruler: '<path fill="#7f4725" d="M0 3h16v10H0z"/><path fill="#ffcc4a" d="M1 4h14v8H1z"/><path fill="#87441d" d="M3 4h1v5H3zm3 0h1v3H6zm3 0h1v5H9zm3 0h1v3h-1z"/>',
+  basket: '<path fill="#803e24" d="M3 5V3h2V1h6v2h2v2h3v4h-1v4h-1v2H2v-2H1V9H0V5zm2 0h6V3H5z" fill-rule="evenodd"/><path fill="#ffa238" d="M2 8h12v4h-1v1H3v-1H2z"/><path fill="#ffe181" d="M1 6h14v2H1zm3 3h1v3H4zm3 0h2v3H7zm4 0h1v3h-1z"/>',
   lock: '<path fill="#3b5066" d="M4 7V3h2V1h4v2h2v4h2v8H2V7zm2 0h4V4H6z" fill-rule="evenodd"/><path fill="#ffed99" d="M7 9h2v4H7z"/>',
   speaker: '<path fill="#194763" d="M1 6h3V4h2V2h3v12H6v-2H4v-2H1zM11 5h2v6h-2zM14 3h2v10h-2z"/>',
   muted: '<path fill="#194763" d="M1 6h3V4h2V2h3v12H6v-2H4v-2H1z"/><path stroke="#bb3824" stroke-width="2" d="M11 6l4 4m-4 0 4-4"/>',

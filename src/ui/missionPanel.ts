@@ -47,7 +47,7 @@ function water(task: ActiveMission['task'], { root, current, select }: Controls)
        <strong id="amount"></strong><button class="small" id="more" aria-label="Su ekle">+ ${task.q} L</button>`
     : '<strong id="amount"></strong>'
   root.innerHTML = `
-    <h3 id="question">${model.question}</h3>
+    <h3 id="question">${model.question.replace(/\d+\/\d+/g, '<span class="fraction">$&</span>')}</h3>
     <div class="info">${model.info}</div>
     <div id="tank" role="group" aria-label="Su deposu">${parts}</div>
     <div class="amount">${controls}</div>`

@@ -181,6 +181,7 @@ test('ödül sayımı sırasında yenileme ve kesilen kutlamada gerçek seviye',
   await earn(p)
   await freezeEffect(p, '.celebrate', 600)
   await expect(p.locator('.celebrate')).toContainText('Kasaba')
+  await settleReward(p)
   await capture(p, 'celebration')
   await close(p)
   await expect(p.locator('#level')).toHaveText('Kasaba')
@@ -268,4 +269,83 @@ test('20 görev penceresi ve sahne dönüşlerinde tek canvas, sabit dinleyici v
   await btn(p, 'Göreve devam et').click()
   await expect(p.locator('#cash')).toHaveText('21 TL')
   await cdp.detach()
+})
+
+async function settleReward(p: Page) {
+  await p.locator('.rewards').evaluate(async el => {
+    await Promise.all(el.getAnimations({ subtree: true }).map(animation => animation.finished))
+  })
+}
+
+test('boş rapor ve üç su görevi farklı ekranlarda okunur', async ({ page: p }) => {
+  await start(p)
+  await btn(p, 'Gelişim raporu').click()
+  await expect(p.locator('.locked')).toHaveCount(4)
+  await capture(p, 'empty')
+  await btn(p, 'Şehre dön').click()
+  for (let i = 1; i <= 7; i++) {
+    await btn(p, 'Su yönetimi').click()
+    const fractions = p.locator('#question .fraction')
+    await expect(fractions).toHaveCount(i === 6 ? 2 : 1)
+    if (i === 7) {
+      await expect(p.locator('.meta')).toContainText('W3')
+      await btn(p, 'Su ekle').click()
+      await expect(p.locator('#tank .added')).toHaveCount(1)
+      await capture(p, 'W3')
+      break
+    }
+    const parts = p.locator('#tank button')
+    const count = await parts.count()
+    const targets = (await fractions.allTextContents()).map(text => text.split('/').map(Number))
+    const n = targets.reduce((sum, [a,b]) => sum + count * a! / b!, 0)
+    for (let j = 0; j < n; j++) await parts.nth(j).click()
+    if (i === 1 || i === 6) await capture(p, i === 1 ? 'W1' : 'W2')
+    await btn(p, 'Kontrol et').click()
+    await expect(p.locator('.success')).toBeVisible()
+    if (i === 1) {
+      await settleReward(p)
+      await capture(p, 'reward')
+    }
+    await btn(p, 'Şehre dön').click()
+  }
+})
+
+test('parkın ölçüsü, market sepeti ve yanlış geri bildirimi', async ({ page: p }) => {
+  await start(p)
+  await btn(p, 'Park tasarımı').click()
+  await p.locator('#garden button').first().click()
+  await expect(p.locator('.gardenTools .ruler')).toBeVisible()
+  await expect(p.locator('#dimensions')).toHaveText('1 × 1')
+  await p.locator('#garden button').nth(35).click()
+  const goal = (await p.locator('#question').innerText()).match(/\d+/)![0]
+  if (Number(goal) === 36) await p.locator('#garden button').first().click()
+  await btn(p, 'Kontrol et').click()
+  await expect(p.locator('#feedback')).toContainText('Tekrar dene')
+  await capture(p, 'wrong')
+  await close(p)
+  await btn(p, 'Market yönetimi').click()
+  await btn(p, 'Bırak ve geç').click()
+  await expect(p.locator('#basket svg')).toBeVisible()
+  await btn(p, 'Kontrol et').click()
+  await btn(p, 'İpucu').click()
+  await expect(p.locator('#attempts')).toHaveText('Deneme: 0')
+  await capture(p, 'basket')
+  await btn(p, 'Elma artır').click()
+  await expect(p.locator('#basket')).toContainText('Elma × 1')
+})
+
+test('W2 yanlış cevap ve ipucu aynı anda ekrana sığar', async ({ page: p }) => {
+  await start(p)
+  for (let j = 0; j < 5; j++) {
+    await earn(p)
+    await btn(p, 'Şehre dön').click()
+  }
+  await btn(p, 'Su yönetimi').click()
+  await expect(p.locator('.meta')).toContainText('W2')
+  await p.locator('#tank button').first().click()
+  await btn(p, 'Kontrol et').click()
+  await btn(p, 'İpucu').click()
+  await expect(p.locator('#attempts')).toHaveText('Deneme: 1')
+  await expect(p.locator('#hint')).not.toBeEmpty()
+  await capture(p, 'W2-hint')
 })
