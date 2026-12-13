@@ -1,5 +1,5 @@
 # MathCity v2 — kodlama asistanı çalışma kuralları
-PLAN.md dosyasını tamamıyla oku. Bu dosya v2.0 sade kapsamına bağlıdır; önceki v1.0 geçerli değildir. Test planı hazır ama oyun ve testler henüz uygulanmadı.
+PLAN.md dosyasını tamamıyla oku. Bu dosya v2.0 sade kapsamına bağlıdır; önceki v1.0 geçerli değildir. Onaylı sıra IMPLEMENTATION_PLAN.md, aşama ve test sonuçları PROGRESS.md içindedir.
 
 ## Değişmez kurallar
 - Phaser 3.90.0, strict TypeScript, Vite, HTML/CSS, LocalStorage, Vitest, Playwright, Git/npm. Diğer paketleri Aşama 0'da uyumluluğunu kontrol edip kesin sürüme sabitle; npm ci ve lockfile kullan. Kullanıcı onayı olmadan yeni paket/sürüm/mimari yok. Phaser 4 örnekleri yok.
@@ -12,5 +12,5 @@ PLAN.md dosyasını tamamıyla oku. Bu dosya v2.0 sade kapsamına bağlıdır; �
 - Her aşama sonunda: değişen dosyalar, uygulanan iş, gerçekten çalıştırılan komutlar ve sonuçlar, açık hatalar, commit, sonraki önerilen aşama. Kullanıcı onayı olmadan sonraki aşamaya geçme.
 - E2E üretim build üzerinde; sabit seed, sentetik veri; state'i test kolaylığı için production'da açığa çıkarma. Matematik beklentisini bağımsız hesapla. Son kabul kriterleri PLAN.md bölüm 9'dadır.
 
-## İlk prompt
+## İlk prompt (yalnız Aşama 0 için)
 AGENTS.md ve PLAN.md dosyalarını tamamen oku. Yalnız Aşama 0'ı uygula. Phaser 3.90.0 kullan, uyumlu bağımlılıkları doğrulayıp sabitle, gerekli komutları ve test altyapısını kur. Kenney asset arşivlerini ve orijinal lisansları gerçekten kontrol et; mevcut değilse eksik listesini çıkar, uydurma dosya kullanma. Manifest doğrulayıcı ve minimal boot smoke hazırla. Gerçek testleri çalıştır, sonuçları ve açık sorunları raporla. Aşama 1'e onaysız geçme.
