@@ -192,6 +192,10 @@ function render(note = '') {
     button.tabIndex = cursor === i ? 0 : -1
     button.disabled = !placing && value !== 'W'
     button.className = value === null ? 'empty' : value
+    if (soon || value === 'W') {
+      // Pin labels extend below the cell and can span three columns at 1×.
+      button.classList.toggle('compact', placing || map.cells.slice(i + 9, i + 12).includes('house'))
+    }
     button.setAttribute('aria-label', `${name}, sütun ${i % 10 + 1}, satır ${Math.floor(i / 10) + 1}`)
     button.innerHTML = value === 'W' ? icon('water') + '<span>Su</span>' :
       soon ? tile(value === 'G' ? 'park' : 'market') + '<span>Yakında</span>' : ''

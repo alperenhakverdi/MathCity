@@ -22,7 +22,7 @@ export class BootScene extends Phaser.Scene {
       return
     }
 
-    // Fixed preview only. The playable city will own its own 320 × 320 canvas.
+    // The menu and city reuse one canvas at different logical sizes.
     const sky = this.add.graphics()
     sky.fillStyle(0x9bdcf3).fillRect(0, 0, 320, 64)
     sky.fillStyle(0xffed99).fillRect(238, 14, 24, 16).fillRect(242, 10, 16, 24)
