@@ -221,3 +221,42 @@ dd { font-size: 23px; font-weight: 800; color: #0b6153 }
   #tank { height: 80px; overflow-x: auto }
   #tank button { min-width: 36px }
 }
+
+#cells .G span { background: #175d42 }
+#cells .G .sprite { background: #f2ffdb; filter: none; opacity: 1; cursor: pointer }
+#cells .compact.G::before, #cells .compact.G::after { display: none }
+.plot { display: flex; gap: 20px; justify-content: center; align-items: center; margin-top: 12px }
+#garden {
+  display: grid; grid-template: repeat(6, 1fr) / repeat(6, 1fr); width: 270px; aspect-ratio: 1;
+  border: 3px solid #784825; background: #fff8e0; border-radius: 7px; overflow: hidden;
+}
+#garden button {
+  border: 1px solid #91c775; border-radius: 0; padding: 0; min-height: 0;
+  background: #d3edab; color: white; box-shadow: none; outline-offset: -5px;
+}
+#garden button:hover { background: #f9ed8b }
+#garden button[aria-pressed=true] { background: #24845b; border-color: #60b883 }
+#garden button.north { border-top: 4px solid #904619 }
+#garden button.south { border-bottom: 4px solid #904619 }
+#garden button.west { border-left: 4px solid #904619 }
+#garden button.east { border-right: 4px solid #904619 }
+.gardenTools { width: 175px; display: grid; gap: 14px; justify-items: center }
+.gardenTools strong { padding: 6px 15px; border-radius: 8px; background: #d9f2cf; color: #145437 }
+@media (max-height: 680px) {
+  #garden { width: 222px }
+  dialog:has(#garden) { padding: 12px 18px 16px }
+  dialog:has(#garden) .bar { padding: 0; border: none }
+  dialog:has(#garden) #question { margin: 4px 0 }
+  dialog:has(#garden) .actions { margin-top: 10px }
+}
+@media (max-height: 470px) and (min-width: 720px) {
+  dialog:has(#garden) #activity { float: left; width: 62%; margin-right: 10px }
+  dialog:has(#garden) .actions { padding-top: 6px }
+  dialog:has(#garden) #feedback, dialog:has(#garden) #hint { margin-left: 64% }
+  #garden { width: 226px }
+  .plot { margin-top: 5px; gap: 12px }
+}
+@media (max-width: 540px) {
+  .plot { flex-direction: column }
+  .gardenTools { width: auto; gap: 6px }
+}

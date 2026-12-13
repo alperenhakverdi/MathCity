@@ -225,3 +225,20 @@ it('sahte ve tutarsız snapshot alanlarını reddeder, çağıran store durumunu
   state.city.coins = 0
   expect(s.snapshot()!.city.coins).toBe(200)
 })
+
+it('parkı temizlemek denemeyi silmez, boş seçim yenilemede de geçersizdir', () => {
+  const f = fixture()
+  const s = f.load()
+  s.dispatch({ type: 'open', topic: 'G' })
+  expect(answer(s, [0])).toBe('wrong')
+  expect(s.dispatch({ type: 'clearPark', id: 1 }).outcome).toBe('ok')
+  const reloaded = f.load()
+  expect(reloaded.snapshot()!.active).toMatchObject({ wrong: 1, selection: null })
+  expect(reloaded.dispatch({ type: 'submit', id: 1, attempt: 1 }).outcome).toBe('invalid')
+  for (const cells of [[-1], [0, 1, 7], [2, 2], [36]]) {
+    expect(reloaded.dispatch({ type: 'select', id: 1, answer: cells }).outcome).toBe('invalid')
+  }
+  expect(reloaded.snapshot()!.active).toMatchObject({ wrong: 1, selection: null })
+  reloaded.dispatch({ type: 'open', topic: 'M', replaceId: 1 })
+  expect(reloaded.dispatch({ type: 'clearPark', id: 2 }).outcome).toBe('invalid')
+})

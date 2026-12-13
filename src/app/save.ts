@@ -32,7 +32,7 @@ function validMission(m: unknown, rows: Topics, id: number): boolean {
       (m.topic !== 'W' && m.topic !== 'G' && m.topic !== 'M') || !validTask(m.task)) return false
   const row = rows[m.topic]
   if ((m.wrong >= 2) !== row.pending || (row.pending && !m.hinted) ||
-      (m.wrong > 0 && m.selection === null)) return false
+      (m.topic !== 'G' && m.wrong > 0 && m.selection === null)) return false
   const level = m.easier && row.level > 1 ? (row.level === 3 ? 2 : 1) : row.level
   const expected = generate(`${m.topic}${level}`, id)
   const params = m.task

@@ -33,7 +33,7 @@ export type GameAction =
   | { type: 'open'; topic: Topic; replaceId?: number }
   | { type: 'select'; id: number; answer: unknown }
   | { type: 'submit'; id: number; attempt: number }
-  | { type: 'close' | 'hint'; id: number }
+  | { type: 'close' | 'hint' | 'clearPark'; id: number }
   | { type: 'build'; x: number; y: number; building: Building }
   | { type: 'settings'; mute: boolean; volume: number }
 
@@ -90,6 +90,8 @@ export function transition(state: GameState, action: GameAction): Result {
   const { topic, task, wrong, hinted } = active
   switch (action.type) {
     case 'close': return change({ active: { ...active, open: false } })
+    case 'clearPark':
+      return topic === 'G' ? change({ active: { ...active, selection: null } }) : reject
     case 'select': {
       if (check(task, action.answer) === 'invalid') return reject
       return change({ active: { ...active, selection: structuredClone(action.answer as Answer) } })

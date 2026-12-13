@@ -1,6 +1,7 @@
 import { missionHint, type ActiveMission, type createStore } from '../app/store'
 import { lcm, sliceCount } from '../domain/math'
-import { icon } from './art'
+import { icon, tile } from './art'
+import { park } from './park'
 
 function gauge(filled: number, divisions: number) {
   return `<div class="gauge" aria-hidden="true">${Array.from({ length: divisions },
@@ -28,10 +29,13 @@ function waterModel(t: ActiveMission['task']) {
   }
 }
 
-export function waterPanel(dialog: HTMLDialogElement, store: ReturnType<typeof createStore>, refresh: () => void,
-  notify: () => void) {
-  const before = store.snapshot()!
-  const { task, id } = before.active!
+export interface Controls {
+  root: HTMLElement
+  current: () => ActiveMission
+  select: (answer: unknown) => boolean
+}
+
+function water(task: ActiveMission['task'], { root, current, select }: Controls) {
   const model = waterModel(task)
   const litres = task.kind === 'W3'
   const parts = Array.from({ length: model.count }, (_, i) => litres
@@ -40,21 +44,13 @@ export function waterPanel(dialog: HTMLDialogElement, store: ReturnType<typeof c
     ? `<button class="small" id="less" aria-label="Su azalt">− ${task.q} L</button>
        <strong id="amount"></strong><button class="small" id="more" aria-label="Su ekle">+ ${task.q} L</button>`
     : '<strong id="amount"></strong>'
-  dialog.innerHTML = `
-    <div class="bar"><h2 id="modal-title">${icon('water')} Su yönetimi</h2>
-    <button id="close" class="small" aria-label="Görevi kapat">×</button></div>
-    <div class="meta"><span>Görev #${id} · ${task.kind}</span><span id="attempts"></span></div>
+  root.innerHTML = `
     <h3 id="question">${model.question}</h3>
     <div class="info">${model.info}</div>
     <div id="tank" role="group" aria-label="Su deposu">${parts}</div>
-    <div class="amount">${controls}</div>
-    <p id="feedback" aria-live="polite"></p><p id="hint" aria-live="polite"></p>
-    <div class="actions"><button id="clue">İpucu</button><button class="blue" id="check">Kontrol et</button></div>`
-  const el = (key: string) => dialog.querySelector<HTMLElement>('#' + key)!
+    <div class="amount">${controls}</div>`
+  const el = (key: string) => root.querySelector<HTMLElement>('#' + key)!
   const tank = el('tank')
-  const feedback = el('feedback')
-  const hint = el('hint')
-  const current = () => store.snapshot()!.active!
   const selected = (mission: ActiveMission) => {
     const answer = mission.selection
     if (answer && typeof answer === 'object' && 'slices' in answer) return answer.slices
@@ -64,19 +60,11 @@ export function waterPanel(dialog: HTMLDialogElement, store: ReturnType<typeof c
     const mission = current()
     const n = typeof mission.selection === 'number' ? mission.selection : 0
     const filled = selected(mission)
-    el('attempts').textContent = `Deneme: ${mission.wrong}`
     el('amount').textContent = litres ? `Eklenen: ${n} L` : `Seçilen: ${filled.length} / ${model.count}`
     Array.from(tank.children).forEach((part, i) => {
       if (litres) part.className = i < task.n ? 'full' : i < task.n + n / task.q ? 'added' : ''
       else part.setAttribute('aria-pressed', String(filled.includes(i)))
     })
-  }
-  function select(answer: unknown) {
-    const { outcome } = store.dispatch({ type: 'select', id, answer })
-    notify()
-    if (!dialog.open) return
-    feedback.textContent = outcome === 'invalid' ? 'Depo sınırını aşamazsın.' : ''
-    paint()
   }
   if (litres) {
     const adjust = (step: number) => {
@@ -92,6 +80,39 @@ export function waterPanel(dialog: HTMLDialogElement, store: ReturnType<typeof c
         select({ slices: values.includes(i) ? values.filter(v => v !== i) : [...values, i] })
       }
     })
+  }
+  return { paint, invalid: litres ? 'Önce eklenecek suyu ayarla.' : 'Önce bir dilim seç.' }
+}
+
+export function missionPanel(dialog: HTMLDialogElement, store: ReturnType<typeof createStore>, refresh: () => void,
+  notify: () => void) {
+  const before = store.snapshot()!
+  const { task, id } = before.active!
+  const heading = 'a' in task ? tile('park') + ' Park tasarımı' : icon('water') + ' Su yönetimi'
+  dialog.innerHTML = `
+    <div class="bar"><h2 id="modal-title">${heading}</h2>
+    <button id="close" class="small" aria-label="Görevi kapat">×</button></div>
+    <div class="meta"><span>Görev #${id} · ${task.kind}</span><span id="attempts"></span></div>
+    <div id="activity"></div>
+    <p id="feedback" aria-live="polite"></p><p id="hint" aria-live="polite"></p>
+    <div class="actions"><button id="clue">İpucu</button><button class="blue" id="check">Kontrol et</button></div>`
+  const el = (key: string) => dialog.querySelector<HTMLElement>('#' + key)!
+  const feedback = el('feedback')
+  const hint = el('hint')
+  const current = () => store.snapshot()!.active!
+  const controls = { root: el('activity'), current, select }
+  const panel = 'a' in task ? park(task, controls) : water(task, controls)
+  function paint() {
+    el('attempts').textContent = `Deneme: ${current().wrong}`
+    panel.paint()
+  }
+  function select(answer: unknown) {
+    const { outcome } = store.dispatch(answer === null ? { type: 'clearPark', id } : { type: 'select', id, answer })
+    notify()
+    if (!dialog.open) return false
+    feedback.textContent = outcome === 'invalid' ? task.kind === 'W3' ? 'Depo sınırını aşamazsın.' : 'Miktar sınırına ulaştın.' : ''
+    paint()
+    return outcome === 'ok'
   }
   function close() {
     store.dispatch({ type: 'close', id })
@@ -112,7 +133,7 @@ export function waterPanel(dialog: HTMLDialogElement, store: ReturnType<typeof c
     if (!dialog.open) return
     switch (result.outcome) {
       case 'invalid':
-        feedback.textContent = litres ? 'Önce eklenecek suyu ayarla.' : 'Önce bir dilim seç.'
+        feedback.textContent = panel.invalid
         break
       case 'wrong':
         feedback.textContent = 'Tekrar dene. Seçimini gözden geçir.'

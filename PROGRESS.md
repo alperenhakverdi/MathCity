@@ -1,6 +1,6 @@
 # MathCity v2.0 — İlerleme ve test raporu
 
-**13 Aralık 2026 · Aşama 1 onaylandı. Aşama 2 tamamlandı. Aşama 3 başlamadı ve ayrı onay bekliyor.**
+**13 Aralık 2026 · Aşama 2 onaylandı. Aşama 3 geliştirmesi sürüyor.**
 
 Kapsam [PLAN.md](PLAN.md), aşama koşulları [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), çalışma kuralları [AGENTS.md](AGENTS.md). Son doğrulanan uygulama commit'i `c49a02b`. Bu raporun kendi commit'i `git log -1 -- PROGRESS.md` ile bulunabilir.
 
@@ -179,3 +179,7 @@ Ek [350 XP şehir görüntüsü](docs/stage2/844-level3.png).
 ### Açık konular ve sonraki aşama
 
 Bilinen kritik veya yüksek öncelikli Aşama 2 hatası yok. Vite büyük paket uyarısı ve terminalin renk uyarısı sürüyor. Ölçekler Chromium'da kontrol edildi. Dokunma Playwright emülasyonuyla sınandı, fiziksel telefon veya tablet provası yapılmadı. Öğrenme etkisine dair çıkarım yok. Park ve market oyunları Aşama 3 onayı bekliyor. Ayrıntılı ses ve efekt çalışmaları Aşama 4 kapsamında.
+
+## Aşama 3 — Park, market ve ilerleme
+
+Başlangıç `a3bdeda`. Park ve ortak görev penceresi bağlandı. Temizleme denemeyi koruyor, kayıt denetimi yalnız parkta bu duruma izin veriyor. Izgaranın satırları seçimden etkileniyordu. Eşit satır ve sütun ölçüsüyle giderildi. İlk tam kontrolde `npm.cmd run check` 973/973 ve üretim E2E 18/18 geçti.

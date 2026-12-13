@@ -4,7 +4,8 @@ import { level, prices } from './domain/city'
 import { BootScene } from './game/BootScene'
 import { CityScene } from './game/CityScene'
 import { icon, tile, title } from './ui/art'
-import { waterPanel } from './ui/missionPanel'
+import type { Topic } from './domain/types'
+import { missionPanel } from './ui/missionPanel'
 import { showReport } from './ui/report'
 import './style.css'
 
@@ -88,7 +89,7 @@ function enter(fresh: boolean) {
   placing = false
   render()
   if (fresh) tutorial()
-  else if (state().active?.open && state().active?.topic === 'W') water()
+  else if (state().active?.open) openTask(state().active!.topic)
   else button('water').focus()
 }
 
@@ -118,8 +119,14 @@ button('progress').onclick = () => {
   })
 }
 
-function water() {
-  const result = store.dispatch({ type: 'open', topic: 'W' })
+function openTask(topic: Topic, replaceId?: number) {
+  const result = store.dispatch({ type: 'open', topic, replaceId })
+  if (result.outcome === 'confirm') {
+    const id = state().active!.id
+    message('Konu değiştirilsin mi?', '<p>Yarım görevini bırakırsan ödül alamazsın. Bu görev rapora eklenmez.</p>',
+      'Bırak ve geç', () => openTask(topic, id), true)
+    return
+  }
   notify()
   if (result.outcome !== 'ok') {
     byId('notice').textContent = 'Görev açılamadı. Ana menüden kaydını kontrol et.'
@@ -127,7 +134,7 @@ function water() {
   }
   placing = false
   render()
-  waterPanel(dialog, store, render, notify)
+  missionPanel(dialog, store, render, notify)
   dialog.addEventListener('close', () => button('water').focus(), { once: true })
 }
 
@@ -135,7 +142,7 @@ function pick(index: number) {
   if (dialog.open) return
   const cell = state().city.cells[index]
   if (!placing) {
-    if (cell === 'W') water()
+    if (cell === 'W' || cell === 'G') openTask(cell)
     return
   }
   const result = store.dispatch({ type: 'build', x: index % 10, y: Math.floor(index / 10), building: 'house' })
@@ -176,7 +183,7 @@ function render(note = '') {
   const { city: map, active } = state()
   byId('level').textContent = ['Köy', 'Kasaba', 'Küçük şehir'][level(map.xp) - 1]!
   byId('stats').innerHTML = `<span>${icon('coin')} ${map.coins} altın</span><span>${icon('star')} ${map.xp} XP</span>`
-  button('water').innerHTML = icon('water') + (active ? 'Göreve devam et' : 'Su yönetimi')
+  button('water').innerHTML = (active?.topic === 'G' ? tile('park') : icon('water')) + (active ? 'Göreve devam et' : 'Su yönetimi')
   button('build').innerHTML = placing ? 'İnşaatı iptal et' : `${tile('house')} Ev inşa et <b>${prices.house} altın</b>`
   button('build').setAttribute('aria-label', placing ? 'İnşaatı iptal et' : 'Ev inşa et')
   button('build').setAttribute('aria-pressed', String(placing))
@@ -185,13 +192,13 @@ function render(note = '') {
     : 'Su görevini çöz, altın kazan ve şehrini büyüt.')
   board.classList.toggle('placing', placing)
   if (!placing) cursor = 11
-  const names = { house: 'Ev', road: 'Yol', W: 'Su görevi', G: 'Park · Yakında', M: 'Market · Yakında', park: 'Park', market: 'Market' }
+  const names = { house: 'Ev', road: 'Yol', W: 'Su görevi', G: 'Park görevi', M: 'Market · Yakında', park: 'Park', market: 'Market' }
   board.querySelectorAll('button').forEach((button, i) => {
     const value = map.cells[i]!
     const soon = value === 'G' || value === 'M'
     const name = value ? names[value] : 'Boş'
-    button.tabIndex = cursor === i ? 0 : -1
-    button.disabled = !placing && value !== 'W'
+    button.tabIndex = cursor === i || (!placing && value === 'G') ? 0 : -1
+    button.disabled = !placing && value !== 'W' && value !== 'G'
     button.className = value === null ? 'empty' : value
     if (soon || value === 'W') {
       // Pin labels extend below the cell and can span three columns at 1×.
@@ -199,11 +206,11 @@ function render(note = '') {
     }
     button.setAttribute('aria-label', `${name}, sütun ${i % 10 + 1}, satır ${Math.floor(i / 10) + 1}`)
     button.innerHTML = value === 'W' ? icon('water') + '<span>Su</span>' :
-      soon ? tile(value === 'G' ? 'park' : 'market') + '<span>Yakında</span>' : ''
+      soon ? tile(value === 'G' ? 'park' : 'market') + (value === 'G' ? '<span>Park</span>' : '<span>Yakında</span>') : ''
   })
 }
 
-button('water').onclick = water
+button('water').onclick = () => openTask(state().active?.topic ?? 'W')
 button('build').onclick = () => {
   placing = !placing
   render()

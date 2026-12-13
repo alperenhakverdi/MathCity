@@ -256,10 +256,10 @@ test('hızlı çift gönderimde tek ödül, yeni pratikte yeni kimlik', async ({
 test('modal, yasak hücre, klavye inşaatı, sıfır bakiye ve ücretsiz görev', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 })
   await start(page)
-  for (const x of [4, 7]) {
-    await expect(slot(page, x, 1)).toBeDisabled()
-    await expect(slot(page, x, 1)).toContainText('Yakında')
-  }
+  await expect(slot(page, 4, 1)).toBeEnabled()
+  await expect(slot(page, 4, 1)).toContainText('Park')
+  await expect(slot(page, 7, 1)).toBeDisabled()
+  await expect(slot(page, 7, 1)).toContainText('Yakında')
   await expect(page.locator('#cells .road')).toHaveCount(10)
   await expect(page.locator('#cells .empty')).toHaveCount(86)
   await button(page, 'Ev inşa et').click()
