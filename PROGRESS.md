@@ -1,8 +1,8 @@
 # MathCity v2.0 — İlerleme ve test raporu
 
-**13 Aralık 2026 · Aşama 2 onaylandı. Aşama 3 geliştirmesi sürüyor.**
+**14 Aralık 2026 · Aşama 2 onaylandı. Aşama 3 tamamlandı. Aşama 4 başlamadı ve ayrı onay bekliyor.**
 
-Kapsam [PLAN.md](PLAN.md), aşama koşulları [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), çalışma kuralları [AGENTS.md](AGENTS.md). Son doğrulanan uygulama commit'i `c49a02b`. Bu raporun kendi commit'i `git log -1 -- PROGRESS.md` ile bulunabilir.
+Kapsam [PLAN.md](PLAN.md), aşama koşulları [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), çalışma kuralları [AGENTS.md](AGENTS.md). Son doğrulanan uygulama commit'i `a674347`. Bu raporun kendi commit'i `git log -1 -- PROGRESS.md` ile bulunabilir.
 
 ## Aşama 0 — Gerçekleştirilen işler
 
@@ -185,3 +185,68 @@ Bilinen kritik veya yüksek öncelikli Aşama 2 hatası yok. Vite büyük paket 
 Başlangıç `a3bdeda`. Park ve ortak görev penceresi bağlandı. Temizleme denemeyi koruyor, kayıt denetimi yalnız parkta bu duruma izin veriyor. Izgaranın satırları seçimden etkileniyordu. Eşit satır ve sütun ölçüsüyle giderildi. İlk tam kontrolde `npm.cmd run check` 973/973 ve üretim E2E 18/18 geçti.
 
 Park commit'i `8ebe263`. Marketin ürünleri, miktar kontrolü ve üç görevi bağlandı. 800×600'de üç ürünle oluşan 13 piksel taşma kasa düzeniyle giderildi. Üçüncü ve altıncı görevlerde destek kullanılan seride son beş kuralı gereği M3 dokuzuncu görevde açıldı. Test beklentisi buna göre düzeltildi. `npm.cmd run check` 973/973, `npm.cmd run test:e2e -- phase3.spec.ts` 5/5 geçti.
+
+### Kabul raporu · 14 Aralık 2026
+
+Aşama 3 kabul kontrolleri geçti. Harita, üç görev noktası, üç tek hücreli yapı, üç seviye ve dört rozet aynı GameState üzerinden çalışıyor. Yeni paket eklenmedi. Phaser 3.90.0, Node 24.11.1 ve npm 11.6.2 korundu. Git karşılaştırması paketler, lockfile, Kenney dosyaları, manifest, matematik motoru, görev üretimi, uzman sistemi, ödül hesaplaması ve test yapılandırmalarında değişiklik göstermedi.
+
+#### Uygulama ve Git
+
+| Commit | Dosyalar ve iş |
+|---|---|
+| `8ebe263` | `src/ui/park.ts`, `src/ui/missionPanel.ts`, `src/main.ts`, `src/style.css`, `src/app/store.ts`, `src/app/save.ts`, `tests/integration/save.test.ts` ve E2E dosyaları. Ortak görev penceresi, iki köşeli park seçimi, temizleme, konu değişimi ve kayıt |
+| `b7c7fad` | `src/ui/market.ts`, ortak görev penceresi, şehir, stil ve E2E. Özgün SVG ürünler, fiyatlar, sepet, para üstü, indirim ve basılı tutma |
+| `012801b` | `index.html`, `src/main.ts`, `src/game/CityScene.ts`, `src/domain/city.ts`, `src/ui/report.ts`, stil ve E2E. Üç yapı, XP kilitleri, konu bazlı rapor ve öneri |
+| `a674347` | Şehir paneli ve domain aynı XP eşiklerini kullanıyor. G3, dokunma, 450 TL ve yanlış ürün miktarı regresyonları. Eski raporun kullanılmayan stilleri kaldırıldı |
+| `a094d57` | `docs/stage3/` içinde 36 orijinal PNG. Üretim testi çıktılarıyla SHA-256 karşılaştırması 36/36 eşleşti |
+
+E2E dosyaları `tests/e2e/city.spec.ts` ve `tests/e2e/phase3.spec.ts`. Önceki 16 senaryo korundu. Bir senaryonun Aşama 2'ye özgü pasif “Yakında” beklentisi iki etkin görev düğmesi ve doğru adlarıyla değiştirildi. Aynı noktalara inşaatın reddedilmesi kontrolü sürdü. 10 yeni Playwright senaryosu ve bir yeni Vitest kayıt testi eklendi. Rapor commit'i `git log -1 -- PROGRESS.md` ile bulunabilir.
+
+#### Doğrulanan oyun akışları
+
+- Su, park ve marketin dokuz şablonunda doğru ve yanlış gönderimler, boş veya geçersiz giriş ayrımı ve destek davranışı üretim arayüzünden sınandı. Seçim, ipucu, doğruluk, ödül ve rapor mevcut store ve domain kararlarına bağlı. Park temizlenince seçim boş kalabiliyor. Kayıt sürümü 1 olarak korundu.
+- G1'de 1×2 ve 2×1 kabul edildi. G2'de 20 birim çit için 4×6 kabul edildi. G3'te alan 20 ve çevre 18 için 3×6 reddedildi, 4×5 kabul edildi. Tek kare, boş seçim, hatalı hücre dizileri, temizleme sonrası yenileme, ters köşeler, klavye ve dokunma sınandı. Önceki 441 dikdörtgen, 33.075 karşılaştırma ve 900 sabit seed kontrolü yeniden geçti.
+- M1'de 4 × 28 + 2 × 11 + 3 × 27 = 215 TL. 214 TL ile hata, doğru tutarla başarı, başka bir sepette tutar doğru olsa da hatalı adetle ret doğrulandı. M2'de 50 − 2 × 11 = 28 TL. M3'te 20 TL'ye %50 indirimle 10 TL. Tutarlar tamsayı kuruş, kontrol adımı 1 TL. Fare, klavye ve Chromium dokunma olaylarında tekrar, bırakma, sınır, iptal ve odak değişimi sınandı. 450 TL sınırında tekrar durdu.
+- Konu değiştirmeyi iptal edince görev 6, seçimi ve iki denemesi korundu. Onayla bırakılan görev ödül ve rapora eklenmedi. Market ve su arasında geçiş ve yenilemeden sonra park desteği görev 9'da G1 olarak bir kez tüketildi. Yarım göreve dönüşte aynı kimlik korundu, sonraki yeni park görevinde G2 geldi.
+- Köyde üç görev de açıldı. Park inşaatı 150 XP, market inşaatı 350 XP'de açıldı. Yedi görev ve üç inşaat sonunda 200 + 700 − 100 − 150 − 250 = 400 altın, 350 XP ve 4/4 rozet görüldü. Yenileme sonrasında sekizinci görevin çift gönderimiyle bakiye 500 altın, XP 400 ve rozet sayısı 4 oldu.
+- Raporda su 1/1, park 4/5, market 1/1 bağımsız başarı gözlendi. Parkta bir destekli ve ipuçlu görev vardı. Beş gözleme ulaşan park önerildi. Sonuçlar oyun içi gözlem olup öğrenme düzeyi teşhisi içermez.
+- Dolu harita sınaması 84 su görevi tamamlanmış, 85 yeni evli, 100 altınlı sentetik bir önceki kayıtla başladı. Son kareye arayüzden ev yerleştirildi. Boş kare ve altın kalmadığında park görevi tamamlandı, 4.250 XP ve 100 altın görüldü. Sonra market açıldı. Üretime test erişimi eklenmedi.
+
+#### Final komutları
+
+| Komut | Gerçek sonuç |
+|---|---|
+| `npm.cmd run typecheck` | Strict TypeScript geçti |
+| `npm.cmd run check:assets` | 8 kimlik ve 5 PNG doğrulandı |
+| `npm.cmd run test` | 8 dosyada 973/973 |
+| `npm.cmd run test:coverage` | 973/973. Domain 253/253 dal (%100), app 201/209 (%96,17), ölçülen tüm dosyalar 522/536 (%97,38) |
+| `npm.cmd run build` | Üretim derlemesi geçti |
+| `npm.cmd run test:e2e` | Chromium, localhost:4173, 26/26, 57,9 saniye. Tek işçi, sıfır tekrar, sıfır atlama |
+| `npm.cmd run check` | Tür, asset, 973 test ve build geçti |
+
+V8 dal sayaçları city 34/34, math 128/128, missions 16/16, progress 16/16, rules 48/48, types 11/11, save 105/106, store 96/103 ve asset kontrolü 68/74. UI ve Phaser davranışları Playwright ile sınandı.
+
+#### Gerçek görüntüler
+
+Üretim derlemesinden alınan görüntüler üç çözünürlükte yan yana incelendi. Seçim işaretleri, kare oranları, tek hücreli yapılar, fiyatlar, kilitler, ipuçları ve rapor kontrol edildi. Son örneklerde eksik grafik veya kesilen kontrol görülmedi. Testler ayrıca sayfa ve modal taşmasını, görsellerin yüklenmesini ve park hücrelerinin kare olmasını ölçüyor.
+
+| Ekran | 1366×768 | 800×600 | 844×390 |
+|---|---|---|---|
+| Köy · 0 XP | [PNG](docs/stage3/1366-village.png) | [PNG](docs/stage3/800-village.png) | [PNG](docs/stage3/844-village.png) |
+| Kasaba · 150 XP | [PNG](docs/stage3/1366-town.png) | [PNG](docs/stage3/800-town.png) | [PNG](docs/stage3/844-town.png) |
+| Küçük şehir · 350 XP | [PNG](docs/stage3/1366-city.png) | [PNG](docs/stage3/800-city.png) | [PNG](docs/stage3/844-city.png) |
+| Üç konu ve dört rozet | [PNG](docs/stage3/1366-report.png) | [PNG](docs/stage3/800-report.png) | [PNG](docs/stage3/844-report.png) |
+| G1 · Alan | [PNG](docs/stage3/1366-G1-hint.png) | [PNG](docs/stage3/800-G1-hint.png) | [PNG](docs/stage3/844-G1-hint.png) |
+| G2 · Çevre | [PNG](docs/stage3/1366-G2-hint.png) | [PNG](docs/stage3/800-G2-hint.png) | [PNG](docs/stage3/844-G2-hint.png) |
+| G3 · Yalnız çevre uyuyor | [PNG](docs/stage3/1366-G3-hint.png) | [PNG](docs/stage3/800-G3-hint.png) | [PNG](docs/stage3/844-G3-hint.png) |
+| G3 · İki koşul da sağlanıyor | [PNG](docs/stage3/1366-G3.png) | [PNG](docs/stage3/800-G3.png) | [PNG](docs/stage3/844-G3.png) |
+| M1 · Üç ürünlü sepet | [PNG](docs/stage3/1366-M1.png) | [PNG](docs/stage3/800-M1.png) | [PNG](docs/stage3/844-M1.png) |
+| M1 · Hatalı tutar | [PNG](docs/stage3/1366-M1-hint.png) | [PNG](docs/stage3/800-M1-hint.png) | [PNG](docs/stage3/844-M1-hint.png) |
+| M2 · Para üstü | [PNG](docs/stage3/1366-M2-hint.png) | [PNG](docs/stage3/800-M2-hint.png) | [PNG](docs/stage3/844-M2-hint.png) |
+| M3 · İndirim | [PNG](docs/stage3/1366-M3-hint.png) | [PNG](docs/stage3/800-M3-hint.png) | [PNG](docs/stage3/844-M3-hint.png) |
+
+#### Çalıştırma ve kalan işler
+
+Kurulum gerekiyorsa `npm.cmd ci`. Proje dizininde `npm.cmd run build` ve `npm.cmd run preview` çalıştırıp [yerel oyunu](http://localhost:4173) aç. E2E için önce 4173 portunu boşalt.
+
+Aşama 3 için bilinen kritik veya yüksek öncelikli hata yok. Vite büyük JS parçası uyarısı (1.235,91 kB, gzip 335,13 kB) ve terminal renk uyarısı sürüyor. Dokunma Chromium emülasyonunda doğrulandı. Fiziksel cihaz ve ses provası yapılmadı. Aşama 4 için yeni onay gerekiyor.
