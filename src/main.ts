@@ -142,7 +142,7 @@ function pick(index: number) {
   if (dialog.open) return
   const cell = state().city.cells[index]
   if (!placing) {
-    if (cell === 'W' || cell === 'G') openTask(cell)
+    if (cell === 'W' || cell === 'G' || cell === 'M') openTask(cell)
     return
   }
   const result = store.dispatch({ type: 'build', x: index % 10, y: Math.floor(index / 10), building: 'house' })
@@ -183,7 +183,7 @@ function render(note = '') {
   const { city: map, active } = state()
   byId('level').textContent = ['Köy', 'Kasaba', 'Küçük şehir'][level(map.xp) - 1]!
   byId('stats').innerHTML = `<span>${icon('coin')} ${map.coins} altın</span><span>${icon('star')} ${map.xp} XP</span>`
-  button('water').innerHTML = (active?.topic === 'G' ? tile('park') : icon('water')) + (active ? 'Göreve devam et' : 'Su yönetimi')
+  button('water').innerHTML = (active?.topic === 'G' ? tile('park') : active?.topic === 'M' ? tile('market') : icon('water')) + (active ? 'Göreve devam et' : 'Su yönetimi')
   button('build').innerHTML = placing ? 'İnşaatı iptal et' : `${tile('house')} Ev inşa et <b>${prices.house} altın</b>`
   button('build').setAttribute('aria-label', placing ? 'İnşaatı iptal et' : 'Ev inşa et')
   button('build').setAttribute('aria-pressed', String(placing))
@@ -192,21 +192,21 @@ function render(note = '') {
     : 'Su görevini çöz, altın kazan ve şehrini büyüt.')
   board.classList.toggle('placing', placing)
   if (!placing) cursor = 11
-  const names = { house: 'Ev', road: 'Yol', W: 'Su görevi', G: 'Park görevi', M: 'Market · Yakında', park: 'Park', market: 'Market' }
+  const names = { house: 'Ev', road: 'Yol', W: 'Su görevi', G: 'Park görevi', M: 'Market görevi', park: 'Park', market: 'Market' }
   board.querySelectorAll('button').forEach((button, i) => {
     const value = map.cells[i]!
-    const soon = value === 'G' || value === 'M'
+    const pin = value === 'G' || value === 'M' || value === 'W'
     const name = value ? names[value] : 'Boş'
-    button.tabIndex = cursor === i || (!placing && value === 'G') ? 0 : -1
-    button.disabled = !placing && value !== 'W' && value !== 'G'
+    button.tabIndex = (placing ? cursor === i : pin) ? 0 : -1
+    button.disabled = !placing && !pin
     button.className = value === null ? 'empty' : value
-    if (soon || value === 'W') {
+    if (pin) {
       // Pin labels extend below the cell and can span three columns at 1×.
       button.classList.toggle('compact', placing || map.cells.slice(i + 9, i + 12).includes('house'))
     }
     button.setAttribute('aria-label', `${name}, sütun ${i % 10 + 1}, satır ${Math.floor(i / 10) + 1}`)
     button.innerHTML = value === 'W' ? icon('water') + '<span>Su</span>' :
-      soon ? tile(value === 'G' ? 'park' : 'market') + (value === 'G' ? '<span>Park</span>' : '<span>Yakında</span>') : ''
+      pin ? tile(value === 'G' ? 'park' : 'market') + (value === 'G' ? '<span>Park</span>' : '<span>Market</span>') : ''
   })
 }
 

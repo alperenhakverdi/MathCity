@@ -108,3 +108,149 @@ test('aynı alan için döndürülmüş çözüm ve klavyeyle köşe seçimi', a
   await expect(p.locator('#dimensions')).toContainText('2 × 1')
   await complete(p)
 })
+
+async function cash(p: Page) {
+  return Number.parseInt(await p.locator('#cash').innerText())
+}
+
+async function setCash(p: Page, target: number) {
+  const diff = target - await cash(p)
+  if (diff) {
+    await btn(p, diff > 0 ? '1 TL ekle' : '1 TL çıkar').focus()
+    for (let i = 0; i < Math.abs(diff); i++) await p.keyboard.press('Space')
+  }
+  expect(await cash(p)).toBe(target)
+}
+
+async function basket(p: Page) {
+  let total = 0
+  for (const product of await p.locator('.product').all()) {
+    const cost = Number.parseInt(await product.locator('.price').innerText())
+    const qty = Number.parseInt(await product.locator('.requested').innerText())
+    for (let i = 0; i < qty; i++) await product.locator('button').last().click()
+    await expect(product.locator('.quantity')).toHaveText(String(qty))
+    for (let i = 0; i < qty; i++) total += cost
+  }
+  expect(total).toBeGreaterThan(0)
+  return total
+}
+
+test('M1 sepet, M2 para üstü, M3 indirim ve hatalarda ilgili ipucu', async ({ page: p }) => {
+  test.setTimeout(60000)
+  await start(p)
+  // Assisted at #3 and #6 leaves three independent hits in the window through #7.
+  for (let id = 1; id <= 9; id++) {
+    await slot(p, 17).click()
+    const kind = id <= 5 ? 'M1' : id <= 8 ? 'M2' : 'M3'
+    await expect(p.locator('.meta')).toContainText(`#${id} · ${kind}`)
+    await check(p)
+    await expect(p.locator('#attempts')).toHaveText('Deneme: 0')
+    let target: number
+    if (id <= 5) {
+      target = await basket(p)
+      if (id === 3) {
+        await expect(p.locator('.product')).toHaveCount(3)
+        await capture(p, 'M1')
+        await setCash(p, target - 1)
+        await reload(p)
+        expect(await cash(p)).toBe(target - 1)
+      }
+    } else {
+      const price = Number.parseInt(await p.locator('.price').innerText())
+      if (id <= 8) {
+        const qty = Number.parseInt(await p.locator('.requested').innerText())
+        const paid = Number.parseInt(await p.locator('#paid').innerText())
+        target = paid - price * qty
+        if (id === 6) await setCash(p, paid)
+      } else {
+        const percent = Number.parseInt((await p.locator('#discount').innerText()).replace('%', ''))
+        target = price - price / 100 * percent
+        await setCash(p, target === price / 100 * percent ? 1 : price / 100 * percent)
+      }
+    }
+    if ([3, 6, 9].includes(id)) {
+      await check(p)
+      await expect(p.locator('#attempts')).toHaveText('Deneme: 1')
+      await btn(p, 'İpucu').click()
+      await expect(p.locator('#hint')).toContainText(id === 3 ? 'Her ürün' : id === 6 ? 'Ödenen' : 'yüz eş')
+      await capture(p, kind + '-hint')
+    }
+    await setCash(p, target)
+    await complete(p)
+    if (id === 7) await expect(p.locator('#stats')).toContainText('350 XP')
+  }
+  await expect(p.locator('#stats')).toContainText('450 XP')
+})
+
+async function stopped(p: Page) {
+  const before = await cash(p)
+  await p.waitForTimeout(450)
+  expect(await cash(p)).toBe(before)
+}
+
+test('market basılı tutma, fare ve klavye bırakma, sınırlar ve odak kaybı', async ({ page: p }) => {
+  await start(p)
+  await slot(p, 17).click()
+  const add = btn(p, '1 TL ekle')
+  const sub = btn(p, '1 TL çıkar')
+  await sub.click()
+  await check(p)
+  await expect(p.locator('#attempts')).toHaveText('Deneme: 0')
+  await add.click()
+  expect(await cash(p)).toBe(1)
+  await add.hover()
+  await p.mouse.down()
+  await expect.poll(() => cash(p)).toBeGreaterThan(3)
+  await p.mouse.up()
+  await stopped(p)
+  await sub.focus()
+  await p.keyboard.down('Space')
+  await expect.poll(() => cash(p)).toBe(0)
+  await p.keyboard.up('Space')
+  await stopped(p)
+  await add.focus()
+  await p.keyboard.down('Enter')
+  await expect.poll(() => cash(p)).toBeGreaterThan(2)
+  await btn(p, 'İpucu').focus()
+  await p.keyboard.up('Enter')
+  await stopped(p)
+  await add.hover()
+  await p.mouse.down()
+  await p.mouse.move(2, 2)
+  await stopped(p)
+  await p.mouse.up()
+  const count = p.locator('.quantity')
+  await p.locator('.product button').last().hover()
+  await p.mouse.down()
+  await expect(count).toHaveText('5')
+  await p.mouse.up()
+  await expect(count).toHaveText('5')
+  await p.locator('.product button').first().click()
+  await expect(count).toHaveText('4')
+  await add.hover()
+  await p.mouse.down()
+  await p.keyboard.press('Escape')
+  await p.mouse.up()
+  await btn(p, 'Göreve devam et').click()
+  await stopped(p)
+})
+
+test.describe('dokunmatik market', () => {
+  test.use({ hasTouch: true })
+  test('dokunma bittiğinde ve iptal edildiğinde tekrar durur', async ({ page: p }) => {
+    await start(p)
+    await slot(p, 17).tap()
+    const add = btn(p, '1 TL ekle')
+    const cdp = await p.context().newCDPSession(p)
+    for (const type of ['touchEnd', 'touchCancel'] as const) {
+      const box = (await add.boundingBox())!
+      const before = await cash(p)
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart',
+        touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }] })
+      await expect.poll(() => cash(p)).toBeGreaterThan(before + 1)
+      await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [] })
+      await stopped(p)
+    }
+    await cdp.detach()
+  })
+})

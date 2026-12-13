@@ -183,3 +183,5 @@ Bilinen kritik veya yüksek öncelikli Aşama 2 hatası yok. Vite büyük paket 
 ## Aşama 3 — Park, market ve ilerleme
 
 Başlangıç `a3bdeda`. Park ve ortak görev penceresi bağlandı. Temizleme denemeyi koruyor, kayıt denetimi yalnız parkta bu duruma izin veriyor. Izgaranın satırları seçimden etkileniyordu. Eşit satır ve sütun ölçüsüyle giderildi. İlk tam kontrolde `npm.cmd run check` 973/973 ve üretim E2E 18/18 geçti.
+
+Park commit'i `8ebe263`. Marketin ürünleri, miktar kontrolü ve üç görevi bağlandı. 800×600'de üç ürünle oluşan 13 piksel taşma kasa düzeniyle giderildi. Üçüncü ve altıncı görevlerde destek kullanılan seride son beş kuralı gereği M3 dokuzuncu görevde açıldı. Test beklentisi buna göre düzeltildi. `npm.cmd run check` 973/973, `npm.cmd run test:e2e -- phase3.spec.ts` 5/5 geçti.

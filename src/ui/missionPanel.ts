@@ -2,6 +2,7 @@ import { missionHint, type ActiveMission, type createStore } from '../app/store'
 import { lcm, sliceCount } from '../domain/math'
 import { icon, tile } from './art'
 import { park } from './park'
+import { market } from './market'
 
 function gauge(filled: number, divisions: number) {
   return `<div class="gauge" aria-hidden="true">${Array.from({ length: divisions },
@@ -88,7 +89,9 @@ export function missionPanel(dialog: HTMLDialogElement, store: ReturnType<typeof
   notify: () => void) {
   const before = store.snapshot()!
   const { task, id } = before.active!
-  const heading = 'a' in task ? tile('park') + ' Park tasarımı' : icon('water') + ' Su yönetimi'
+  const shopping = task.kind === 'M1' || task.kind === 'M2' || task.kind === 'M3'
+  const heading = shopping ? tile('market') + ' Market yönetimi' :
+    'a' in task ? tile('park') + ' Park tasarımı' : icon('water') + ' Su yönetimi'
   dialog.innerHTML = `
     <div class="bar"><h2 id="modal-title">${heading}</h2>
     <button id="close" class="small" aria-label="Görevi kapat">×</button></div>
@@ -101,7 +104,7 @@ export function missionPanel(dialog: HTMLDialogElement, store: ReturnType<typeof
   const hint = el('hint')
   const current = () => store.snapshot()!.active!
   const controls = { root: el('activity'), current, select }
-  const panel = 'a' in task ? park(task, controls) : water(task, controls)
+  const panel = shopping ? market(task, controls) : 'a' in task ? park(task, controls) : water(task, controls)
   function paint() {
     el('attempts').textContent = `Deneme: ${current().wrong}`
     panel.paint()
