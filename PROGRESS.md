@@ -65,3 +65,4 @@ Kodlamadan önce [dokuz şablonun MEB eşleştirmesi](docs/MEB.md) kaydedildi. E
 - **1B** Her şablonda 0–99 seed değerleriyle 900 ayrı üretim, bağımsız çözüm, kararlılık ve sınır kontrolleri. 910 yeni test, check 938/938, E2E 5/5.
 - **1C** Önce matematik, sonra olası hata ipucu, konu önerisi, son beş ve tek kullanımlık destek. 6 yeni test, check 944/944, E2E 5/5.
 - **1D** 86 boş hücre, atomik inşaat, XP eşikleri, dört rozet, dolu şehir ve taşma. 5 yeni test, check 949/949, E2E 5/5.
+- **1E · geçişler** Kimlik, geçerli seçim, çift gönderim ve atomik tamamlama. 100 görevlik seri dahil 6 yeni test, check 955/955, E2E 5/5. Kayıt doğrulaması sırada.

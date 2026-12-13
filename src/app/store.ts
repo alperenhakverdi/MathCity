@@ -1,0 +1,113 @@
+import { build, initialCity, type Building, type City } from '../domain/city'
+import { check } from '../domain/math'
+import { generate } from '../domain/missions'
+import { badges, reward, type Badge } from '../domain/progress'
+import { assess, basicHint, complete, initialTopics, takeLevel, topics, type Hint, type Topics } from '../domain/rules'
+import { integer, type Answer, type Task, type Topic, type Verdict } from '../domain/types'
+
+export interface ActiveMission {
+  id: number
+  seed: number
+  topic: Topic
+  task: Task
+  selection: Answer | null
+  open: boolean
+  wrong: number
+  hinted: boolean
+}
+
+export interface GameState {
+  schemaVersion: 1
+  city: City
+  rows: Topics
+  badges: Badge[]
+  active: ActiveMission | null
+  nextId: number
+  lastCompletedId: number
+  settings: { mute: boolean; volume: number }
+}
+
+export type GameAction =
+  | { type: 'open'; topic: Topic; replaceId?: number }
+  | { type: 'select'; id: number; answer: unknown }
+  | { type: 'submit'; id: number; attempt: number }
+  | { type: 'close' | 'hint'; id: number }
+  | { type: 'build'; x: number; y: number; building: Building }
+  | { type: 'settings'; mute: boolean; volume: number }
+
+interface Result {
+  state: GameState
+  outcome: Verdict | 'ok' | 'confirm' | 'limit'
+  hint?: Hint
+}
+
+export function initialState(): GameState {
+  return { schemaVersion: 1, city: initialCity(), rows: initialTopics(), badges: [],
+    active: null, nextId: 1, lastCompletedId: 0, settings: { mute: false, volume: 100 } }
+}
+
+export function transition(state: GameState, action: GameAction): Result {
+  const { active, rows, nextId } = state
+  const reject: Result = { state, outcome: 'invalid' }
+  const limit: Result = { state, outcome: 'limit' }
+  const change = (patch: Partial<GameState>): Result => ({ state: { ...state, ...patch }, outcome: 'ok' })
+
+  switch (action.type) {
+    case 'settings': {
+      const { mute, volume } = action
+      if (typeof mute !== 'boolean' || !integer(volume, 0, 100)) return reject
+      return change({ settings: { mute, volume } })
+    }
+    case 'build': {
+      if (active?.open) return reject
+      const city = build(state.city, action.x, action.y, action.building)
+      return city === state.city ? reject : change({ city, badges: badges(city, rows) })
+    }
+    case 'open': {
+      const topic = action.topic
+      if (!topics.includes(topic)) return reject
+      if (active?.topic === topic) return change({ active: { ...active, open: true } })
+      if (active && action.replaceId !== active.id) return { state, outcome: 'confirm' }
+      if (!active && action.replaceId !== undefined) return reject
+      if (!integer(nextId + 1)) return limit
+      const { level, row } = takeLevel(rows[topic])
+      const task = generate(`${topic}${level}`, nextId)
+      return change({ nextId: nextId + 1, rows: { ...rows, [topic]: row },
+        active: { topic, task, id: nextId, seed: nextId, open: true, selection: null, hinted: false, wrong: 0 } })
+    }
+  }
+  if (!active?.open || active.id !== action.id) return reject
+  const { topic, task, wrong, hinted } = active
+  switch (action.type) {
+    case 'close': return change({ active: { ...active, open: false } })
+    case 'select': {
+      if (check(task, action.answer) === 'invalid') return reject
+      return change({ active: { ...active, selection: structuredClone(action.answer as Answer) } })
+    }
+    case 'hint':
+      return { ...change({ active: { ...active, hinted: true } }), hint: basicHint(task.kind) }
+    case 'submit': {
+      // An input event carries the attempt count visible when it was created.
+      if (action.attempt !== wrong) return reject
+      const feedback = assess(task, active.selection)
+      if (feedback.result === 'invalid') return reject
+      if (feedback.result === 'wrong') {
+        if (!integer(wrong + 1)) return limit
+        const support = wrong + 1 >= 2
+        return { outcome: 'wrong', hint: support ? basicHint(task.kind) : feedback.hint,
+          state: { ...state, active: { ...active, wrong: wrong + 1, hinted: hinted || support },
+            rows: support ? { ...rows, [topic]: { ...rows[topic], pending: true } } : rows } }
+      }
+      try {
+        const city = reward(state.city)
+        const updated = { ...rows, [topic]: complete(rows[topic], wrong, hinted) }
+        return { outcome: 'correct', state: { ...state, city, rows: updated, badges: badges(city, updated),
+          active: null, lastCompletedId: active.id } }
+      } catch (error) {
+        if (error instanceof RangeError) return limit
+        throw error
+      }
+    }
+    default: return reject
+  }
+}
