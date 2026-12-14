@@ -1,6 +1,6 @@
 # MathCity v2.0 — İlerleme ve test raporu
 
-**14 Aralık 2026 · Aşama 4 onaylandı. Aşama 5 son doğrulama ve teslim hazırlığı sürüyor.**
+**14 Aralık 2026 · Aşama 5 teknik kabul kontrolleri geçti. MathCity v2.0.0 yerel teslim sürümü.**
 
 Kapsam [PLAN.md](PLAN.md), aşama koşulları [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), çalışma kuralları [AGENTS.md](AGENTS.md). Son doğrulanan uygulama commit'i `e3135ff`. Bu raporun kendi commit'i `git log -1 -- PROGRESS.md` ile bulunabilir.
 
@@ -294,12 +294,23 @@ Windows'taki görünür pencere provası Playwright ile yapıldı. Hoparlör ç�
 
 Bağımlılıklar eksikse proje kökünde `npm.cmd ci` çalıştır. Ardından `npm.cmd run build` ve `npm.cmd run preview` ile [yerel oyunu](http://localhost:4173) aç. E2E öncesinde önizlemeyi Ctrl+C ile kapat.
 
-Aşama 4 teknik kabul kontrolleri tamamlandı. Aşama 5 başlatılmadı. Sonraki aşama için ayrı kullanıcı onayı gerekiyor.
+Aşama 4 teknik kabul kontrolleri tamamlandı. Kullanıcı Aşama 4 sonuçlarını onayladı.
 
 ## Aşama 5 — Nihai denetim ve teslim
 
-Başlangıç `0790cb4`. APP, domain, Phaser ve HTML etkileşimleri, kayıt ve test kodu, bağımlılık kilidi, Kenney dosyaları ve lisanslar incelendi.
+Başlangıç `0790cb4`. Uygulama, domain, Phaser ve HTML etkileşimleri, kayıt ve test kodu, bağımlılık kilidi, Kenney dosyaları ve lisanslar incelendi.
 
 - `e3135ff` · Seçimden hemen önce ileri kayıt sürümü belirdiğinde veri korunuyor ancak uyarı aynı dialog içinde açılınca eski görev artık bulunmayan deneme alanına yazıyordu. Dört yeni tarayıcı kontrolünden biri bunu yeniden üretti. Engellenmiş geçişte çizim durduruldu. 974 Vitest ve 15 ilgili E2E geçti.
 - `63ec61d` · Yanlış ve geçersiz girdiler, sentetik performans profilleri, görünürlük değişimi ve bağımsız kullanıcı arayüzü provası eklendi. 978 Vitest ve 17 ilgili E2E geçti. Kısa çevrim dışı provada 21 görevden sonra Chromium kapatıldı. Aynı profilde 22. görev tamamlandı. Dış istek ve tarayıcı hatası yoktu.
 - İlk temiz final koşusunda başka provalar açıkken seviye kutlaması testinde 30 saniye sınırı aşıldı. 42/43 geçti. Aynı test tek başına 2,0 saniyede geçti. Sonuçlar ve kabul durumu [nihai raporda](docs/FINAL_TEST_REPORT.md) izlenir.
+
+- `00a2547` · Kurulum ve çevrim dışı kullanım, mimari, lisans eşleştirmesi, bilinen sınırlar ve 270 saniyede sınanan sunum akışı belgelendi.
+- Son yalıtılmış Windows kopyasında `npm ci`, `npm run typecheck`, `npm run check:assets`, `npm run test`, `npm run test:coverage`, `npm run build`, `npm run test:e2e` ve `npm run check` geçti. 978/978 Vitest ve 43/43 Playwright. İlk koşuda süreyi aşan test son seride 2,8 saniyede geçti. Tekrar ve atlama yok. Ölçülen dallar 524/538, domain dosyalarının her biri %100.
+- Düzeltme öncesi ve sonrası ayrı 20 dakikalık gerçek zamanlı prova yapıldı. İkisinde de 61 görev ve tarayıcıyı açınca bir görev daha tamamlandı. Son durum 5.900 altın, 3.100 XP, dört rozet. Tarayıcıda dış bağlantı engelliyken harici istek ve beklenmeyen hata yoktu. Üç çözünürlükte 97 ekran karşılaştırıldı.
+- Açık kritik ve yüksek öncelikli hata yok. İlk koşu zaman aşımının nedeni kanıtlanmadı. Önceki görünür tarayıcı ses zaman aşımı üç provada tekrar etmedi. Fiziksel ağ kesintisi, hoparlörden dinleme, fiziksel mobil donanım ve Linux sınanmadı. Vite boyut uyarısı sürüyor.
+
+### Değişen dosyalar ve teslim
+
+- Kod ve testler · `src/ui/missionPanel.ts`, `tests/e2e/recovery.spec.ts`, `tests/integration/audit.test.ts`, `tests/rehearsal.ts`.
+- Belgeler ve paket · `.gitignore`, `PLAN.md`, `IMPLEMENTATION_PLAN.md`, `PROGRESS.md`, [README.md](README.md), [mimari](docs/ARCHITECTURE.md), [varlıklar](docs/ASSETS.md), [demo](docs/DEMO_GUIDE.md), [sınırlar](docs/KNOWN_LIMITATIONS.md), [nihai test raporu](docs/FINAL_TEST_REPORT.md).
+- Yerel teslim yolu `delivery/MathCity-v2.0.0.zip`. Kaynak ve belgelere temiz üretim çıktısı eklenir. Doğrulama sonrası yerel etiket `v2.0.0` son rapor commit'ini gösterir. Harici yayınlama veya yeni bir geliştirme aşaması yok.
