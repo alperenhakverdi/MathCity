@@ -48,6 +48,6 @@ market / tiny-city
 
 ## Sesler
 
-Tıklama için click_001.ogg, başarı için confirmation_002.ogg, inşa için drop_002.ogg seçildi. Playwright üretim sunucusundan okuyarak OfflineAudioContext ile çözümü denetler. Ses oynatma ve kullanıcı ayarları Aşama 4 kapsamındadır.
+Tıklama için click_001.ogg, başarı için confirmation_002.ogg, inşa için drop_002.ogg seçildi. Playwright üretim sunucusundan okuyarak OfflineAudioContext ile çözümü denetler. Oynatma, sessiz mod ve ayarların korunması ayrıca tarayıcıda sınanır.
 
 Phaser ve EventEmitter3 MIT lisansları public altında üretim çıktısına dahil edilir.

@@ -46,13 +46,16 @@ Phaser 3.90.0 sabit (4.x API yok), TypeScript strict, Vite, HTML/CSS, LocalStora
 ```
 src/domain/{math,missions,rules,city,progress,types}.ts
 src/app/{store,save}.ts
-src/game/{BootScene,CityScene,effects,audio}.ts
-src/ui/{menu,missionPanel,report,settings}.ts
-src/data/{config,rules,assets}.json
+src/game/{BootScene,CityScene,audio}.ts
+src/ui/{art,missionPanel,park,market,report}.ts
+src/main.ts (menü, ayarlar, şehir ve olay bağlantıları)
+src/style.css (yerleşim ve dört görsel efekt)
+src/data/{rules,assets}.json
 scripts/check-assets.mjs
 tests/{unit,integration,e2e}/
+tests/rehearsal.ts
 public/assets/
-PLAN.md AGENTS.md CLAUDE.md
+README.md PLAN.md AGENTS.md CLAUDE.md IMPLEMENTATION_PLAN.md PROGRESS.md docs/
 ```
 Tek GameState, dispatch ile saf domain geçişleri, doğrulanmış action. UI sadece state okur ve komut yollar. Render idempotent, scene shutdown listener/tween temizliği. Ödül ve görev kapanışı tek state geçişi, aynı görev id iki kez tamamlanamaz; hızlı çift tıklama state kontrolünde reddedilir. Aktif görev id monoton sayaç, yalnız aktif id kabul; tamamlanmış son id/next id korunur; ayrı sınırsız ödül geçmişi gereksiz. Inşa, görev, ekonomi, kural, rapor domain bağımsız; Phaser/DOM/Storage import etmez. Kural önceliği ve gerekçeleri test edilebilir. JSON schema alanlarını runtime kontrol et; unknown/unsafe input reddedilir; kullanıcı metni innerHTML ile eklenmez.
 

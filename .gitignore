@@ -5,3 +5,4 @@ test-results/
 playwright-report/
 coverage/
 *.log
+/delivery/MathCity-v2.0.0.zip

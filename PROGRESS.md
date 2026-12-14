@@ -1,8 +1,8 @@
 # MathCity v2.0 — İlerleme ve test raporu
 
-**14 Aralık 2026 · Aşama 4 teknik kabul kontrolleri tamamlandı. Aşama 5 için kullanıcı onayı bekleniyor.**
+**14 Aralık 2026 · Aşama 4 onaylandı. Aşama 5 son doğrulama ve teslim hazırlığı sürüyor.**
 
-Kapsam [PLAN.md](PLAN.md), aşama koşulları [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), çalışma kuralları [AGENTS.md](AGENTS.md). Son doğrulanan uygulama commit'i `88b47d4`. Bu raporun kendi commit'i `git log -1 -- PROGRESS.md` ile bulunabilir.
+Kapsam [PLAN.md](PLAN.md), aşama koşulları [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), çalışma kuralları [AGENTS.md](AGENTS.md). Son doğrulanan uygulama commit'i `e3135ff`. Bu raporun kendi commit'i `git log -1 -- PROGRESS.md` ile bulunabilir.
 
 ## Aşama 0 — Gerçekleştirilen işler
 
@@ -295,3 +295,11 @@ Windows'taki görünür pencere provası Playwright ile yapıldı. Hoparlör ç�
 Bağımlılıklar eksikse proje kökünde `npm.cmd ci` çalıştır. Ardından `npm.cmd run build` ve `npm.cmd run preview` ile [yerel oyunu](http://localhost:4173) aç. E2E öncesinde önizlemeyi Ctrl+C ile kapat.
 
 Aşama 4 teknik kabul kontrolleri tamamlandı. Aşama 5 başlatılmadı. Sonraki aşama için ayrı kullanıcı onayı gerekiyor.
+
+## Aşama 5 — Nihai denetim ve teslim
+
+Başlangıç `0790cb4`. APP, domain, Phaser ve HTML etkileşimleri, kayıt ve test kodu, bağımlılık kilidi, Kenney dosyaları ve lisanslar incelendi.
+
+- `e3135ff` · Seçimden hemen önce ileri kayıt sürümü belirdiğinde veri korunuyor ancak uyarı aynı dialog içinde açılınca eski görev artık bulunmayan deneme alanına yazıyordu. Dört yeni tarayıcı kontrolünden biri bunu yeniden üretti. Engellenmiş geçişte çizim durduruldu. 974 Vitest ve 15 ilgili E2E geçti.
+- `63ec61d` · Yanlış ve geçersiz girdiler, sentetik performans profilleri, görünürlük değişimi ve bağımsız kullanıcı arayüzü provası eklendi. 978 Vitest ve 17 ilgili E2E geçti. Kısa çevrim dışı provada 21 görevden sonra Chromium kapatıldı. Aynı profilde 22. görev tamamlandı. Dış istek ve tarayıcı hatası yoktu.
+- İlk temiz final koşusunda başka provalar açıkken seviye kutlaması testinde 30 saniye sınırı aşıldı. 42/43 geçti. Aynı test tek başına 2,0 saniyede geçti. Sonuçlar ve kabul durumu [nihai raporda](docs/FINAL_TEST_REPORT.md) izlenir.
