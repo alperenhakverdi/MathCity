@@ -94,3 +94,30 @@ for (const fault of ['erişim', 'kota']) {
     expect(errors).toEqual([])
   })
 }
+
+test('belge gizlendiğinde ses durur, yeniden açıldığında market miktarı kendiliğinden artmaz', async ({ page }) => {
+  await start(page)
+  await button(page, 'Market yönetimi').click()
+  await page.evaluate(() => {
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        sessionStorage.setItem('hidden-cash', document.querySelector('#cash')!.textContent)
+        sessionStorage.setItem('hidden-muted', String([...document.querySelectorAll('audio')].every(a => a.paused)))
+      }
+    })
+  })
+  await button(page, '1 TL ekle').focus()
+  await page.keyboard.down('Space')
+  await expect.poll(async () => parseInt(await page.locator('#cash').innerText())).toBeGreaterThan(1)
+  await page.reload()
+  await page.keyboard.up('Space')
+  const { amount, paused } = await page.evaluate(() => ({
+    amount: sessionStorage.getItem('hidden-cash'), paused: sessionStorage.getItem('hidden-muted'),
+  }))
+  expect(paused).toBe('true')
+  expect(amount).toMatch(/^\d+ TL$/)
+  await button(page, 'Devam et').click()
+  await expect(page.locator('#cash')).toHaveText(amount!)
+  await page.waitForTimeout(450)
+  await expect(page.locator('#cash')).toHaveText(amount!)
+})
