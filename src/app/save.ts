@@ -43,7 +43,9 @@ function validMission(m: unknown, rows: Topics, id: number): boolean {
 
 export function validSave(data: unknown): data is GameState {
   if (!record(data) || !keys(data, 'schemaVersion', 'city', 'rows', 'badges', 'active', 'nextId',
-    'lastCompletedId', 'settings') || data.schemaVersion !== 1 || !validTopics(data.rows) ||
+    'lastCompletedId', 'settings', 'guides') || data.schemaVersion !== 1 || !validTopics(data.rows) ||
+    !Array.isArray(data.guides) || data.guides.length > 10 || new Set(data.guides).size !== data.guides.length ||
+    !data.guides.every(k => k === 'city' || (typeof k === 'string' && /^[WGM][123]$/.test(k))) ||
     !integer(data.nextId, 1) || !integer(data.lastCompletedId, 0, data.nextId - 1) ||
     !record(data.settings) || !keys(data.settings, 'mute', 'volume') ||
     typeof data.settings.mute !== 'boolean' || !integer(data.settings.volume, 0, 100)) return false
@@ -60,6 +62,18 @@ function parse(raw: string | null) {
   try {
     const value: unknown = JSON.parse(raw)
     if (record(value) && typeof value.schemaVersion === 'number' && value.schemaVersion > 1) return 'newer'
+    // v2.0.0 had no guide history. Only infer use from a validated snapshot.
+    if (record(value) && !Object.hasOwn(value, 'guides')) {
+      const old: unknown = { ...value, guides: ['city'] }
+      if (!validSave(old)) return 'corrupt'
+      for (const topic of topics) {
+        const row = old.rows[topic]
+        if (row.completed) old.guides.push(`${topic}1`)
+        if (row.level === 3) old.guides.push(`${topic}2`)
+      }
+      if (old.active && !old.guides.includes(old.active.task.kind)) old.guides.push(old.active.task.kind)
+      return old
+    }
     return validSave(value) ? value : 'corrupt'
   } catch {
     return 'corrupt'
