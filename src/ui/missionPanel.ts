@@ -113,7 +113,8 @@ export function missionPanel(dialog: HTMLDialogElement, store: ReturnType<typeof
   function select(answer: unknown) {
     const { outcome } = store.dispatch(answer === null ? { type: 'clearPark', id } : { type: 'select', id, answer })
     notify()
-    if (!dialog.open) return false
+    // A blocked save replaces the task with a warning in the same open dialog.
+    if (outcome === 'blocked' || !dialog.open) return false
     feedback.textContent = outcome === 'invalid' ? task.kind === 'W3' ? 'Depo sınırını aşamazsın.' : 'Miktar sınırına ulaştın.' : ''
     paint()
     return outcome === 'ok'
