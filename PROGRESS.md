@@ -1,8 +1,8 @@
 # MathCity v2.0 — İlerleme ve test raporu
 
-**14 Aralık 2026 · Aşama 3 onaylandı. Aşama 4 görsel kalite ve erişilebilirlik çalışmaları sürüyor.**
+**14 Aralık 2026 · Aşama 4 teknik kabul kontrolleri tamamlandı. Aşama 5 için kullanıcı onayı bekleniyor.**
 
-Kapsam [PLAN.md](PLAN.md), aşama koşulları [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), çalışma kuralları [AGENTS.md](AGENTS.md). Son doğrulanan uygulama commit'i `a674347`. Bu raporun kendi commit'i `git log -1 -- PROGRESS.md` ile bulunabilir.
+Kapsam [PLAN.md](PLAN.md), aşama koşulları [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), çalışma kuralları [AGENTS.md](AGENTS.md). Son doğrulanan uygulama commit'i `88b47d4`. Bu raporun kendi commit'i `git log -1 -- PROGRESS.md` ile bulunabilir.
 
 ## Aşama 0 — Gerçekleştirilen işler
 
@@ -254,3 +254,44 @@ Aşama 3 için bilinen kritik veya yüksek öncelikli hata yok. Vite büyük JS 
 ## Aşama 4 — Görsel kalite ve erişim
 
 Başlangıç `89c600a`. Üretim kontrolünde 26/26 Playwright geçti. [Geliştirme öncesi inceleme](docs/stage4/REVIEW.md) `d2611c5` ile kaydedildi. Yardım ve harita odağı, ses ayarları ve yeni şehir başlatırken tercihlerin korunması için regresyonlar eklendi. İlk ara kontrolde 974 Vitest ve ses/odak için 5 Playwright testi geçti. Kısa tıklama sesinin diğer efektleri kesmesi önlendi. Chromium'da her efekt için oynatma başlangıcı, ilerlemesi ve bitişi doğrulandı.
+
+### Uygulama ve kanıtlar
+
+- `4f79024` ile ses ve odak yönetimi eklendi. İlk güvenilir düğme etkileşiminden önce ses öğesi oluşturulmuyor. Kenney Interface Sounds arşivindeki `click_001.ogg`, `confirmation_002.ogg`, `drop_002.ogg` mevcut manifestten yükleniyor. Kısa tıklamalar sınırlandı. Aynı anda tek klip oynuyor. Hata durumunda uyarı verilip ses kapanıyor. Sessizlik ve ses düzeyi mevcut kayıt ve yedekle korunuyor.
+- `6712864` ile açılış manzarası, şehir paneli, XP çubuğu, yapı ve kilit simgeleri, rozetler ve dört efekt eklendi. İnşaat 200 ms, altın ve XP sayımı 400 ms, seviye kutlaması 600 ms sürüyor. Görev simgeleri üç saniyede bir en fazla dört piksel yükseliyor. Hareket azaltma tercihinde efektler kapanıyor. Kayıt ve ödül görsel efektlerden önce tamamlanıyor. Efektler için Phaser tween veya bekleme zamanlayıcısı eklenmedi.
+- `277a1f3` ile su dilimleri, park çiti, ölçüler, kasa, ürün kartları, ipucu ve yanlış mesajları düzenlendi. Öğretici ve başarı ekranı aynı görsel dili kullanıyor. 800×600 üzerinde ipucuyla birlikte W2 ve M1 pencereleri taşıyordu. M1'de 20 piksel taşma ölçüldü. Boşluk ve ikincil metin düzenlemesinden sonra önceki kontroller ve boş sepet ile W2 için yeni regresyonlar geçti. Ara koşu 30/32, düzeltme ve ek senaryo sonrasında 33/33 geçti.
+- `88b47d4` ile tarayıcıdaki oynatma olayları, sekme görünürlüğü ve marketin basılı tutma zamanlayıcıları doğrudan izlendi. Yirmi görev ve menü döngüsünden sonra tek canvas, üç ses öğesi ve üç görev animasyonu kaldı. İzlenen dinleyiciler ve aralık zamanlayıcıları artmadı. Market tekrar zamanlayıcısı kalmadı. Yenileme sırasında yarıda kesilen inşaat ve ödül kayıtları doğru, hızlı tıklamada tek işlem var. Klavye odağı, modal arkası, kapatma, hareket azaltma ve dokunma kontrolleri geçti.
+- [Görsel denetim ve galeri](docs/stage4/REVIEW.md) `0bb3e65` ile kaydedildi. Aşama 3 ile 16 ekran karşılaştırıldı. 97 yeni PNG'nin 32'si 1366×768, 33'ü 800×600 ve 32'si 844×390. Galerideki 129 görsel bağlantısı doğrulandı. Dokuz şablon, üç şehir seviyesi, boş ve dolu raporlar, dört rozet ve ses ayarları dahil.
+
+### 14 Aralık 2026 · Son doğrulama
+
+Windows 11, ASUS ROG Strix G614JU, 1920×1200 ekran, Node 24.11.1 ve npm 11.6.2. Playwright Chromium üretim sürümünde tek işçi, sıfır otomatik tekrar. Aşağıdaki komutlar PowerShell'de sırayla çalıştırıldı.
+
+| Komut | Sonuç |
+|---|---|
+| `npm.cmd run typecheck` | Geçti. Strict TypeScript hatası yok. |
+| `npm.cmd run check:assets` | Geçti. 8 kimlik, 5 PNG ve mevcut üç OGG. |
+| `npm.cmd run test` | 8 dosya, 974/974. Önceki 973 korunup yeni şehirde ses ayarı ve yedek kontrolü eklendi. |
+| `npm.cmd run test:coverage` | 974/974. Ölçülen dosyalarda ifadeler %95,99, dallar %97,39, fonksiyonlar %97,56 ve satırlar %96,23. |
+| `npm.cmd run build` | Geçti. JS 1.242,00 kB, gzip 337,59 kB. |
+| `npm.cmd run test:e2e` | 38/38, yaklaşık 1,3 dakika. Önceki 26 senaryo değişmedi. 12 yeni senaryo var. |
+| `npm.cmd run check` | Tip, varlık, 974 test ve üretim derlemesi birlikte geçti. |
+
+Kritik domain dalları 253/253 (%100). `city.ts` 34/34, `math.ts` 128/128, `missions.ts` 16/16, `progress.ts` 16/16, `rules.ts` 48/48 ve `types.ts` 11/11. Uygulama tarafında `store.ts` 98/105 ve `save.ts` 105/106. V8 kapsamı mevcut yapılandırmada domain, app ve varlık denetleyicisini ölçüyor. UI, Phaser ve ses davranışı tarayıcı testlerinde sınandı.
+
+### Windows provası ve sınırlar
+
+`npm.cmd run test:e2e -- presentation.spec.ts --headed` ilk denemede 11/12 geçti. İlk tıklama sesi için konsola aktarılan olay beş saniye içinde gözlenmedi. Ayrı ön plan tanılamasında oynatma 0,100023 saniyelik klibin sonuna ulaştı. İlk gecikmenin kesin nedeni doğrulanamadı. Test artık sekmeyi öne getirip görünürlüğünü kontrol ediyor ve olayları tarayıcı içinde topluyor. Süre sınırı korunarak görünür pencerede 12/12 geçti. Aynı ses senaryosu `--headed -g "ses ilk jestten" --repeat-each=3 --output=.work/audio-followup` ile üç ek koşuda 3/3 geçti. Üç klipte de playing, ilerleyen played süresi ve ended kontrol edildi. Eksik ve bozuk sesle inşaat, görev ve devam etme geçti.
+
+Windows'taki görünür pencere provası Playwright ile yapıldı. Hoparlör çıkışını kulakla değerlendirmedim. Dokunma Chromium emülasyonunda sınandı. Fiziksel telefon veya tablet kullanılmadı. Bilinen kritik oyun hatası yok. Vite büyük JS parçası ile terminal NO_COLOR/FORCE_COLOR uyarıları sürüyor. Paketler, kilit dosyası, domain, varlıklar, test eşikleri ve saklama biçimi aynı kaldı.
+
+### Değişen dosyalar ve çalıştırma
+
+- Arayüz ve sahneler · `index.html`, `src/main.ts`, `src/style.css`, `src/game/BootScene.ts`, `src/game/CityScene.ts`, `src/game/audio.ts`, `src/ui/art.ts`, `src/ui/market.ts`, `src/ui/missionPanel.ts`, `src/ui/park.ts`, `src/ui/report.ts`.
+- Ses tercihini yeni şehre aktarma · `src/app/store.ts`.
+- Testler · `tests/integration/save.test.ts`, `tests/e2e/presentation.spec.ts`.
+- Belgeler · `PROGRESS.md`, `docs/stage4/REVIEW.md`, `docs/stage4/before/` ve `docs/stage4/after/`.
+
+Bağımlılıklar eksikse proje kökünde `npm.cmd ci` çalıştır. Ardından `npm.cmd run build` ve `npm.cmd run preview` ile [yerel oyunu](http://localhost:4173) aç. E2E öncesinde önizlemeyi Ctrl+C ile kapat.
+
+Aşama 4 teknik kabul kontrolleri tamamlandı. Aşama 5 başlatılmadı. Sonraki aşama için ayrı kullanıcı onayı gerekiyor.
