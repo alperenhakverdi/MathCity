@@ -1,8 +1,8 @@
 # MathCity v2.0 — İlerleme ve test raporu
 
-**15 Aralık 2026 · v2.0.1 interaktif öğretici doğrulandı. Mevcut teslim sürümü v2.0.0 korundu.**
+**15 Aralık 2026 · v2.0.2 doğrulandı. v2.0.0 paketi ve etiketi ile v2.0.1 geçmişi korundu.**
 
-Kapsam [PLAN.md](PLAN.md), aşama koşulları [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), çalışma kuralları [AGENTS.md](AGENTS.md). Son doğrulanan uygulama commit'i `840024b`. Bu raporun kendi commit'i `git log -1 -- PROGRESS.md` ile bulunabilir.
+Kapsam [PLAN.md](PLAN.md), aşama koşulları [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), çalışma kuralları [AGENTS.md](AGENTS.md). Son doğrulanan uygulama commit'i `2fbd2d4`. Bu raporun kendi commit'i `git log -1 -- PROGRESS.md` ile bulunabilir.
 
 ## Aşama 0 — Gerçekleştirilen işler
 
@@ -350,3 +350,21 @@ Windows ve Chromium, Node 24.11.1, npm 11.6.2. `840024b` commit'inin bağımsız
 **Açık gözlemler.** İlk açılışın ve uzun prova sonunda tarayıcının kapanıp açılmasının gecikme nedeni kanıtlanmadı. İkinci işlem birkaç dakika sürdü ve kendiliğinden başarıyla sonuçlandı. Vite paket boyutu uyarısı sürüyor. Çevrim dışı denemede dış istekler tarayıcıda engellendi. Fiziksel cihaz ve öğrenci denemesi yapılmadı.
 
 **Korunan sürüm.** Yerel `v2.0.0` etiketi `3dc478e` üzerinde. Mevcut ZIP'in SHA-256 değeri değişmedi. Yeni etiket, teslim paketi veya yayın oluşturulmadı. Onay bekleyen başka bir geliştirme aşaması başlatılmadı.
+
+## 15 Aralık 2026 · v2.0.2
+
+**Kapsam.** Açılış, tek yerel arka plan müziği ve mevcut kontrol öğreticisi. Domain kuralları, üç efekt, kayıt şeması numarası, bağımlılıklar ve oyun kapsamı korundu. Başka bir aşama başlatılmadı.
+
+**Denetim.** [Öncesi, sonrası, 70 kare ve doğrulama sınırları](docs/v2.0.2/REVIEW.md). Geliştirmede CSS'nin giriş modülüne bağlı olması düz HTML'e, üretimde menünün çizimden önce açık olması eksik panele yol açtı. İlk çizim ve hata durumu artık görünürlüğü belirliyor. CSS hatasından sonra Phaser'ın menüyü açması da düzeltildi. Görsel hata testinde ilk istekten sonraki Phaser tekrarları da engellendi.
+
+**Öğretici.** Önceki sürümde tamamen kaybolmayı üç hedef boyutta yeniden üretemedik. Eski yan panel oku dar ekranda kısmen kadraj dışında kaldı. Yeni akış şehir hazır olduktan sonra başlıyor. Ok depo hücresine bağlı, yerleştirme okunun CSS kuralı yalnızca haritanın kendi okuna uygulanıyor. Ödül, boş hücreler ve park ölçüleri belirginleştirildi. Oyun içi yardım matematiksel ipuçlarından ayrı kaldı.
+
+**Ses.** [Bobjt, peacefull ville](docs/ASSETS.md). Menüde izinle veya ilk etkileşimle başlar. Tek oynatıcı, görevde yarı düzey, genel sessizlik, ayrı müzik ve efekt ayarı. Eski kayıtlarda müzik %20. Tarayıcı zamanı, ses düzeyleri ve döngü gözlendi. Fiziksel ses, ağ kesintisi ve mobil donanım sınanmadı.
+
+**Regresyonlar.** İlk tam koşuda 56/58 geçti. Otomasyonun etkinlik bayrağı engellenmiş oynatmayı güvenilir biçimde temsil etmedi. Test artık güvenilen işaretçi olayına kadar reddediyor. Market ipucu karesinde sekiz resmin genişliği sıfır ölçüldü. Görüntü almadan önce decode bekleniyor, bozuk dosya testi düşürür. Her iki hedefli senaryo düzeltmeden sonra geçti.
+
+**Dosyalar.** index.html, src/game/BootScene.ts ve audio.ts, src/main.ts, src/style.css, src/ui altında guide, park ve missionPanel, src/app altında save ve store, src/data/assets.json, public/assets/ville.ogg, scripts/check-assets.mjs, paket sürüm dosyaları, .gitignore, tests/integration/guides.test.ts, tests/rehearsal.ts, tests/e2e altında city, guides, phase3, presentation, recovery ve experience, PLAN.md, README.md, docs altında ASSETS, DEMO_GUIDE, KNOWN_LIMITATIONS ve v2.0.2, PROGRESS.md.
+
+**Son koşu.** npm run typecheck, check:assets, test, test:coverage, build, test:e2e ve check başarılı. 10 Vitest dosyasında 983/983 (982 + 1), üretim Chromium'da 58/58 (49 + 9, 2,1 dakika). Ayrıca görünür pencerede 15/15 öğretici ve deneyim senaryosu geçti. V8 dal kapsamı %96,95 (574/592), altı domain dosyasında %100 (253/253), ifade %95,61, fonksiyon %97,64, satır %96,17. Paket boyutu uyarısı sürüyor. Bilinen kritik açık hata yok. Önceki tam görünmezlik bildiriminin cihaz özelindeki nedeni belirsiz.
+
+**Git.** `34442e7` ses ve kayıt, `2fbd2d4` açılış, öğretici ve testler, `8367aeb` görsel kanıtlar ve belgeler. Yerel v2.0.2 etiketi bu sonuç kaydını da içerir. Teslim yolu `delivery/MathCity-v2.0.2.zip`. Harici yayın yapılmadı. Sonraki adım kullanıcı incelemesi.
