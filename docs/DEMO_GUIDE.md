@@ -10,7 +10,7 @@ Akış yeni bir şehirle başlar. **Yeni oyun** onaylanırsa o profildeki şehir
 
 | Süre | Gösterilecek işlem |
 |---|---|
-| 0:00–0:20 | **Yeni oyun** → öğretici → **Şehre git**. Başlangıç evini, üç görev noktasını ve 200 altını göster. |
+| 0:00–0:20 | **Yeni oyun** → **Öğreticiyle Başla**. Başlangıç evini, üç görev noktasını ve 200 altını göster. |
 | 0:20–1:00 | **Su**. İlk hedef 1/3. İki dilim seçip kontrol et, ipucu iste. Bir dolu dilime dön ve doğrula. Ödülü göster. Bir ev seçip boş kareye yerleştir. Bakiyen 200 altın, ilerlemen 50 XP. |
 | 1:00–1:20 | **Park**. 10 birimkare için iki karşı köşeden 2×5 seç. İçerideki kareler ile dış çiti göster. |
 | 1:20–2:05 | **Market**. Dört elma, iki süt ve üç ekmek al. 4×28 + 2×11 + 3×27 = 215 TL. Kasanın + düğmesini basılı tut, hedefe yaklaşınca bırak, tek basışlarla düzelt. Kontrol et. Kasaba açılır. Boş kareye park inşa et. |

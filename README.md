@@ -1,4 +1,4 @@
-# MathCity v2.0.1
+# MathCity v2.0.2
 
 MathCity, 5. ve 6. sınıf öğrencilerinin bir şehir kurarken kesirler, alan, çevre ve para işlemleriyle pratik yapabildiği Türkçe bir tarayıcı oyunudur. Tek oyunculudur. Hesap açılmaz, öğrenci adı istenmez. İlerleme kullanılan tarayıcıda kalır.
 
@@ -6,9 +6,9 @@ MathCity, 5. ve 6. sınıf öğrencilerinin bir şehir kurarken kesirler, alan, 
 
 ## Oyuna başla
 
-**Yeni oyun** ile başla. Sarı ok ilk görev için **Su** düğmesini gösterir. İstersen haritadaki bir görev noktasını veya başka bir konuyu seçebilirsin. Görev açmak ücretsizdir ve bina gerektirmez. İlk ödülünden sonra **Ev** düğmesini seçip haritada boş bir kareye dokun.
+**Yeni oyun** ve **Öğreticiyle Başla** düğmelerine bas. Sarı ok haritada su deposunu gösterir. İstersen haritadaki bir görev noktasını veya başka bir konuyu seçebilirsin. Görev açmak ücretsizdir ve bina gerektirmez. İlk ödülünden sonra **Ev** düğmesini seçip haritada boş bir kareye dokun.
 
-**Öğreticiyi geç** şehir turunu kapatır. Her yeni görev türünde kontroller bir kez tanıtılır. **Geç** o anki anlatımı kapatır. Şehirde veya görevde **?** ile tekrar yardım alabilirsin. Bu yardım ipucu sayılmaz. [Görseller ve eski kayıtlar](docs/v2.0.1/REVIEW.md)
+**Öğreticiyi Geç** şehir turunu kapatır. Her yeni görev türünde kontroller bir kez tanıtılır. **Geç** o anki anlatımı kapatır. Şehirde veya görevde **?** ile tekrar yardım alabilirsin. Bu yardım ipucu sayılmaz. [Görseller ve eski kayıtlar](docs/v2.0.1/REVIEW.md)
 
 | Görev | Ne yapacaksın? |
 |---|---|
@@ -20,7 +20,7 @@ MathCity, 5. ve 6. sınıf öğrencilerinin bir şehir kurarken kesirler, alan, 
 
 Her tamamlanan yeni görev 100 altın ve 50 XP kazandırır. Başlangıçta 200 altın ve bir ev vardır. Ev 100 altın, park 150 altın, market 250 altındır. 150 XP ile kasaba ve park inşaatı, 350 XP ile küçük şehir ve market inşaatı açılır. Yapı seçip boş bir kareye yerleştir. Altın bitse veya harita dolsa da görevler sürer.
 
-**Gelişim raporu** konu bazında gözlemleri, bir pratik önerisini ve dört rozeti gösterir. Ses ayarlarını menüden veya şehirden değiştirebilirsin. Klavye için Tab, Enter ve Boşluk tuşlarını kullan. Park ve yapı yerleştirmede yön tuşları çalışır. Esc görev penceresini kapatır veya yerleştirmeyi iptal eder. Sistem hareket azaltma tercihi desteklenir.
+**Gelişim raporu** konu bazında gözlemleri, bir pratik önerisini ve dört rozeti gösterir. Menüdeki veya şehirdeki hoparlörle müzik ve efektleri ayrı ayarlayabilirsin. Müzik %20 ile başlar ve görevlerde yarıya iner. Tarayıcı otomatik çalmaya izin vermezse ilk etkileşimi bekler. Klavye için Tab, Enter ve Boşluk tuşlarını kullan. Park ve yapı yerleştirmede yön tuşları çalışır. Esc görev penceresini kapatır veya yerleştirmeyi iptal eder. Sistem hareket azaltma tercihi desteklenir.
 
 ## Kurulum
 
@@ -39,7 +39,7 @@ Linux üzerinde eşdeğer komutlar `npm ci`, `./node_modules/.bin/playwright ins
 
 ### Başka bir bilgisayarda ve çevrim dışı
 
-Mevcut teslim ZIP'i v2.0.0 sürümüdür. İnteraktif öğreticiyi kullanmak için v2.0.1 kaynaklarını yukarıdaki komutlarla derle.
+Açılış, müzik ve öğretici iyileştirmeleri için v2.0.2 paketini kullan. [Görüntüler ve doğrulama](docs/v2.0.2/REVIEW.md)
 
 1. Teslim ZIP'ini yeni bir klasöre çıkar. Node ve npm sürümlerini kontrol et. Bağlantı varken o bilgisayarda `npm.cmd ci` çalıştır. Başka işletim sisteminden `node_modules` taşıma.
 2. Teslimdeki hazır `dist/` klasörü için yeniden derleme gerekmez. Yalnız Git kaynaklarını aldıysan yukarıdaki Chromium kurulumu ve derlemeyi de tamamla.

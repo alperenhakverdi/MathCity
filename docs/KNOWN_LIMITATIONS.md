@@ -9,7 +9,7 @@
 | Sınırlı harita | 86 inşa alanı vardır. Yerleştirilen yapılar taşınmaz ve satılmaz. Boş alan kalmadığında görevler oynanmaya devam eder. |
 | Bağlantı | Kullanımdan önce paketler ve üretim dosyaları hazırlanmalıdır. Oyun sabit adreste yerel HTTP sunucusuyla çalışır. PWA ve dosyaya çift tıklayarak çalıştırma desteklenmez. |
 | Tarayıcı ve ekran | Birincil sınama Windows üzerinde Chromium ile yapıldı. Telefon ve tablet girdisi emülasyonda sınandı. Küçük ve dikey ekranlarda kaydırma gerekebilir. Diğer tarayıcılar ve Linux için eşdeğer sonuç iddiası yoktur. |
-| Ses | İlk kullanıcı işlemi, tarayıcı ve cihaz izinleri gerekir. OGG oynatılamazsa oyun sessiz çalışır. Tarayıcı oynatma ölçümleri hoparlörün fiziksel çıkışını veya işitsel kaliteyi göstermez. |
+| Ses | Tarayıcı izin verirse müzik menüde başlar. Aksi durumda ilk etkileşimi bekler. Efektler ilk düğme tıklamasından sonra çalışır. OGG oynatılamazsa oyun sessiz çalışır. Tarayıcı oynatma ölçümleri hoparlörün fiziksel çıkışını veya işitsel kaliteyi göstermez. |
 | Uyarlama | Yalnızca oyun içi son beş tamamlama ve etkin görevdeki denemeler kullanılır. Sonuçlar öğrenme düzeyi, zekâ veya kavram yanılgısı teşhisi değildir. |
 | İçerik | [Müfredat eşleştirmesi](MEB.md) tasarım yorumudur. Gerçek öğrencilerle öğrenme etkisi, öğretmen incelemesi, özgünlük ve yarışma uygunluğu ayrıca değerlendirilmelidir. |
 
