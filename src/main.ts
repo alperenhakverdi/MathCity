@@ -8,6 +8,7 @@ import { icon, levelNames, tile, title } from './ui/art'
 import { topics } from './domain/rules'
 import type { Topic } from './domain/types'
 import { missionPanel } from './ui/missionPanel'
+import { guide } from './ui/guide'
 import { showReport } from './ui/report'
 import './style.css'
 
@@ -128,11 +129,29 @@ function message(heading: string, content: string, label: string, accept: () => 
   dialog.showModal()
 }
 
+function cityHelp(show: boolean) {
+  const result = store.dispatch({ type: 'guide', show })
+  notify()
+  if (result.outcome === 'ok') {
+    render()
+    button('help').focus()
+  }
+}
+
 function tutorial(first: boolean) {
-  message('Şehrine hoş geldin!', `<div class="steps">
-    <p>${icon('water')} Su, park veya market görevini seç.</p>
-    <p>${icon('coin')} Görevleri çözerek altın ve XP kazan.</p>
-    <p>${tile('house')} Bir yapı seç ve boş kareye yerleştir.</p></div>`, 'Şehre git', () => button(first ? 'water' : 'help').focus())
+  message('Şehrine hoş geldin!', `<p class="goal">${tile('house')} Matematik görevlerini çözerek şehrini büyüt!</p>`,
+    'Şehre git', () => {
+      if (!first) cityHelp(true)
+      if (!dialog.open) button(first ? 'water' : 'help').focus()
+    })
+  if (first) {
+    const skip = document.createElement('button')
+    skip.textContent = 'Öğreticiyi geç'
+    skip.onclick = () => { dialog.close(); cityHelp(false) }
+    button('accept').after(skip)
+  } else {
+    dialog.oncancel = event => { event.preventDefault(); dialog.close() }
+  }
 }
 
 function enter(fresh: boolean) {
@@ -196,9 +215,9 @@ function openTask(topic: Topic, replaceId?: number) {
   render()
   const opener = document.activeElement
   if (!(opener instanceof HTMLButtonElement && opener.closest('#city'))) button(tasks[topic]).focus()
-  missionPanel(dialog, store, () => {
+  missionPanel(dialog, store, earned => {
     render()
-    audio.play('soundSuccess')
+    if (earned) audio.play('soundSuccess')
   }, notify)
 }
 
@@ -257,7 +276,7 @@ for (let i = 0; i < 100; i++) {
 }
 
 function render(note = '') {
-  const { city: map, active } = state()
+  const { city: map, active, guides } = state()
   const rank = level(map.xp)
   byId('level').textContent = levelNames[rank - 1]!
   const target = rank === 1 ? unlockXP.park : unlockXP.market
@@ -287,6 +306,16 @@ function render(note = '') {
     item.setAttribute('aria-pressed', String(selected))
   }
   button('progress').innerHTML = icon('chart') + 'Gelişim raporu'
+  const buildNext = map.xp > 0 && map.coins >= prices.house && map.cells.includes(null)
+  const row = byId(buildNext || placing ? 'house' : 'water').parentElement!
+  const bar = byId('cityGuide')
+  if (bar.nextElementSibling !== row) row.before(bar)
+  guide(byId('city'), guides.includes('city') || active?.open ? null :
+    placing ? ['#board', 'Haritada boş bir kare seç. Ok tuşları ve Enter da çalışır.'] :
+    buildNext ? ['#house', 'İnşaata başlamak için Ev düğmesine bas.'] :
+    active ? ['.choices', '↩ işaretiyle yarım görevine dön.'] :
+    ['#water', 'Görev açmak için Su düğmesine bas.'], () => cityHelp(false))
+  byId('notice').hidden = !bar.hidden && !note
   byId('notice').textContent = note || (placing ? `${labels[placing]} için boş bir kare seç. Oklar ve Enter ile de yerleştirebilirsin.`
     : active ? `${names[active.topic]} görevine ↩ ile dönebilirsin.` : 'Görev çöz, altın kazan, şehrini büyüt!')
   board.classList.toggle('placing', !!placing)

@@ -113,7 +113,7 @@ canvas { display: block; width: 100% !important; height: 100% !important; image-
 #cells .W:enabled:hover .icon { background: #fff; outline: 3px solid #fff8ae }
 .paper,dialog { padding: 24px; box-shadow: inset 0 -5px var(--rim), 0 5px var(--ink), 0 12px 0 #20455d24 }
 aside { width: 326px; display: grid; gap: 16px }
-.bar, #stats, .meta, .rewards, .steps p, .amount, .recent { display: flex; align-items: center; gap: 12px }
+.bar, #stats, .meta, .rewards, .goal, .amount, .recent { display: flex; align-items: center; gap: 12px }
 .bar h2 { margin-right: auto }
 #help { width: 38px }
 #stats { background: #f3e9cc; border-radius: 8px; padding: 12px; justify-content: space-between; font-weight: 800 }
@@ -133,10 +133,8 @@ dialog .bar h2 { padding-left: 10px; font-size: clamp(18px, 4.8vw, 24px) }
 #close { font-size: 22px }
 #clue { --face: #fff0a8; --base: #efc958 }
 #warning, #audioWarning { border: 2px solid #bb6521 }
-.steps { width: fit-content; margin: 22px auto; text-align: left }
-.steps p { margin-bottom: 10px; border-radius: 10px; padding: 9px 14px; background: #d6f3ff }
-.steps p:nth-child(2) { background: #ffecae }
-.steps p:last-child { background: #d3efc7 }
+.goal { justify-content: center; border-radius: 10px; padding: 12px; background: #d3efc7 }
+.goal img { width: 40px; height: 40px }
 .meta { margin-top: 12px; color: #496273; font-size: 14px; justify-content: space-between }
 #question { margin: 14px 0 6px }
 .info { font-size: 15px; color: #41586a }
@@ -523,4 +521,85 @@ aside .bar button { border-color: #092b41; box-shadow: inset 0 -3px #beddea, 0 3
   aside.paper { width: min(350px, 95vw) }
   .medals { grid-template-columns: 1fr 1fr }
   h1::before, h1::after { display: none }
+}
+
+/* Control guides stay in the layout, including when the modal is resized. */
+.guide {
+  display: flex; align-items: center; gap: 10px; text-align: left; padding: 6px 8px 8px 12px;
+  border: 2px solid var(--ink); border-radius: 10px; background: #14546a; color: #fffbea;
+  font-size: 15px; font-weight: 700; line-height: 1.3; box-shadow: inset 4px 0 #ffd454;
+}
+.guide button.small { margin-left: auto; min-width: 54px; background: #fff3ca; font-size: 14px }
+.guided { position: relative; outline: 3px solid #cc650a; outline-offset: 2px }
+.guided:focus-visible { box-shadow: inset 0 0 0 3px #ffab27 }
+.pointer {
+  position: absolute; pointer-events: none; width: 18px; height: 18px; right: calc(100% + 10px);
+  top: calc(50% - 9px); filter: drop-shadow(0 2px var(--ink)); z-index: 4;
+}
+.pointer::before, .pointer::after {
+  content: ""; position: absolute; inset: 0; background: var(--ink);
+  clip-path: polygon(0 27%,39% 27%,39% 0,56% 0,56% 12%,72% 12%,72% 26%,86% 26%,86% 39%,100% 39%,100% 61%,86% 61%,86% 74%,72% 74%,72% 88%,56% 88%,56% 100%,39% 100%,39% 73%,0 73%);
+}
+.pointer::after { inset: 3px; background: #ffda45 }
+#check .pointer, #board .pointer { left: calc(100% + 12px); right: auto; rotate: 180deg }
+@keyframes point { to { transform: translateX(3px) } }
+@media (prefers-reduced-motion: no-preference) {
+  .guided:not(:has(.resume)) > .pointer { animation: point .7s ease-in-out alternate infinite }
+}
+body:has(dialog[open]) #city :is(.pointer, .guide) { visibility: hidden; animation: none }
+body:has(dialog[open]) #city .guided { outline: none }
+#city:has(#cityGuide:not([hidden])) { gap: 36px }
+.groupTitle:has(+ .guide:not([hidden])) { display: none }
+#cityGuide { font-size: 14px }
+#cityGuide:not([hidden]) + .choices { margin-top: 2px }
+dialog .guide { min-height: 62px; margin-top: 14px }
+dialog:has(.guide:not([hidden])) .actions { margin-top: 12px }
+dialog:has(.guide:not([hidden])) .shelf,
+dialog:has(.guide:not([hidden])) .till,
+dialog:has(.guide:not([hidden])) .tankField,
+dialog:has(.guide:not([hidden])) .amount { margin-inline: 10px }
+dialog:has(.guide:not([hidden])) .gardenTools p,
+dialog:has(.guide:not([hidden])) .till small,
+dialog:has(.guide:not([hidden])) .info:not(:has(.sources)):has(+ .tankField button) { display: none }
+.parkField { flex: none }
+dialog:has(.guide:not([hidden])) .tankField { display: flow-root; border-radius: 6px 6px 18px 18px; margin-block: 16px 12px }
+dialog:has(.guide:not([hidden])) .tankField #tank { margin-block: 0 }
+.parkField, .shelf, .amount { border-radius: 8px }
+.shelf.guided { outline-offset: 3px }
+dialog:has(.guide:not([hidden])) .amount { padding-block: 4px }
+@media (min-width: 720px) and (min-height: 471px) {
+  dialog:has(.guide:not([hidden])) .till {
+    display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 6px 16px;
+  }
+  dialog:has(.guide:not([hidden])) #basket { grid-column: 1 / -1; margin: 0; padding: 0 0 3px }
+  dialog:has(.guide:not([hidden])) .till .step { margin: 2px 0 4px }
+}
+@media (max-height: 680px) {
+  dialog .guide { font-size: 14px; min-height: 56px; margin-top: 10px }
+  dialog:has(.guide:not([hidden])) .tankField { margin-block: 12px }
+  dialog:has(.guide:not([hidden])) .shelf, dialog:has(.guide:not([hidden])) .till { margin-inline: 16px }
+  dialog:has(.guide:not([hidden])) .shelf { margin-block: 10px 14px }
+}
+@media (max-height: 470px) and (min-width: 720px) {
+  #cityGuide { padding-block: 3px 5px; font-size: 13px }
+  #cityGuide:not([hidden]) + .choices { margin-block: 3px }
+  aside.paper:has(#cityGuide:not([hidden])) { gap: 5px }
+  #cityGuide:not([hidden]) ~ #notice { min-height: 0 }
+  dialog:has(.guide:not([hidden])) { width: min(820px, 98vw); padding-inline: 12px }
+  dialog:has(.guide:not([hidden])) #activity { float: left; width: 59%; margin-right: 14px }
+  dialog:has(.guide:not([hidden])) :is(.guide,#feedback,#hint) { margin-left: 61% }
+  dialog:has(.guide:not([hidden])) .guide { min-height: 88px }
+  dialog:has(.guide:not([hidden])) .actions { padding: 0; gap: 10px }
+  dialog:has(.guide:not([hidden])) .shelf { margin-block: 7px 10px }
+  dialog:has(.guide:not([hidden])) #question { font-size: 16px }
+  dialog:has(.guide:not([hidden])) .plot { padding-left: 14px }
+  dialog:has(.guide:not([hidden])) .amount, dialog:has(.guide:not([hidden])) .tankField { margin-inline: 18px }
+  dialog:has(.guide:not([hidden])) .amount { gap: 6px }
+  dialog:has(.guide:not([hidden])) .amount strong { font-size: 16px }
+}
+@media (max-width: 719px) {
+  #board .pointer { left: -1px; top: -26px; rotate: 90deg }
+  #city:has(#cityGuide:not([hidden])) { gap: 16px; padding-top: 26px }
+  dialog:has(.guide:not([hidden])) #activity { padding-inline: 6px }
+  .bar { gap: 6px }
 }

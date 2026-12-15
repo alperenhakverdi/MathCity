@@ -8,7 +8,7 @@ export function park(t: Extract<Task, { a: number }>, { root, select, current }:
   const goal = t.kind === 'G1' ? area : t.kind === 'G2' ? fence : area + ' ve ' + fence
   root.innerHTML = `<h3 id="question">Park hedefin · ${goal}</h3>
     <div class="plot">
-      <div id="garden" role="group" aria-label="6 × 6 park alanı"></div>
+      <div class="parkField"><div id="garden" role="group" aria-label="6 × 6 park alanı"></div></div>
       <div class="gardenTools"><p>İki karşı köşeyi seç. Her kare bir birimkare.</p>
         <div class="measure">${icon('ruler')}<strong id="dimensions" aria-live="polite"></strong></div>
         <small>Çit dış kenarlarda.</small>

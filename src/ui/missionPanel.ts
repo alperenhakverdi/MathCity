@@ -4,6 +4,7 @@ import { badgeNames, icon, levelNames, tile } from './art'
 import { level } from '../domain/city'
 import { park } from './park'
 import { market } from './market'
+import { guide, taskStep } from './guide'
 
 function gauge(filled: number, divisions: number) {
   return `<div class="gauge" aria-hidden="true">${Array.from({ length: divisions },
@@ -49,7 +50,7 @@ function water(task: ActiveMission['task'], { root, current, select }: Controls)
   root.innerHTML = `
     <h3 id="question">${model.question.replace(/\d+\/\d+/g, '<span class="fraction">$&</span>')}</h3>
     <div class="info">${model.info}</div>
-    <div id="tank" role="group" aria-label="Su deposu">${parts}</div>
+    <div class="tankField"><div id="tank" role="group" aria-label="Su deposu">${parts}</div></div>
     <div class="amount">${controls}</div>`
   const el = (key: string) => root.querySelector<HTMLElement>('#' + key)!
   const tank = el('tank')
@@ -86,7 +87,7 @@ function water(task: ActiveMission['task'], { root, current, select }: Controls)
   return { paint, invalid: litres ? 'Önce eklenecek suyu ayarla.' : 'Önce bir dilim seç.' }
 }
 
-export function missionPanel(dialog: HTMLDialogElement, store: ReturnType<typeof createStore>, refresh: () => void,
+export function missionPanel(dialog: HTMLDialogElement, store: ReturnType<typeof createStore>, refresh: (earned: boolean) => void,
   notify: () => void) {
   const before = store.snapshot()!
   const { task, id } = before.active!
@@ -95,9 +96,11 @@ export function missionPanel(dialog: HTMLDialogElement, store: ReturnType<typeof
     'a' in task ? tile('park') + ' Park tasarımı' : icon('water') + ' Su yönetimi'
   dialog.innerHTML = `
     <div class="bar"><h2 id="modal-title">${heading}</h2>
+    <button id="taskHelp" class="small" aria-label="Görev yardımı">?</button>
     <button id="close" class="small" aria-label="Görevi kapat">×</button></div>
     <div class="meta"><span>Görev #${id} · ${task.kind}</span><span id="attempts"></span></div>
     <div id="activity"></div>
+    <div class="guide" hidden></div>
     <p id="feedback" aria-live="polite"></p><p id="hint" aria-live="polite"></p>
     <div class="actions"><button id="clue">İpucu</button><button class="blue" id="check">Kontrol et</button></div>`
   const el = (key: string) => dialog.querySelector<HTMLElement>('#' + key)!
@@ -106,9 +109,22 @@ export function missionPanel(dialog: HTMLDialogElement, store: ReturnType<typeof
   const current = () => store.snapshot()!.active!
   const controls = { root: el('activity'), current, select }
   const panel = shopping ? market(task, controls) : 'a' in task ? park(task, controls) : water(task, controls)
+  function help(show: boolean) {
+    const result = store.dispatch({ type: 'guide', id, show })
+    notify()
+    if (result.outcome !== 'ok') return
+    explain(show)
+    el('taskHelp').focus()
+  }
+  el('taskHelp').onclick = () => help(true)
+  function explain(replay = false) {
+    const state = store.snapshot()!
+    guide(dialog, state.guides.includes(task.kind) ? null : taskStep(state.active!, replay), () => help(false))
+  }
   function paint() {
     el('attempts').textContent = `Deneme: ${current().wrong}`
     panel.paint()
+    explain()
   }
   function select(answer: unknown) {
     const { outcome } = store.dispatch(answer === null ? { type: 'clearPark', id } : { type: 'select', id, answer })
@@ -123,6 +139,7 @@ export function missionPanel(dialog: HTMLDialogElement, store: ReturnType<typeof
     store.dispatch({ type: 'close', id })
     dialog.close()
     notify()
+    if (!dialog.open) refresh(false)
   }
   dialog.oncancel = event => { event.preventDefault(); close() }
   el('close').onclick = close
@@ -149,7 +166,7 @@ export function missionPanel(dialog: HTMLDialogElement, store: ReturnType<typeof
         break
       case 'correct': {
         const after = store.snapshot()!
-        refresh()
+        refresh(true)
         const rank = level(after.city.xp)
         const promoted = rank > level(before.city.xp)
         const earned = after.badges.filter(key => !before.badges.includes(key))
@@ -160,6 +177,8 @@ export function missionPanel(dialog: HTMLDialogElement, store: ReturnType<typeof
           ${promoted ? `<div class="celebrate">★ Yeni seviye · ${levelNames[rank - 1]} ★</div>` : ''}
           <div class="rewards"><strong>${icon('coin')} ${reward(after.city.coins - before.city.coins, 'altın')}</strong>
           <strong>${icon('star')} ${reward(after.city.xp - before.city.xp, 'XP')}</strong></div>
+          ${!before.guides.includes('city') && !before.city.xp
+            ? '<p>Altınla yapı kurarsın. XP arttıkça şehrin büyür.</p>' : ''}
           ${earned.length ? `<p>Rozet kazandın! ${earned.map(k => badgeNames[k]).join(' · ')}</p>` : ''}
           <button class="gold">Şehre dön</button></div>`
         const done = () => dialog.close()
