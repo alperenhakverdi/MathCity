@@ -47,7 +47,7 @@ Phaser 3.90.0 sabit (4.x API yok), TypeScript strict, Vite, HTML/CSS, LocalStora
 src/domain/{math,missions,rules,city,progress,types}.ts
 src/app/{store,save}.ts
 src/game/{BootScene,CityScene,audio}.ts
-src/ui/{art,missionPanel,park,market,report}.ts
+src/ui/{art,guide,missionPanel,park,market,report}.ts
 src/main.ts (menü, ayarlar, şehir ve olay bağlantıları)
 src/style.css (yerleşim ve dört görsel efekt)
 src/data/{rules,assets}.json
@@ -60,6 +60,8 @@ README.md PLAN.md AGENTS.md CLAUDE.md IMPLEMENTATION_PLAN.md PROGRESS.md docs/
 Tek GameState, dispatch ile saf domain geçişleri, doğrulanmış action. UI sadece state okur ve komut yollar. Render idempotent, scene shutdown listener/tween temizliği. Ödül ve görev kapanışı tek state geçişi, aynı görev id iki kez tamamlanamaz; hızlı çift tıklama state kontrolünde reddedilir. Aktif görev id monoton sayaç, yalnız aktif id kabul; tamamlanmış son id/next id korunur; ayrı sınırsız ödül geçmişi gereksiz. Inşa, görev, ekonomi, kural, rapor domain bağımsız; Phaser/DOM/Storage import etmez. Kural önceliği ve gerekçeleri test edilebilir. JSON schema alanlarını runtime kontrol et; unknown/unsafe input reddedilir; kullanıcı metni innerHTML ile eklenmez.
 
 ## 8. Kayıt ve kurtarma
+v2.0.1 kontrol öğreticisi için aynı kayıtta tamamlanan ve geçilen anlatımlar da tutulur. Eski kayıtlarda bu alan yükleme sırasında oluşturulur. [Yönlendirme davranışı](docs/v2.0.1/REVIEW.md)
+
 Tek anonim profil, schemaVersion=1, primary+backup LocalStorage; tam snapshot: city, coins, xp, activeMission (kimlik, seed, parametre, geçerli görsel seçim, deneme/ipucu ve iki yanlış durumu), next id, son biten id, konu özetleri ve bekleyen destekler, rozet, ayar. Yeni görev, geçerli seçim, ipucu, geçerli gönderim, kapatma, bırakma, başarı, inşa ve ayar sonrası kaydet. Geçerli seçimi yeniden yükle. İlk önce eski geçerli primary'yi backup'a yaz, ardından yeni primary'yi tek setItem; backup yazımı hatasında eski primary korunur, açık uyarı, RAM'de devam. Load: primary şema+invariant kontrolü, geçersizse geçerli backup'ı açık uyarıyla sun; ikisi geçersizse onaylı yeni oyun. İleri schema sürümü ezilmez. Reset onaylı; önceki kayıt silineceği açık. Storage disabled/quota hatasında bellekte devam, yenilemeden önce uyarı; kaydedilemeyen veriyi kurtaracağımızı iddia etme. Bir aktif sekme sözleşmesi: storage event ile ikinci sekmeden değişiklik algılanırsa yazmayı durdur ve yeniden yükleme iste; tam eşzamanlı sekmeler arası atomiklik kapsam dışı, kullanıcıya tek sekme uyarısı. Sabit origin korunmalı. Export/import yok. Testlerde bozuk kayıt, eski yedek, ileri sürüm ve başarısız yazma zorunlu.
 
 ## 9. Test sözleşmesi

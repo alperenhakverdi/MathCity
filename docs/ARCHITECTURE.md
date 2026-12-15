@@ -6,6 +6,7 @@ Uygulamanın üç ekranı başlangıç, şehir ve gelişim raporudur. Öğretici
 |---|---|---|
 | Açılış ve şehir | [BootScene](../src/game/BootScene.ts), [CityScene](../src/game/CityScene.ts) | Phaser tek canvas kullanır. Şehir 320×320 mantıksal piksel, 10×10 hücredir. |
 | Ekran ve komutlar | [main.ts](../src/main.ts), [index.html](../index.html) | Menü, ayarlar, modal geçişleri, harita düğmeleri ve ekran yenilemesi |
+| Kontrol yardımı | [guide.ts](../src/ui/guide.ts) | Şehir ve görev için aynı açıklama alanı ve hedef işareti. Açık görevde adım mevcut görsel seçimden türetilir. |
 | Görevler ve rapor | [missionPanel](../src/ui/missionPanel.ts), [park](../src/ui/park.ts), [market](../src/ui/market.ts), [report](../src/ui/report.ts) | Seçimleri ve özetleri gösterir, kullanıcı işlemlerini store'a iletir. |
 | Tek durum | [store.ts](../src/app/store.ts) | GameState, GameAction, saf transition ve kalıcı yazmayı yöneten dispatch |
 | Kalıcılık | [save.ts](../src/app/save.ts) | Şema, görev parametreleri, bütçe, konum ve ilerleme tutarlılığı |
@@ -38,6 +39,8 @@ Aynı görevde iki geçerli yanlış olduğunda bu tur kalıcı düzey değişme
 Öneri, beş gözlemi olan konulardan son beş bağımsız çözüm sayısı en düşük olanı seçer. Hiçbiri yeterli değilse en az gözlemli konu seçilir. Eşitlik sırası su, park, markettir. Öğrenci istediği konuyu oynayabilir.
 
 ## Kayıt ve hata yönetimi
+
+v2.0.1 ile eklenen `guides` dizisi, otomatik anlatımı kapatılmış şehir ve görev türlerini tutar. En fazla on benzersiz değer alır. `guide` komutu yalnız görünür ekranın kaydını değiştirir. Matematiksel `hint` komutunu çağırmaz. İlk geçerli gönderim, onaylı konu değişimi veya başarılı inşaat ilgili anlatımı aynı durum geçişinde bitirir. [Önceki sürümden geçiş ve örnekler](v2.0.1/REVIEW.md)
 
 `mathcity.primary` ve `mathcity.backup` aynı origin'de, sürüm 1 anlık görüntülerini saklar. Normal yazmada önce önceki geçerli ana kayıt yedeklenir. Onaylı sıfırlama iki kopyayı yeni şehirle değiştirir ve ses tercihlerini korur. Açılışta iki kopyadan birinde ileri sürüm varsa yazma durur. Geçersiz ana kayıtta sağlam yedek onayla geri yüklenir. İki bozuk kopya için onaylı yeni oyun gerekir.
 

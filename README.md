@@ -1,4 +1,4 @@
-# MathCity v2.0
+# MathCity v2.0.1
 
 MathCity, 5. ve 6. sınıf öğrencilerinin bir şehir kurarken kesirler, alan, çevre ve para işlemleriyle pratik yapabildiği Türkçe bir tarayıcı oyunudur. Tek oyunculudur. Hesap açılmaz, öğrenci adı istenmez. İlerleme kullanılan tarayıcıda kalır.
 
@@ -6,7 +6,9 @@ MathCity, 5. ve 6. sınıf öğrencilerinin bir şehir kurarken kesirler, alan, 
 
 ## Oyuna başla
 
-**Yeni oyun** ile öğreticiyi aç. Şehirde bir görev noktası veya görev düğmesi seç. Görev için bina sahibi olman veya altın harcaman gerekmez.
+**Yeni oyun** ile başla. Sarı ok ilk görev için **Su** düğmesini gösterir. İstersen haritadaki bir görev noktasını veya başka bir konuyu seçebilirsin. Görev açmak ücretsizdir ve bina gerektirmez. İlk ödülünden sonra **Ev** düğmesini seçip haritada boş bir kareye dokun.
+
+**Öğreticiyi geç** şehir turunu kapatır. Her yeni görev türünde kontroller bir kez tanıtılır. **Geç** o anki anlatımı kapatır. Şehirde veya görevde **?** ile tekrar yardım alabilirsin. Bu yardım ipucu sayılmaz. [Görseller ve eski kayıtlar](docs/v2.0.1/REVIEW.md)
 
 | Görev | Ne yapacaksın? |
 |---|---|
@@ -36,6 +38,8 @@ npm.cmd run preview
 Linux üzerinde eşdeğer komutlar `npm ci`, `./node_modules/.bin/playwright install chromium`, `npm run build` ve `npm run preview`. Chromium'un sistem kütüphaneleri gerekir. Linux için [kontrol betiği](scripts/ci.sh) bulunur. Gerçekte sınanan ortamlar [sonuç raporunda](docs/FINAL_TEST_REPORT.md) belirtilir.
 
 ### Başka bir bilgisayarda ve çevrim dışı
+
+Mevcut teslim ZIP'i v2.0.0 sürümüdür. İnteraktif öğreticiyi kullanmak için v2.0.1 kaynaklarını yukarıdaki komutlarla derle.
 
 1. Teslim ZIP'ini yeni bir klasöre çıkar. Node ve npm sürümlerini kontrol et. Bağlantı varken o bilgisayarda `npm.cmd ci` çalıştır. Başka işletim sisteminden `node_modules` taşıma.
 2. Teslimdeki hazır `dist/` klasörü için yeniden derleme gerekmez. Yalnız Git kaynaklarını aldıysan yukarıdaki Chromium kurulumu ve derlemeyi de tamamla.
