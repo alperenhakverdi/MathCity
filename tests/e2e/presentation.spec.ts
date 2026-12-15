@@ -8,7 +8,7 @@ const close = (p: Page) => p.keyboard.press('Escape')
 async function start(p: Page) {
   await p.goto('/')
   await btn(p, 'Yeni oyun').click()
-  await btn(p, 'Şehre git').click()
+  await btn(p, 'Öğreticiyle Başla').click()
   await expect(p.locator('#map canvas')).toHaveAttribute('height', '320')
 }
 async function resume(p: Page) {
@@ -62,7 +62,7 @@ test('ses ilk jestten sonra başlar, üç dosya gerçekten oynar, sesler üst ü
   await btn(p, 'Yeni oyun').click()
   await expect.poll(played).toContain('visible soundClick.ogg 1')
   await expect(p.locator('audio[src$="soundClick.ogg"]')).toHaveJSProperty('ended', true)
-  await btn(p, 'Şehre git').click()
+  await btn(p, 'Öğreticiyle Başla').click()
   await btn(p, 'Ev inşa et').click()
   await field(p, 80).click()
   await expect.poll(played).toContain('visible soundBuild.ogg 1')
@@ -89,7 +89,7 @@ test('menü ve şehir ses ayarları, sessizlik, yeni oyun ve yeniden yükleme', 
   await close(p)
   await expect(sound(p)).toBeFocused()
   await btn(p, 'Yeni oyun').click()
-  await btn(p, 'Şehre git').click()
+  await btn(p, 'Öğreticiyle Başla').click()
   await earn(p)
   await expect(p.locator('audio')).toHaveCount(3)
   expect(await p.locator('audio').evaluateAll(items => items.every(el =>

@@ -10,7 +10,7 @@ const saved = (p: Page) => p.evaluate(() => JSON.parse(localStorage.getItem('mat
 async function start(p: Page) {
   await p.goto('/')
   await click(p, 'Yeni oyun')
-  await click(p, 'Şehre git')
+  await click(p, 'Öğreticiyle Başla')
 }
 
 async function inspect(p: Page, name: string) {
@@ -41,7 +41,7 @@ async function inspect(p: Page, name: string) {
 
 test('şehir turu ve su yardımı, ödül, ev, yenileme ve bağımsız çözüm', async ({ page: p }) => {
   await start(p)
-  await expect(guide(p)).toContainText('Su')
+  await expect(guide(p)).toContainText('su deposuna')
   await inspect(p, 'start')
   await button(p, 'Su yönetimi').press('Enter')
   await expect(guide(p)).toContainText('dilim')
@@ -81,14 +81,14 @@ test('şehir turu ve su yardımı, ödül, ev, yenileme ve bağımsız çözüm'
   await expect(guide(p)).toContainText('dilim')
   await click(p, 'Görevi kapat')
   await click(p, 'Nasıl oynanır?')
-  await click(p, 'Şehre git')
+  await click(p, 'Öğreticiyle Başla')
   await expect(guide(p)).toHaveCount(1)
 })
 
 test('geçme, konu onayı, ilk köşeyi koruma ve parkı temizleme', async ({ page: p }) => {
   await p.goto('/')
   await click(p, 'Yeni oyun')
-  await click(p, 'Öğreticiyi geç')
+  await click(p, 'Öğreticiyi Geç')
   await resume(p)
   await expect(guide(p)).toHaveCount(0)
   await click(p, 'Park tasarımı')
@@ -150,8 +150,8 @@ test('v2.0.0 kaydındaki yarım göreve dokunarak yardım açılır ve yeni şeh
     await button(p, 'Ana menü').tap()
     await button(p, 'Yeni oyun').tap()
     await button(p, 'Yeni oyun başlat').tap()
-    await button(p, 'Şehre git').tap()
-    await expect(guide(p)).toContainText('Su')
+    await button(p, 'Öğreticiyle Başla').tap()
+    await expect(guide(p)).toContainText('su deposuna')
   } finally { await p.close() }
 })
 

@@ -19,6 +19,7 @@ export class BootScene extends Phaser.Scene {
     const status = document.querySelector('[role=status]')!
     if (images.some(item => item.path && !this.textures.exists(item.id))) {
       status.textContent = 'Görseller yüklenemedi. Sayfayı yenileyin.'
+      document.getElementById('retry')!.hidden = false
       return
     }
 
@@ -84,8 +85,15 @@ export class BootScene extends Phaser.Scene {
       }
     }
     this.game.events.once(Phaser.Core.Events.POST_RENDER, () => {
+      if (!document.getElementById('retry')!.hidden) {
+        document.documentElement.setAttribute('data-load-error', '')
+        return
+      }
       status.textContent = 'Görseller hazır'
       status.classList.add('sr-only')
+      document.getElementById('start')!.append(status)
+      document.getElementById('splash')!.hidden = true
+      document.body.classList.add('ready')
       this.ready()
     })
   }

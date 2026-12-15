@@ -541,7 +541,7 @@ aside .bar button { border-color: #092b41; box-shadow: inset 0 -3px #beddea, 0 3
   clip-path: polygon(0 27%,39% 27%,39% 0,56% 0,56% 12%,72% 12%,72% 26%,86% 26%,86% 39%,100% 39%,100% 61%,86% 61%,86% 74%,72% 74%,72% 88%,56% 88%,56% 100%,39% 100%,39% 73%,0 73%);
 }
 .pointer::after { inset: 3px; background: #ffda45 }
-#check .pointer, #board .pointer { left: calc(100% + 12px); right: auto; rotate: 180deg }
+#check .pointer, #board > .pointer { left: calc(100% + 12px); right: auto; rotate: 180deg }
 @keyframes point { to { transform: translateX(3px) } }
 @media (prefers-reduced-motion: no-preference) {
   .guided:not(:has(.resume)) > .pointer { animation: point .7s ease-in-out alternate infinite }
@@ -562,6 +562,25 @@ dialog:has(.guide:not([hidden])) .gardenTools p,
 dialog:has(.guide:not([hidden])) .till small,
 dialog:has(.guide:not([hidden])) .info:not(:has(.sources)):has(+ .tankField button) { display: none }
 .parkField { flex: none }
+#reservoir {
+  position: absolute; pointer-events: none; z-index: 2; border-radius: 50%;
+  width: calc(var(--size) / 10); height: calc(var(--size) / 10);
+  left: calc(6px + var(--size) / 10); top: calc(6px + var(--size) / 10);
+}
+#reservoir.guided { box-shadow: 0 0 0 7px #fff28c }
+#reservoir .pointer { width: 24px; height: 24px; top: calc(50% - 12px) }
+#city:has(#reservoir.guided) #water { outline: 3px solid #cc650a }
+#board.guided #cells .empty { box-shadow: inset 0 0 0 2px #fff5ad; background: #fff79850 }
+.success:has(.rewardGuide) .rewards { outline: 3px solid #cc650a; border-radius: 12px; padding: 5px }
+.mix input { margin: 0 }
+@media (max-height: 470px) {
+  dialog .mix { gap: 4px; margin-block: 6px }
+  .mix button { min-height: 40px; padding-block: 4px }
+}
+@media (max-width:719px) {
+  #city:has(#reservoir.guided) #cityGuide { position: fixed; top: 0; left: 3vw; width: 94vw; z-index: 5 }
+  #city:has(#reservoir.guided) { padding-top: 74px }
+}
 dialog:has(.guide:not([hidden])) .tankField { display: flow-root; border-radius: 6px 6px 18px 18px; margin-block: 16px 12px }
 dialog:has(.guide:not([hidden])) .tankField #tank { margin-block: 0 }
 .parkField, .shelf, .amount { border-radius: 8px }
@@ -598,7 +617,7 @@ dialog:has(.guide:not([hidden])) .amount { padding-block: 4px }
   dialog:has(.guide:not([hidden])) .amount strong { font-size: 16px }
 }
 @media (max-width: 719px) {
-  #board .pointer { left: -1px; top: -26px; rotate: 90deg }
+  #board > .pointer { left: -1px; top: -26px; rotate: 90deg }
   #city:has(#cityGuide:not([hidden])) { gap: 16px; padding-top: 26px }
   dialog:has(.guide:not([hidden])) #activity { padding-inline: 6px }
   .bar { gap: 6px }

@@ -10,7 +10,7 @@ async function start(p: Page) {
   await p.setViewportSize({ width: 1366, height: 768 })
   await p.goto('/')
   await btn(p, 'Yeni oyun').click()
-  await btn(p, 'Şehre git').click()
+  await btn(p, 'Öğreticiyle Başla').click()
   await expect(p.locator('#map canvas')).toHaveAttribute('height', '320')
 }
 
@@ -22,6 +22,7 @@ async function reload(p: Page) {
 async function capture(p: Page, screen: string) {
   for (const [width, height] of [[1366, 768], [800, 600], [844, 390]] as const) {
     await p.setViewportSize({ width, height })
+    await p.evaluate(() => Promise.all([...document.images].map(img => img.decode())))
     await p.screenshot({ path: `test-results/stage3/${width}-${screen}.png` })
     const boxes = await p.locator('#garden button').evaluateAll(cells => cells.map(cell => cell.getBoundingClientRect()))
     expect(boxes.every(box => Math.abs(box.width - box.height) < 1)).toBe(true)

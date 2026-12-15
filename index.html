@@ -5,14 +5,43 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="data:,">
     <title>MathCity</title>
+    <style>
+      html { background:#86d5fb }
+      body:not(.ready) main { visibility:hidden }
+      #splash { position:fixed; inset:0; z-index:9; display:grid; justify-items:center; align-content:center;
+        background:linear-gradient(#63c5f8,#d8f7ff 72%,#97db81 72% 76%,#64b46b 76%);
+        font:700 18px/1.4 system-ui,sans-serif; color:#123954 }
+      #splash strong { color:#fff7d6; font:1000 clamp(40px,10vw,80px)/1.2 system-ui;
+        -webkit-text-stroke:2px #143c56; text-shadow:0 5px #143c56 }
+      #splash b { color:#ffcf44 }
+      #splash p { margin:18px; padding:8px 18px; background:#fff9e8; border:3px solid; border-radius:9px; box-shadow:0 4px }
+      #retry { padding:8px 20px; background:#ffcf44; font-weight:bold }
+    </style>
+    <script>
+      window.addEventListener('error', function fail(event) {
+        if (document.body?.classList.contains('ready')) return
+        if (event.target instanceof HTMLScriptElement || event.target instanceof HTMLLinkElement || event instanceof ErrorEvent) {
+          const show = () => {
+            document.getElementById('loading').textContent = 'Şehrin yüklenemedi.'
+            document.getElementById('retry').hidden = false
+          }
+          if (document.getElementById('retry')) show()
+          else document.addEventListener('DOMContentLoaded', show, {once:true})
+        }
+      }, true)
+    </script>
   </head>
   <body>
+    <div id="splash">
+      <strong>Math<b>City</b></strong>
+      <p id="loading" role="status">Şehrin hazırlanıyor…</p>
+      <button id="retry" hidden onclick="location.reload()">Yeniden dene</button>
+    </div>
     <main>
       <section id="start">
         <h1 aria-label="MathCity"></h1>
         <p class="tagline">Matematikle şehrini kur!</p>
         <div id="preview" class="frame" role="img" aria-label="Çimenlikte bir ev, park ve market"></div>
-        <p id="loading" role="status">Görseller yükleniyor…</p>
         <div class="actions">
           <button id="resume" class="gold" hidden>Devam et</button>
           <button id="new" disabled>Yeni oyun</button>
@@ -22,6 +51,7 @@
       <section id="city" hidden>
         <div id="board" class="frame">
           <div id="map" aria-hidden="true"></div>
+          <div id="reservoir" aria-hidden="true"></div>
           <div id="cells" role="group" aria-label="Şehir haritası"></div>
         </div>
         <aside class="paper">

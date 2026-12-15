@@ -11,7 +11,7 @@ export function park(t: Extract<Task, { a: number }>, { root, select, current }:
       <div class="parkField"><div id="garden" role="group" aria-label="6 × 6 park alanı"></div></div>
       <div class="gardenTools"><p>İki karşı köşeyi seç. Her kare bir birimkare.</p>
         <div class="measure">${icon('ruler')}<strong id="dimensions" aria-live="polite"></strong></div>
-        <small>Çit dış kenarlarda.</small>
+        <small>Genişlik × yükseklik</small>
         <button class="small" id="clear">Temizle</button>
       </div>
     </div>`

@@ -34,7 +34,7 @@ export function taskStep({ task, selection }: ActiveMission, replay = false): St
     case 'G1': case 'G2': case 'G3': {
       const count = Array.isArray(selection) ? selection.length : 0
       if (count === 1) return ['.parkField', 'Parkın karşı köşesini seç. Arası dolar. Tek kareyse Kontrol et’e bas.']
-      if (count > 1) return ['#check', 'Alanı incele. Değiştirmek için Temizle’ye, hazırsan Kontrol et’e bas.']
+      if (count > 1) return ['#check', 'Dikdörtgenin ölçülerine bak. Temizle ile değiştir veya Kontrol et.']
       if (task.kind === 'G2') return ['.parkField', 'Çit dış kenarları çevreler. Parkının ilk köşesini seç.']
       if (task.kind === 'G3') return ['.parkField', 'Hem alanı hem çiti düşün. Parkının ilk köşesini seç.']
       return ['.parkField', 'Parkının ilk köşesini seç. Her kare bir birimkare.']

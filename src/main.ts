@@ -46,7 +46,7 @@ function syncSound() {
   if (settings) audio.configure(settings)
   for (const b of soundButtons) {
     b.disabled = !settings
-    b.innerHTML = icon(settings?.mute || settings?.volume === 0 ? 'muted' : 'speaker')
+    b.innerHTML = icon(settings?.mute || (settings?.volume === 0 && settings.music === 0) ? 'muted' : 'speaker')
     b.title = 'Ses ayarları'
   }
 }
@@ -55,18 +55,22 @@ for (const opener of soundButtons) opener.onclick = () => {
   const settings = state().settings
   message('Ses ayarları', `<div class="mix">
     <button id="mute"></button>
-    <div><label for="volume">Ses düzeyi</label> <b id="percent"></b></div>
+    <div><label for="music">Müzik</label> <b id="musicPercent"></b></div>
+    <input id="music" type="range" min="0" max="100" step="10" value="${settings.music ?? 20}">
+    <div><label for="volume">Efekt ses düzeyi</label> <b id="percent"></b></div>
     <input id="volume" type="range" min="0" max="100" step="10" value="${settings.volume}">
   </div>`, 'Tamam', () => opener.focus())
   const slider = byId('volume') as HTMLInputElement
+  const music = byId('music') as HTMLInputElement
   function paintSound() {
     const { mute, volume } = state().settings
     button('mute').innerHTML = icon(mute ? 'muted' : 'speaker') + (mute ? 'Sesi aç' : 'Sessize al')
     button('mute').setAttribute('aria-pressed', String(mute))
+    byId('musicPercent').textContent = '%' + music.value
     byId('percent').textContent = '%' + volume
   }
   function save(mute: boolean) {
-    store.dispatch({ type: 'settings', mute, volume: slider.valueAsNumber })
+    store.dispatch({ type: 'settings', mute, volume: slider.valueAsNumber, music: music.valueAsNumber })
     notify()
     if (slider.isConnected) {
       syncSound()
@@ -74,7 +78,7 @@ for (const opener of soundButtons) opener.onclick = () => {
       audio.play('soundClick')
     }
   }
-  slider.oninput = () => save(state().settings.mute)
+  music.oninput = slider.oninput = () => save(state().settings.mute)
   button('mute').onclick = () => save(!state().settings.mute)
   paintSound()
 }
@@ -104,6 +108,7 @@ function notify() {
     dialog.querySelector('button')!.onclick = () => location.reload()
     dialog.oncancel = event => event.preventDefault()
     dialog.showModal()
+    audio.updateMusic()
   }
 }
 window.addEventListener('storage', () => { if (store.status === 'conflict') notify() })
@@ -140,13 +145,13 @@ function cityHelp(show: boolean) {
 
 function tutorial(first: boolean) {
   message('Şehrine hoş geldin!', `<p class="goal">${tile('house')} Matematik görevlerini çözerek şehrini büyüt!</p>`,
-    'Şehre git', () => {
-      if (!first) cityHelp(true)
-      if (!dialog.open) button(first ? 'water' : 'help').focus()
+    'Öğreticiyle Başla', () => {
+      cityHelp(true)
+      if (!dialog.open) (first ? board.querySelector<HTMLButtonElement>('.W')! : button('help')).focus()
     })
   if (first) {
     const skip = document.createElement('button')
-    skip.textContent = 'Öğreticiyi geç'
+    skip.textContent = 'Öğreticiyi Geç'
     skip.onclick = () => { dialog.close(); cityHelp(false) }
     button('accept').after(skip)
   } else {
@@ -163,13 +168,15 @@ function enter(fresh: boolean) {
   screen('city')
   game.scene.stop('boot')
   byId('map').append(game.canvas)
-  game.scene.start('city')
   cursor = 11
   placing = null
-  render()
-  if (fresh) tutorial(true)
-  else if (state().active?.open) openTask(state().active!.topic)
-  else button('water').focus()
+  city.events.once(Phaser.Scenes.Events.CREATE, () => {
+    render()
+    if (fresh) tutorial(true)
+    else if (state().active?.open) openTask(state().active!.topic)
+    else button('water').focus()
+  })
+  game.scene.start('city')
 }
 
 button('new').onclick = () => {
@@ -217,8 +224,10 @@ function openTask(topic: Topic, replaceId?: number) {
   if (!(opener instanceof HTMLButtonElement && opener.closest('#city'))) button(tasks[topic]).focus()
   missionPanel(dialog, store, earned => {
     render()
+    audio.updateMusic()
     if (earned) audio.play('soundSuccess')
   }, notify)
+  audio.updateMusic()
 }
 
 function pick(index: number) {
@@ -228,6 +237,7 @@ function pick(index: number) {
     if (cell === 'W' || cell === 'G' || cell === 'M') openTask(cell)
     return
   }
+  const guided = !state().guides.includes('city')
   const result = store.dispatch({ type: 'build', x: index % 10, y: Math.floor(index / 10), building: placing })
   notify()
   const building = placing
@@ -235,7 +245,8 @@ function pick(index: number) {
   if (result.outcome === 'ok') {
     placing = null
     city.draw()
-    render(`${name} hazır! Şehrine yeni bir yapı ekledin.`)
+    render(guided ? `${name} hazır! Harika! Artık şehrini kendi başına geliştirebilirsin.`
+      : `${name} hazır! Şehrine yeni bir yapı ekledin.`)
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const pop = document.createElement('div')
       pop.className = 'pop'
@@ -314,7 +325,7 @@ function render(note = '') {
     placing ? ['#board', 'Haritada boş bir kare seç. Ok tuşları ve Enter da çalışır.'] :
     buildNext ? ['#house', 'İnşaata başlamak için Ev düğmesine bas.'] :
     active ? ['.choices', '↩ işaretiyle yarım görevine dön.'] :
-    ['#water', 'Görev açmak için Su düğmesine bas.'], () => cityHelp(false))
+    ['#reservoir', 'İlk görevine başlamak için su deposuna tıkla!'], () => cityHelp(false))
   byId('notice').hidden = !bar.hidden && !note
   byId('notice').textContent = note || (placing ? `${labels[placing]} için boş bir kare seç. Oklar ve Enter ile de yerleştirebilirsin.`
     : active ? `${names[active.topic]} görevine ↩ ile dönebilirsin.` : 'Görev çöz, altın kazan, şehrini büyüt!')

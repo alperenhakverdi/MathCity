@@ -139,7 +139,7 @@ try {
   const start = performance.now()
   await click(page, 'Yeni oyun')
   await expect.poll(() => sounds.has('soundClick.ogg')).toBe(true)
-  await click(page, 'Şehre git')
+  await click(page, 'Öğreticiyle Başla')
   await status(page, 0, 0)
   await click(page, 'Ses ayarları')
   await page.locator('#volume').press('Home')

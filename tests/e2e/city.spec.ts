@@ -8,6 +8,7 @@ const dialog = (page: Page) => page.getByRole('dialog')
 
 async function capture(page: Page, screen: string) {
   const { width, height } = page.viewportSize()!
+  await page.evaluate(() => Promise.all([...document.images].map(img => img.decode())))
   await page.screenshot({ path: `test-results/stage2/${width}-${screen}.png` })
   const layout = await page.evaluate(() => {
     const root = document.documentElement
@@ -28,7 +29,7 @@ async function start(page: Page, record = false) {
   await button(page, 'Yeni oyun').click()
   await expect(page.locator('#map canvas')).toHaveAttribute('height', '320')
   if (record) await capture(page, 'tutorial')
-  await button(page, 'Şehre git').click()
+  await button(page, 'Öğreticiyle Başla').click()
   await expect(page.locator('#cells button')).toHaveCount(100)
 }
 
@@ -267,7 +268,7 @@ test('modal, yasak hücre, klavye inşaatı, sıfır bakiye ve ücretsiz görev'
   await button(page, 'Nasıl oynanır?').click()
   await page.mouse.click(box.x + 10, box.y + 10)
   await expect(dialog(page)).toContainText('Şehrine hoş geldin')
-  await button(page, 'Şehre git').click()
+  await button(page, 'Öğreticiyle Başla').click()
   await expect(slot(page, 0, 0)).toHaveAccessibleName(/^Boş/)
   for (const [x, y] of [[2, 6], [0, 4], [1, 1], [4, 1], [7, 1]] as const) {
     await slot(page, x, y).click()
@@ -307,7 +308,7 @@ test('ana menüde yeni oyun onayı ve iptali', async ({ page }) => {
     await expect(dialog(page)).toContainText('silinecek')
     if (confirm) {
       await button(page, 'Yeni oyun başlat').click()
-      await button(page, 'Şehre git').click()
+      await button(page, 'Öğreticiyle Başla').click()
     } else {
       await button(page, 'Vazgeç').click()
       await button(page, 'Devam et').click()
@@ -323,7 +324,7 @@ test.describe('yatay dokunmatik ekran', () => {
   test('dokunarak su ve görev noktasının altına tek hücreli ev', async ({ page }) => {
     await page.goto('/')
     await button(page, 'Yeni oyun').tap()
-    await button(page, 'Şehre git').tap()
+    await button(page, 'Öğreticiyle Başla').tap()
     await slot(page, 1, 1).tap()
     await slices(page).last().tap()
     await button(page, 'Kontrol et').tap()

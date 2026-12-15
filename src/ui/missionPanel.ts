@@ -166,7 +166,6 @@ export function missionPanel(dialog: HTMLDialogElement, store: ReturnType<typeof
         break
       case 'correct': {
         const after = store.snapshot()!
-        refresh(true)
         const rank = level(after.city.xp)
         const promoted = rank > level(before.city.xp)
         const earned = after.badges.filter(key => !before.badges.includes(key))
@@ -178,9 +177,10 @@ export function missionPanel(dialog: HTMLDialogElement, store: ReturnType<typeof
           <div class="rewards"><strong>${icon('coin')} ${reward(after.city.coins - before.city.coins, 'altın')}</strong>
           <strong>${icon('star')} ${reward(after.city.xp - before.city.xp, 'XP')}</strong></div>
           ${!before.guides.includes('city') && !before.city.xp
-            ? '<p>Altınla yapı kurarsın. XP arttıkça şehrin büyür.</p>' : ''}
+            ? '<p class="rewardGuide">Altınla yapı kurarsın. XP arttıkça şehrin büyür.</p>' : ''}
           ${earned.length ? `<p>Rozet kazandın! ${earned.map(k => badgeNames[k]).join(' · ')}</p>` : ''}
           <button class="gold">Şehre dön</button></div>`
+        refresh(true)
         const done = () => dialog.close()
         dialog.oncancel = event => { event.preventDefault(); done() }
         const button = dialog.querySelector('button')!

@@ -7,7 +7,7 @@ const backup = 'mathcity.backup'
 async function start(p: Page) {
   await p.goto('/')
   await button(p, 'Yeni oyun').click()
-  await button(p, 'Şehre git').click()
+  await button(p, 'Öğreticiyle Başla').click()
 }
 
 test('seçimden hemen önce ileri sürüm yazılırsa eski görev yeniden çizilmez', async ({ page }) => {
@@ -36,7 +36,7 @@ test('iki bozuk kayıtta sıfırlama onayı ve ileri sürümlü yedek koruması'
   expect(await page.evaluate(key => localStorage.getItem(key), primary)).toBe('{')
   await button(page, 'Yeni oyun').click()
   await button(page, 'Yeni oyun başlat').click()
-  await button(page, 'Şehre git').click()
+  await button(page, 'Öğreticiyle Başla').click()
   const before = await page.evaluate(key => localStorage.getItem(key), primary)
   await page.evaluate(key => localStorage.setItem(key, '{"schemaVersion":5}'), backup)
   await page.reload()
