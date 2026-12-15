@@ -1,14 +1,21 @@
-# MathCity v2.0.2
+# MathCity
+
+**v2.0.2** · [Kurulum](#kurulum) · [Oynanış](#oyuna-başla) · [Ekran görüntüleri](docs/v2.0.2/REVIEW.md) · [Demo akışı](docs/DEMO_GUIDE.md) · [Test sonuçları](PROGRESS.md)
 
 MathCity, 5. ve 6. sınıf öğrencilerinin bir şehir kurarken kesirler, alan, çevre ve para işlemleriyle pratik yapabildiği Türkçe bir tarayıcı oyunudur. Tek oyunculudur. Hesap açılmaz, öğrenci adı istenmez. İlerleme kullanılan tarayıcıda kalır.
 
-![Küçük şehir ve inşaat seçenekleri](docs/stage4/after/1366-city.png)
+![MathCity şehir haritası ve ilk su görevi](docs/v2.0.2/1366-arrow.png)
+
+| Su yönetimi | Park tasarımı | Market yönetimi |
+|:---:|:---:|:---:|
+| ![İki kaptaki suyu birleştirme](docs/v2.0.2/800-W2.png) | ![Dikdörtgenin genişliği ve yüksekliği](docs/v2.0.2/800-measure.png) | ![Ürünler ve kasa](docs/v2.0.2/800-cash.png) |
+| Kesirler ve litre | Alan ve çevre | Toplam, para üstü ve indirim |
 
 ## Oyuna başla
 
 **Yeni oyun** ve **Öğreticiyle Başla** düğmelerine bas. Sarı ok haritada su deposunu gösterir. İstersen haritadaki bir görev noktasını veya başka bir konuyu seçebilirsin. Görev açmak ücretsizdir ve bina gerektirmez. İlk ödülünden sonra **Ev** düğmesini seçip haritada boş bir kareye dokun.
 
-**Öğreticiyi Geç** şehir turunu kapatır. Her yeni görev türünde kontroller bir kez tanıtılır. **Geç** o anki anlatımı kapatır. Şehirde veya görevde **?** ile tekrar yardım alabilirsin. Bu yardım ipucu sayılmaz. [Görseller ve eski kayıtlar](docs/v2.0.1/REVIEW.md)
+**Öğreticiyi Geç** şehir turunu kapatır. Her yeni görev türünde kontroller bir kez tanıtılır. **Geç** o anki anlatımı kapatır. Şehirde veya görevde **?** ile tekrar yardım alabilirsin. Bu yardım ipucu sayılmaz. [Öğretici adımları](docs/v2.0.2/REVIEW.md)
 
 | Görev | Ne yapacaksın? |
 |---|---|
@@ -24,7 +31,16 @@ Her tamamlanan yeni görev 100 altın ve 50 XP kazandırır. Başlangıçta 200 
 
 ## Kurulum
 
-Doğrulanan sürümler Node.js 24.11.1 ve npm 11.6.2. [Kilit dosyası](package-lock.json) kullanılır. Komutları `package.json` bulunan klasörde çalıştır. Windows PowerShell'de aşağıdaki komutlar yürütme ilkesi değişikliği gerektirmez.
+Git, Node.js **24.11.1** ve npm **11.6.2** ile başlayabilirsin. Depoyu ilk kez indiriyorsan aşağıdaki komutları çalıştır.
+
+```sh
+git clone https://github.com/alperenhakverdi/MathCity.git
+cd MathCity
+```
+
+### Windows
+
+[Kilit dosyası](package-lock.json) kullanılır. Komutları `package.json` bulunan klasörde çalıştır. Windows PowerShell'de aşağıdaki komutlar yürütme ilkesi değişikliği gerektirmez.
 
 ```powershell
 npm.cmd ci
@@ -35,11 +51,20 @@ npm.cmd run preview
 
 [http://localhost:4173](http://localhost:4173) adresini aç. Sunucu açık kalmalı. Durdurmak için Ctrl+C kullan. İlk kurulum ve tarayıcı indirmesi internet gerektirebilir. Varlık kontrolü Chromium'da PNG çözümlediği için yeniden derleme öncesinde Playwright tarayıcısı da hazır olmalı.
 
-Linux üzerinde eşdeğer komutlar `npm ci`, `./node_modules/.bin/playwright install chromium`, `npm run build` ve `npm run preview`. Chromium'un sistem kütüphaneleri gerekir. Linux için [kontrol betiği](scripts/ci.sh) bulunur. Gerçekte sınanan ortamlar [sonuç raporunda](docs/FINAL_TEST_REPORT.md) belirtilir.
+### Linux
+
+```sh
+npm ci
+./node_modules/.bin/playwright install chromium
+npm run build
+npm run preview
+```
+
+Chromium'un sistem kütüphaneleri gerekir. [Linux kontrol betiği](scripts/ci.sh) temiz kurulum ve testleri çalıştırır. [Doğrulanan ortamlar](PROGRESS.md) belgesinde sürüme göre sonuçlar yer alır.
 
 ### Başka bir bilgisayarda ve çevrim dışı
 
-Açılış, müzik ve öğretici iyileştirmeleri için v2.0.2 paketini kullan. [Görüntüler ve doğrulama](docs/v2.0.2/REVIEW.md)
+GitHub’ın **Download ZIP** seçeneği yalnızca kaynakları içerir. Bu durumda yukarıdaki kurulum ve derleme adımlarını uygula. Ayrı hazırlanan teslim ZIP’inde ise `dist/` hazır gelir.
 
 1. Teslim ZIP'ini yeni bir klasöre çıkar. Node ve npm sürümlerini kontrol et. Bağlantı varken o bilgisayarda `npm.cmd ci` çalıştır. Başka işletim sisteminden `node_modules` taşıma.
 2. Teslimdeki hazır `dist/` klasörü için yeniden derleme gerekmez. Yalnız Git kaynaklarını aldıysan yukarıdaki Chromium kurulumu ve derlemeyi de tamamla.
@@ -54,7 +79,27 @@ Kural tabanlı uzman sistem önce matematiksel doğruluğu denetler. İpucu ve b
 
 [Mimari ve kayıt kuralları](docs/ARCHITECTURE.md) · [Matematik sözleşmesi](PLAN.md) · [Müfredat eşleştirmesi](docs/MEB.md)
 
+## Depo düzeni
+
+| Dizin | İçerik |
+|---|---|
+| [src/domain](src/domain) | Matematik, görev üretimi, uzman sistem ve şehir kuralları |
+| [src/app](src/app) | Merkezi oyun durumu, kayıt ve kurtarma |
+| [src/game](src/game) ve [src/ui](src/ui) | Phaser sahneleri, ses ve etkileşimler |
+| [public/assets](public/assets) ve [src/data](src/data) | Yerel görseller, sesler, manifest ve kural verileri |
+| [tests](tests) ve [scripts](scripts) | Birim, entegrasyon, tarayıcı ve dosya kontrolleri |
+
 ## Test ve geliştirme
+
+Üretim derlemesini ve tüm testleri doğrulamak için önizleme sunucusunu kapatıp proje kökünde şu komutları sırayla çalıştır.
+
+```powershell
+npm.cmd run check
+npm.cmd run test:coverage
+npm.cmd run test:e2e
+```
+
+Linux'ta `npm.cmd` yerine `npm` kullan.
 
 | Komut | İşlev |
 |---|---|
@@ -73,8 +118,8 @@ E2E ve kısa prova kendi yerel sunucularını başlatır. Önce 4173 portunu ser
 
 ## Kaynaklar ve sınırlar
 
-Kenney Tiny City, Tiny Town ve Interface Sounds paketlerinden seçilen yerel dosyalar CC0 1.0 kapsamındadır. [Kaynaklar ve özgün lisanslar](docs/ASSETS.md) ile [manifest](src/data/assets.json) depoda bulunur. [Phaser](public/phaser-license.txt) ve [EventEmitter3](public/eventemitter3-license.txt) MIT bildirimleri üretim paketine dahildir.
+Kenney Tiny City, Tiny Town ve Interface Sounds paketlerinden seçilen dosyalar ile Bobjt'nin *peacefull ville* müziği CC0 1.0 kapsamındadır. Bu lisanslar ilgili varlıklara aittir. Projenin kendi kaynak kodu için ayrı bir lisans belirtilmemiştir. [Kaynaklar ve özgün lisanslar](docs/ASSETS.md) ile [manifest](src/data/assets.json) depoda bulunur. [Phaser](public/phaser-license.txt) ve [EventEmitter3](public/eventemitter3-license.txt) MIT bildirimleri üretim paketine dahildir.
 
 Oyun çevrim içi hesap, bulut yedeği veya cihazlar arasında eşitleme sunmaz. Bellek uyarısı varken yenileme son işlemleri kaybettirebilir. Eğitimsel etki ve yarışma uygunluğu ayrıca değerlendirilmelidir.
 
-[4–5 dakikalık demo](docs/DEMO_GUIDE.md) · [Bilinen sınırlamalar](docs/KNOWN_LIMITATIONS.md) · [Nihai test raporu](docs/FINAL_TEST_REPORT.md) · [Görsel karşılaştırmalar](docs/stage4/REVIEW.md)
+[4–5 dakikalık demo](docs/DEMO_GUIDE.md) · [Bilinen sınırlamalar](docs/KNOWN_LIMITATIONS.md) · [v2.0.0 test raporu](docs/FINAL_TEST_REPORT.md) · [Görsel karşılaştırmalar](docs/stage4/REVIEW.md)

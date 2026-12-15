@@ -38,6 +38,12 @@ Aynı görevde iki geçerli yanlış olduğunda bu tur kalıcı düzey değişme
 
 Öneri, beş gözlemi olan konulardan son beş bağımsız çözüm sayısı en düşük olanı seçer. Hiçbiri yeterli değilse en az gözlemli konu seçilir. Eşitlik sırası su, park, markettir. Öğrenci istediği konuyu oynayabilir.
 
+## Açılış ve ses
+
+[BootScene](../src/game/BootScene.ts) ilk çizimi tamamlayınca menü görünür. Zorunlu görsel, stil veya JavaScript yüklenemezse açılış ekranı yeniden deneme sunar. Şehir öğreticisi sahne hazır olduğunda haritadaki depoyu işaretler.
+
+[Ses yöneticisi](../src/game/audio.ts) tek yerel müzik oynatıcısını sahneler arasında korur. Görev açıldığında müzik düzeyini yarıya indirir. Genel sessizlik iki kanalı da kapsar. Efektler `settings.volume`, müzik `settings.music` değerini kullanır. Müzik alanı olmayan kayıtlarda başlangıç değeri %20 olur. [v2.0.2 doğrulaması](v2.0.2/REVIEW.md)
+
 ## Kayıt ve hata yönetimi
 
 v2.0.1 ile eklenen `guides` dizisi, otomatik anlatımı kapatılmış şehir ve görev türlerini tutar. En fazla on benzersiz değer alır. `guide` komutu yalnız görünür ekranın kaydını değiştirir. Matematiksel `hint` komutunu çağırmaz. İlk geçerli gönderim, onaylı konu değişimi veya başarılı inşaat ilgili anlatımı aynı durum geçişinde bitirir. [Önceki sürümden geçiş ve örnekler](v2.0.1/REVIEW.md)

@@ -5,5 +5,21 @@ test-results/
 playwright-report/
 coverage/
 *.log
-/delivery/MathCity-v2.0.0.zip
-/delivery/MathCity-v2.0.2.zip
+/delivery/*.zip
+
+# Yerel ayarlar ve kimlik bilgileri
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+.npmrc
+playwright/.auth/
+
+# İşletim sistemi ve editör çıktıları
+.DS_Store
+Thumbs.db
+.idea/
+*.tsbuildinfo
