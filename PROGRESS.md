@@ -1,8 +1,8 @@
 # MathCity v2.0 — İlerleme ve test raporu
 
-**14 Aralık 2026 · Aşama 5 teknik kabul kontrolleri geçti. MathCity v2.0.0 yerel teslim sürümü.**
+**15 Aralık 2026 · v2.0.1 interaktif öğretici doğrulandı. Mevcut teslim sürümü v2.0.0 korundu.**
 
-Kapsam [PLAN.md](PLAN.md), aşama koşulları [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), çalışma kuralları [AGENTS.md](AGENTS.md). Son doğrulanan uygulama commit'i `e3135ff`. Bu raporun kendi commit'i `git log -1 -- PROGRESS.md` ile bulunabilir.
+Kapsam [PLAN.md](PLAN.md), aşama koşulları [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), çalışma kuralları [AGENTS.md](AGENTS.md). Son doğrulanan uygulama commit'i `840024b`. Bu raporun kendi commit'i `git log -1 -- PROGRESS.md` ile bulunabilir.
 
 ## Aşama 0 — Gerçekleştirilen işler
 
@@ -314,3 +314,39 @@ Başlangıç `0790cb4`. Uygulama, domain, Phaser ve HTML etkileşimleri, kayıt 
 - Kod ve testler · `src/ui/missionPanel.ts`, `tests/e2e/recovery.spec.ts`, `tests/integration/audit.test.ts`, `tests/rehearsal.ts`.
 - Belgeler ve paket · `.gitignore`, `PLAN.md`, `IMPLEMENTATION_PLAN.md`, `PROGRESS.md`, [README.md](README.md), [mimari](docs/ARCHITECTURE.md), [varlıklar](docs/ASSETS.md), [demo](docs/DEMO_GUIDE.md), [sınırlar](docs/KNOWN_LIMITATIONS.md), [nihai test raporu](docs/FINAL_TEST_REPORT.md).
 - Yerel teslim yolu `delivery/MathCity-v2.0.0.zip`. Kaynak ve belgelere temiz üretim çıktısı eklenir. Doğrulama sonrası yerel etiket `v2.0.0` son rapor commit'ini gösterir. Harici yayınlama veya yeni bir geliştirme aşaması yok.
+
+## 15 Aralık 2026 · v2.0.1 interaktif öğretici
+
+Kullanıcı onaylı kapsam şehirde ve dokuz görev türünde kontrol yardımıdır. [Kayıt davranışı ve 90 gerçek ekran görüntüsü](docs/v2.0.1/REVIEW.md) birlikte belgelenmiştir.
+
+### Değişiklikler
+
+- `0c22282` · `src/app/store.ts`, `src/app/save.ts`, `tests/integration/guides.test.ts`. Şehir ve görev türleri için biten veya geçilen anlatımları mevcut kayıtta tutuyor. Eski ana kaydı ve yedeği doğrulayarak açıyor. İlk dört yeni testin üçü uygulama öncesi başarısızdı. Uygulama sonrasında 982 Vitest ve beş kurtarma senaryosu geçti.
+- `840024b` · `src/ui/guide.ts`, `src/ui/missionPanel.ts`, `src/ui/park.ts`, `src/main.ts`, `index.html`, `src/style.css` ve `tests/e2e/guides.spec.ts`. Tek cümlelik giriş, seçimle değişen metin, sarı ok, çerçeve, geçme ve tekrar yardım. Sayfa yenilemesi ve konu değişimi, dokunma emülasyonu, klavye ve hareket azaltma sınandı. `package.json` ve `package-lock.json` içinde yalnız proje sürümü değişti. Matematik, uzman sistemi, görev üretimi, ekonomi ve eski testler değişmedi.
+- `a416ac9` · `README.md`, `PLAN.md`, `docs/ARCHITECTURE.md` ve `docs/v2.0.1/`. Kontrol öğreticisinin davranışı ve görsel kanıtlar. Bu raporun commit'i `git log -1 -- PROGRESS.md` ile bulunur.
+
+### Hata takibi
+
+- İlk seçimde su deposunun konumu eski açıklamanın yeniden görünmesi nedeniyle değişiyordu. Yardım açıkken tekrarlanan metin kaldırıldı. Seçimden sonra etkinlik yüksekliği denetleniyor.
+- İlk tam tarayıcı serisi 47/49 geçti. Marketin yardım, geçersiz giriş ve ipucu satırları birlikteyken 1366×768'de 15, 800×600'de 10 piksel dikey taşma ölçüldü. Ek incelemede yola inşaat uyarısı 844×390'da 15 piksel taşma üretti. Kasa düzeni ve uyarı boşlukları düzeltildi. Her iki durum için üç boyutta regresyon denetimi eklendi. Hedefli seri 8/8 geçti.
+- Diğer ilk başarısızlık 844×390 şehir senaryosunun beş saniyelik açılış beklemesiydi. Ayrı koşuda açılış geçti ancak rapor karelerinden birinde görseller henüz hazır değildi. Dört yenilemenin birinde PNG öğelerinde `complete=false` gözlendi. Aynı öğeler sonrasında çözümlendi. İlk açılış gecikmesinin nedeni kesinleşmedi. Test süreleri ve beklentileri korundu. Senaryo hedefli koşuda 1,8 saniyede, temiz tam seride 3,2 saniyede geçti.
+- Test geliştirilirken görev deposunu doğrudan içe aktarmak Playwright tarafında JSON modülü hatası üretti. İleri düzey başlangıçları için sentetik kayıt kullanıldı. Türkçe İ ve Ç içeren beklentiler görünen yazımla birebir eşleştirildi. Gerçek arayüz provası tüm düzeylere normal oyunla da ulaştı.
+
+### Temiz doğrulama
+
+Windows ve Chromium, Node 24.11.1, npm 11.6.2. `840024b` commit'inin bağımsız yerel kopyasında `npm ci` 57 paket kurdu. `npm run typecheck`, `npm run check:assets` (8 kimlik, 5 PNG), `npm run test`, `npm run test:coverage`, `npm run build`, `npm run check` ve `npm run test:e2e` geçti. Açık olan 4173 sunucusu korundu. Vite aynı proje için ikinci sunucuyu engellediğinden yerel test yapılandırması üretim önizlemesini 4197 üzerinden açtı. Tek işçi ve sıfır otomatik tekrar korundu.
+
+| Ölçüm | Sonuç |
+|---|---|
+| Vitest | 982/982, 10 dosya, önceki 978 + 4 yeni |
+| Playwright | 49/49, 6,7 dakika, önceki 43 + 6 yeni |
+| V8 dallar | 557/574 (%97,03), altı domain dosyasının her biri %100 |
+| Diğer V8 ölçümleri | İfade %95,76, fonksiyon %97,64, satır %96,38 |
+| Görsel | 27 durumda üç çözünürlükte hedef, metin ve ok sınırları ölçüldü. 81 yönlendirme karesi ve 9 karşılama, ödül ve bitiş karesi incelendi. |
+| Eski sürüm | ZIP ile 13 üretim dosyası eşleşen v2.0.0 sürümünde önce su görevi çözüldü, ev kuruldu, G1'de ilk köşe seçilip ipucu alındı. Aynı profilde ve adreste v2.0.1'e geçildi. Yeni öğretici alanı hariç kayıt birebir eşleşti. Görev #2, seçilen hücre 8, ipucu, 200 altın ve 50 XP korundu. |
+| Kısa çevrim dışı prova | 4173 kullanımda olduğundan geçici kopyada 4188 kullanıldı. Tarayıcı kapatılıp açıldıktan sonra toplam 22 görev, 9 şablon, üç ses, 31 yerel istek, dış istek ve beklenmeyen hata yok. |
+| Uzun prova | `node tests/rehearsal.ts --endurance` ile localhost 4186 üzerinde 1.201 saniye, 61 görev, 5.800 altın ve 3.050 XP. Chromium aynı profille tekrar açıldı. 62. görev sonunda 5.900 altın, 3.100 XP ve dört rozet doğrulandı. 31 yerel istek, dokuz şablon, üç ses. Beklenmeyen hata ve dış istek yok. |
+
+**Açık gözlemler.** İlk açılışın ve uzun prova sonunda tarayıcının kapanıp açılmasının gecikme nedeni kanıtlanmadı. İkinci işlem birkaç dakika sürdü ve kendiliğinden başarıyla sonuçlandı. Vite paket boyutu uyarısı sürüyor. Çevrim dışı denemede dış istekler tarayıcıda engellendi. Fiziksel cihaz ve öğrenci denemesi yapılmadı.
+
+**Korunan sürüm.** Yerel `v2.0.0` etiketi `3dc478e` üzerinde. Mevcut ZIP'in SHA-256 değeri değişmedi. Yeni etiket, teslim paketi veya yayın oluşturulmadı. Onay bekleyen başka bir geliştirme aşaması başlatılmadı.
