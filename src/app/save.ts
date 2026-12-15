@@ -47,7 +47,8 @@ export function validSave(data: unknown): data is GameState {
     !Array.isArray(data.guides) || data.guides.length > 10 || new Set(data.guides).size !== data.guides.length ||
     !data.guides.every(k => k === 'city' || (typeof k === 'string' && /^[WGM][123]$/.test(k))) ||
     !integer(data.nextId, 1) || !integer(data.lastCompletedId, 0, data.nextId - 1) ||
-    !record(data.settings) || !keys(data.settings, 'mute', 'volume') ||
+    !record(data.settings) || !(keys(data.settings, 'mute', 'volume') ||
+      (keys(data.settings, 'mute', 'volume', 'music') && integer(data.settings.music, 0, 100))) ||
     typeof data.settings.mute !== 'boolean' || !integer(data.settings.volume, 0, 100)) return false
   const { rows, nextId, lastCompletedId, active } = data
   const total = rows.W.completed + rows.G.completed + rows.M.completed

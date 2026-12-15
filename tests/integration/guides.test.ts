@@ -3,6 +3,19 @@ import { initialState, transition } from '../../src/app/store'
 import { backupKey, primaryKey, readSave, validSave } from '../../src/app/save'
 import { solve } from '../solve'
 
+it('eski ses ayarları geçerlidir ve müzik düzeyi doğrulanır', () => {
+  const old = initialState()
+  expect(validSave(old)).toBe(true)
+  const settings = { ...old.settings, music: 30 }
+  const next = transition(old, { type: 'settings', ...settings }).state
+  expect(next).toEqual({ ...old, settings })
+  expect(validSave(next)).toBe(true)
+  for (const music of [-1, 0.5, 101]) {
+    expect(validSave({ ...next, settings: { ...settings, music } })).toBe(false)
+    expect(transition(next, { type: 'settings', ...settings, music }).state).toBe(next)
+  }
+})
+
 const start = () => transition(initialState(), { type: 'open', topic: 'W' }).state
 
 it('yardımı geçme ve yeniden açma yalnızca ilgili öğreticiyi değiştirir', () => {

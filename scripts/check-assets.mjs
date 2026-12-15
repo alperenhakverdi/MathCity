@@ -26,7 +26,10 @@ function readExact(path, optional = false) {
   return readFileSync(dir)
 }
 
-export function checkFiles({ packs, assets }) {
+export function checkFiles({ packs, assets, music }) {
+  const song = readExact('public/assets/ville.ogg')
+  if (music?.path !== 'ville.ogg' || music.license !== 'CC0-1.0' || song.length !== music.bytes ||
+      hash(song) !== music.sha256 || song.toString('ascii',0,4) !== 'OggS') throw Error('Müzik doğrulanamadı')
   const images = []
   const warnings = []
   const pending = new Set([...visuals, ...effects])

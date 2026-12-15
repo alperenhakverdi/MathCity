@@ -9,6 +9,25 @@ export function createAudio(warning: HTMLElement) {
   let enabled = false
   let failed = false
   let last = -Infinity
+  const music = new Audio()
+  music.loop = true
+  let started = false
+  let unavailableMusic = false
+  let level = 0.2
+
+  function updateMusic() {
+    music.volume = level * (document.querySelector('dialog[open] #activity') ? 0.5 : 1)
+    if (document.hidden || music.muted || !level) return music.pause()
+    if (unavailableMusic || !music.paused) return
+    if (!started) {
+      started = true
+      music.src = import.meta.env.BASE_URL + 'assets/' + manifest.music.path
+    }
+    void music.play().catch((error: unknown) => {
+      if (error instanceof DOMException && ['NotAllowedError','AbortError'].includes(error.name)) return
+      unavailableMusic = true
+    })
+  }
 
   function silence() {
     for (const clip of clips.values()) clip.pause()
@@ -17,11 +36,14 @@ export function createAudio(warning: HTMLElement) {
   function unavailable() {
     failed = true
     silence()
-    warning.textContent = 'Ses yüklenemedi. Oyun sessiz devam ediyor.'
+    warning.textContent = 'Ses efektleri yüklenemedi. Oyuna devam edebilirsin.'
     warning.hidden = false
   }
 
   function configure(settings: Settings) {
+    level = (settings.music ?? 20) / 100
+    music.muted = settings.mute
+    updateMusic()
     for (const clip of clips.values()) {
       clip.volume = settings.volume / 100
       clip.muted = settings.mute
@@ -58,6 +80,12 @@ export function createAudio(warning: HTMLElement) {
       if (!(error instanceof DOMException && error.name === 'AbortError')) unavailable()
     })
   }
-  document.addEventListener('visibilitychange', () => { if (document.hidden) silence() })
-  return { enable, configure, play }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) silence()
+    if (started) updateMusic()
+  })
+  for (const event of ['pointerdown', 'keydown', 'click']) {
+    document.addEventListener(event, e => { if (e.isTrusted && started && music.paused) updateMusic() }, true)
+  }
+  return { enable, configure, play, updateMusic }
 }

@@ -27,7 +27,7 @@ export interface GameState {
   active: ActiveMission | null
   nextId: number
   lastCompletedId: number
-  settings: { mute: boolean; volume: number }
+  settings: { mute: boolean; volume: number; music?: number }
 }
 
 export type GameAction =
@@ -37,7 +37,7 @@ export type GameAction =
   | { type: 'submit'; id: number; attempt: number }
   | { type: 'close' | 'hint' | 'clearPark'; id: number }
   | { type: 'build'; x: number; y: number; building: Building }
-  | { type: 'settings'; mute: boolean; volume: number }
+  | { type: 'settings'; mute: boolean; volume: number; music?: number }
 
 interface Result {
   state: GameState
@@ -74,7 +74,9 @@ export function transition(state: GameState, action: GameAction): Result {
     case 'settings': {
       const { mute, volume } = action
       if (typeof mute !== 'boolean' || !integer(volume, 0, 100)) return reject
-      return change({ settings: { mute, volume } })
+      const music = action.music === undefined ? state.settings.music : action.music
+      if (music !== undefined && !integer(music, 0, 100)) return reject
+      return change({ settings: music === undefined ? { mute, volume } : { mute, volume, music } })
     }
     case 'build': {
       if (active?.open) return reject

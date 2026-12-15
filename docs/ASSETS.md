@@ -1,5 +1,11 @@
 # MathCity görsel ve ses envanteri
 
+## v2.0.2 müziği
+
+Bobjt imzalı [peacefull ville](https://opengameart.org/content/peacefull-ville) sayfasında [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) olarak sunulan [peaceful_ville_2023.ogg](https://opengameart.org/sites/default/files/peaceful_ville_2023_0.ogg) dosyası kullanıldı. Yalnızca adı değişti. [Yerel kopya](../public/assets/ville.ogg) 1.129.545 bayt. SHA-256 değeri `605d3dc2f3beec1c157e1ec7b0283a70a0976b15f04b18918f8b3f8fd9da5d07`. Paket kontrolü dosyanın Ogg imzasını, boyutunu ve özetini [manifest](../src/data/assets.json) ile karşılaştırır.
+
+## Kenney
+
 13 Aralık 2026. Kenney paketleri doğrudan resmî indirme sayfalarından alındı. Geçici bağlantılar yerine kalıcı kaynak sayfaları kaydedildi.
 
 | Kaynak | Sürüm | Arşiv boyutu | İçerik | Kanıt |
