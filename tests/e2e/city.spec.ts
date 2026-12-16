@@ -124,7 +124,7 @@ test('bağımsız çözümlerle W1 → W2 ortak dilimler → W3 litre kontrolü'
       await capture(page, 'w2')
     }
     await verify(page)
-    if (id === 3) await expect(page.locator('#level')).toHaveText('Kasaba')
+    if (id === 3) await expect(page.locator('#level')).toHaveText('Köy')
   }
   await button(page, 'Su yönetimi').click()
   await expect(page.locator('.meta')).toContainText('Görev #7 · W3')
@@ -150,7 +150,7 @@ test('bağımsız çözümlerle W1 → W2 ortak dilimler → W3 litre kontrolü'
   await verify(page)
   await expect(stats(page)).toContainText('900 altın')
   await expect(stats(page)).toContainText('350 XP')
-  await expect(page.locator('#level')).toHaveText('Küçük şehir')
+  await expect(page.locator('#level')).toHaveText('Köy')
   await button(page, 'Gelişim raporu').click()
   await expect(page.locator('#independent')).toHaveText('7 / 7')
   await expect(page.locator('.recent .hit')).toHaveCount(5)

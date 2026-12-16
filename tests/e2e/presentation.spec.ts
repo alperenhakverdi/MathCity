@@ -1,5 +1,13 @@
 import { test, expect, type Page } from '@playwright/test'
 
+import { solve } from '../play'
+async function basic(p:Page, topic:'G'|'M') {
+  await btn(p,topic==='G'?'Park tasarımı':'Market yönetimi').click()
+  await solve(p,topic+'1')
+  await btn(p,'Kontrol et').click()
+  await expect(p.locator('.success')).toBeVisible()
+}
+
 const btn = (p: Page, name: string) => p.getByRole('button', { name, exact: true })
 const field = (p: Page, index: number) => p.locator('#cells button').nth(index)
 const sound = (p: Page) => btn(p, 'Ses ayarları')
@@ -184,20 +192,22 @@ test('ödül sayımı sırasında yenileme ve kesilen kutlamada gerçek seviye',
   await resume(p)
   await expect(p.locator('#stats')).toContainText('300 altın')
   await expect(p.locator('#xp')).toHaveAttribute('aria-valuenow', '50')
-  await earn(p)
+  await btn(p,'Ev inşa et').click()
+  await field(p,68).click()
+  await basic(p,'G')
   await btn(p, 'Şehre dön').click()
-  await earn(p)
+  await basic(p,'M')
   await freezeEffect(p, '.celebrate', 600)
   await expect(p.locator('.celebrate')).toContainText('Kasaba')
   await settleReward(p)
   await capture(p, 'celebration')
   await close(p)
   await expect(p.locator('#level')).toHaveText('Kasaba')
-  await expect(p.locator('#stats')).toContainText('500 altın')
+  await expect(p.locator('#stats')).toContainText('400 altın')
   await expect(btn(p, 'Park inşa et')).toBeEnabled()
   await btn(p, 'Gelişim raporu').click()
-  await expect(p.locator('.earned')).toHaveCount(1)
-  await expect(p.locator('.locked')).toHaveCount(3)
+  await expect(p.locator('.earned')).toHaveCount(3)
+  await expect(p.locator('.locked')).toHaveCount(1)
 })
 
 test('hareket azaltma, dokunma ve inşaatın kesilmesi', async ({ browser }) => {
@@ -217,7 +227,8 @@ test('hareket azaltma, dokunma ve inşaatın kesilmesi', async ({ browser }) => 
     await expect(p.locator('#stats span').first()).toHaveText('0 altın')
     expect(await pins()).toBe(0)
     for (let i = 0; i < 3; i++) {
-      await earn(p)
+      if (!i) await earn(p)
+      else await basic(p,i===1?'G':'M')
       expect(await p.evaluate(() => document.getAnimations().length)).toBe(0)
       await btn(p, 'Şehre dön').tap()
     }

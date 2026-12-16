@@ -57,6 +57,8 @@ for (const [width,height] of [[1366,768],[800,600],[844,390]] as const) {
     await shot('place')
     await p.locator('#cells button').nth(73).click()
     await expect(p.locator('#notice')).toContainText('Harika! Artık şehrini kendi başına geliştirebilirsin.')
+    await expect(p.locator('#goals')).toContainText('Hedeflerini buradan takip et')
+    await expect(p.locator('#goals')).toHaveCSS('outline-style','solid')
     await shot('done')
     await click(p,'Park tasarımı')
     await shot('park')

@@ -1,3 +1,4 @@
+import { solve } from './play.ts'
 // Run after npm run build. This uses a private browser profile and only visible UI controls.
 import { strict as assert } from 'node:assert'
 import { mkdir, mkdtemp } from 'node:fs/promises'
@@ -6,9 +7,11 @@ import { chromium, expect, type Page } from '@playwright/test'
 import { preview } from 'vite'
 
 const long = process.argv.includes('--endurance')
-const port = long ? 4186 : 4173
+const port = long ? 4186 : 4187
+const shots = process.argv.includes('--shots')
 const origin = 'http://localhost:' + port
 const errors: string[] = []
+const overflow: string[] = []
 const sounds = new Set<string>()
 const templates = new Set<string>()
 let requests = 0
@@ -19,7 +22,7 @@ const click = (p: Page, name: string) => button(p, name).click()
 
 async function launch() {
   const context = await chromium.launchPersistentContext(profile, {
-    serviceWorkers: 'block', viewport: { width: 1366, height: 768 },
+    headless: !shots, serviceWorkers: 'block', viewport: { width: 1366, height: 768 },
   })
   await context.route('**/*', route => {
     const url = new URL(route.request().url())
@@ -38,9 +41,22 @@ async function launch() {
   context.on('response', r => { if (!r.ok()) errors.push(r.status() + ' ' + r.url()) })
   context.on('console', msg => {
     if (msg.type() === 'error') errors.push(msg.text())
+    if (msg.text()==='music playing') sounds.add('ville.ogg')
     if (msg.text().startsWith('ended ')) sounds.add(msg.text().slice(6))
   })
   await context.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play
+    HTMLMediaElement.prototype.play = function () {
+      if (this.loop) {
+        const playing = () => {
+          if (!this.currentTime) return
+          console.log('music playing')
+          this.removeEventListener('timeupdate',playing)
+        }
+        this.addEventListener('timeupdate',playing)
+      }
+      return play.call(this)
+    }
     addEventListener('unhandledrejection', e => console.error(String(e.reason)))
     document.addEventListener('ended', e => {
       if (e.target instanceof HTMLAudioElement && e.target.played.length && e.target.played.end(0) > 0)
@@ -53,60 +69,29 @@ async function launch() {
   return p
 }
 
-async function solve(p: Page, kind: string) {
-  const text = await p.locator('#question').innerText()
-  if (kind === 'W1' || kind === 'W2') {
-    const parts = p.locator('#tank button')
-    const d = await parts.count()
-    let n = 0
-    for (const [, a, b] of text.matchAll(/(\d+)\/(\d+)/g)) n += d * Number(a) / Number(b)
-    assert(Number.isInteger(n) && n > 0)
-    for (let i = 0; i < d; i++) {
-      if ((await parts.nth(i).getAttribute('aria-pressed') === 'true') !== (i < n)) await parts.nth(i).click()
-    }
-  } else if (kind === 'W3') {
-    const [, n, d] = text.match(/\d+/g)!.map(Number)
-    for (let i = n!; i < d!; i++) await click(p, 'Su ekle')
-  } else if (kind.startsWith('G')) {
-    const area = text.match(/(\d+) birimkare/)
-    const fence = text.match(/(\d+) birim çit/)
-    assert(area || fence)
-    for (let w = 1; w <= 6; w++) for (let h = 1; h <= 6; h++) {
-      if (area && w * h !== Number(area[1])) continue
-      if (fence && w + w + h + h !== Number(fence[1])) continue
-      await p.locator('#garden button').first().click()
-      await p.locator('#garden button').nth((h - 1) * 6 + w - 1).click()
-      return
-    }
-    assert.fail(text)
-  } else {
-    const number = async (selector: string) => Number((await p.locator(selector).innerText()).match(/\d+/)![0])
-    let due = 0
-    if (kind === 'M1') {
-      for (const card of await p.locator('.product').all()) {
-        const qty = parseInt(await card.locator('.requested').innerText())
-        const price = parseInt(await card.locator('.price').innerText())
-        for (let i = 0; i < qty; i++) {
-          await card.locator('button').last().click()
-          due += price
-        }
-      }
-    } else if (kind === 'M2') {
-      due = await number('#paid') - await number('.price') * await number('.requested')
-    } else {
-      const price = await number('.price')
-      due = price - price * await number('#discount') / 100
-    }
-    await button(p, '1 TL ekle').focus()
-    for (let i = 0; i < due; i++) await p.keyboard.press('Space')
-    assert.equal(await number('#cash'), due)
+async function shot(p:Page,key:string) {
+  if(!shots) return
+  for(const [width,height] of [[1366,768],[800,600],[844,390]] as const) {
+    await p.setViewportSize({width,height})
+    await p.evaluate(()=>Promise.all([...document.images].map(img=>img.decode())))
+    await p.screenshot({path:'.work/visual210/'+width+'-'+key+'.png'})
+    const layout=await p.evaluate(()=>{
+      const el=document.documentElement, d=document.querySelector('dialog[open]')
+      return [el.scrollWidth-innerWidth,el.scrollHeight-innerHeight,d?d.scrollWidth-d.clientWidth:0,d?d.scrollHeight-d.clientHeight:0]
+    })
+    if(layout.some(x=>x>0)) overflow.push([key,width,...layout].join(' '))
   }
+  await p.setViewportSize({width:1366,height:768})
 }
-
+async function panel(p:Page,key:string) {
+  await click(p,'Şehir hedefleri')
+  await shot(p,key)
+  await click(p,'Tamam')
+}
 async function status(p: Page, n: number, spent: number) {
   await expect(p.locator('#stats span').first()).toHaveText((200 + n * 100 - spent) + ' altın')
   await expect(p.locator('#stats span').last()).toHaveText(n * 50 + ' XP')
-  await expect(p.locator('#level')).toHaveText(n >= 7 ? 'Küçük şehir' : n >= 3 ? 'Kasaba' : 'Köy')
+  await expect(p.locator('#level')).toHaveText(n >= 15 ? 'Büyük Şehir' : n >= 7 ? 'Küçük Şehir' : n >= 3 ? 'Kasaba' : 'Köy')
   assert.deepEqual(errors, [])
 }
 
@@ -126,7 +111,27 @@ async function round(p: Page, n: number) {
   }
   await solve(p, kind)
   await click(p, 'Kontrol et')
+  if (n===15) {
+    await expect(p.locator('.victory')).toContainText('15 görev · 750 XP')
+    await expect(p.locator('.victory')).toContainText('Su 5 · Park 5 · Market 5')
+    await expect(p.locator('.victory')).toContainText('60 kişi')
+    await p.locator('.victory').evaluate(el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished)))
+    await shot(p,'win')
+    await click(p,'Gelişim Raporumu İncele')
+    await expect(p.locator('.earned')).toHaveCount(4)
+    await shot(p,'report')
+    await click(p,'Şehre dön')
+    await click(p,'Şehir hedefleri')
+    await click(p,'Zaferi göster')
+    await click(p,'Serbest Oyuna Devam Et')
+    return kind
+  }
   await expect(p.locator('.success')).toBeVisible()
+  if(n===3 || n===7) {
+    await expect(p.locator('.celebrate')).toContainText(n===3?'20 kişiye':'30 kişiye')
+    await p.locator('.success').evaluate(el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished)))
+    await shot(p,'level'+n)
+  }
   if (n === 1) await expect.poll(() => sounds.has('soundSuccess.ogg')).toBe(true)
   await click(p, 'Şehre dön')
   return kind
@@ -137,10 +142,16 @@ let page: Page | undefined
 try {
   page = await launch()
   const start = performance.now()
+  await expect(button(page,'Yeni oyun')).toBeEnabled()
+  await shot(page,'menu')
   await click(page, 'Yeni oyun')
+  await expect(button(page,'Öğreticiyle Başla')).toBeVisible()
+  await shot(page,'intro')
   await expect.poll(() => sounds.has('soundClick.ogg')).toBe(true)
   await click(page, 'Öğreticiyle Başla')
   await status(page, 0, 0)
+  await shot(page,'village')
+  await panel(page,'village-goals')
   await click(page, 'Ses ayarları')
   await page.locator('#volume').press('Home')
   await page.locator('#volume').press('ArrowRight')
@@ -151,12 +162,46 @@ try {
   for (let i = 1; i <= count; i++) {
     if (long) await wait(Math.max(0, start + (i - 1) * 20000 - performance.now()))
     const kind = await round(page, i)
-    if (i === 1 || i === 3 || i === 7) {
-      const name = i === 1 ? 'Ev' : i === 3 ? 'Park' : 'Market'
-      await click(page, name + ' inşa et')
-      await page.locator('#cells button').nth(70 + i).click()
-      spent += i === 1 ? 100 : i === 3 ? 150 : 250
-      if (i === 1) await expect.poll(() => sounds.has('soundBuild.ogg')).toBe(true)
+    const build = async (name:string,index:number) => {
+      const p=page!
+      await click(p,name+' inşa et')
+      if(i===1)await shot(p,'build')
+      await p.locator('#cells button').nth(index).click()
+      spent += name==='Ev'?100:name==='Park'?150:250
+    }
+    if(i===1){
+      await build('Ev',64)
+      await expect.poll(() => sounds.has('soundBuild.ogg')).toBe(true)
+      await shot(page,'guide')
+      await panel(page,'house-goals')
+    }
+    if(i===3 || i===7 || i===15){
+      const name=i===3?'town':i===7?'small':'big'
+      await shot(page,name)
+      await panel(page,name+'-goals')
+      assert.equal(200+i*100-spent,i===3?400:i===7?300:250)
+    }
+    if(i===4){ await build('Ev',66); await build('Ev',68) }
+    if(i===5){ await build('Park',73); await panel(page,'park-needed') }
+    if(i===6)await build('Park',77)
+    if(i===8){ await build('Ev',31); await build('Ev',38) }
+    if(i===9)await build('Park',34)
+    if(i===10){ await build('Market',36); await panel(page,'market-needed') }
+    if(i===14){ await build('Market',58); await panel(page,'balanced') }
+    if(i===16 || (long && i>16 && i%4===0)){
+      await build('Ev',88)
+      if(i===16)await shot(page,'free')
+      await click(page,'Yapı kaldır')
+      await page.locator('#cells button').nth(88).click()
+      if(i===16)await shot(page,'remove')
+      await click(page,'Kaldır')
+      spent-=100
+      await panel(page,'services')
+    }
+    if(long && i%10===0){
+      await click(page,'Ana menü')
+      await page.reload()
+      await click(page,'Devam et')
     }
     await status(page, i, spent)
     if (i % 7 === 0 || i === count) {
@@ -178,7 +223,7 @@ try {
   await click(page, 'Devam et')
   await status(page, count, spent)
   for (const cls of ['house','park','market'])
-    await expect(page.locator('#cells .' + cls)).toHaveCount(cls === 'house' ? 2 : 1)
+    await expect(page.locator('#cells .' + cls)).toHaveCount(cls === 'house' ? 6 : cls==='park'?3:2)
   await click(page, 'Ses ayarları')
   await expect(page.locator('#volume')).toHaveValue('10')
   await click(page, 'Tamam')
@@ -186,6 +231,9 @@ try {
   await status(page, count + 1, spent)
   await click(page, 'Gelişim raporu')
   await expect(page.locator('.earned')).toHaveCount(4)
+  assert.deepEqual(overflow,[])
+  assert.equal(sounds.size,4)
+  assert.deepEqual(errors,[])
   console.log(JSON.stringify({ origin, seconds, completed: count + 1, requests, errors,
     sounds: [...sounds], templates: [...templates] }))
 } finally {
