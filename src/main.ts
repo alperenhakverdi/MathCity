@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
 import { createStore } from './app/store'
-import { level, prices, unlocked, unlockXP, type Building } from './domain/city'
+import { goalPanel, goalSummary, promotion, victory } from './ui/town'
+import { contribution, prices, removable, requiredRank, suggestion, targets, unlocked, type Building } from './domain/city'
 import { BootScene } from './game/BootScene'
 import { CityScene } from './game/CityScene'
 import { createAudio } from './game/audio'
@@ -27,6 +28,7 @@ const labels = { house: 'Ev', park: 'Park', market: 'Market' }
 const tasks = { W: 'water', G: 'gardenTask', M: 'shopTask' }
 const names = { W: 'Su', G: 'Park', M: 'Market' }
 let placing: Building | null = null
+let removing = false
 let playing = false
 let cursor = 11
 
@@ -144,7 +146,7 @@ function cityHelp(show: boolean) {
 }
 
 function tutorial(first: boolean) {
-  message('Şehrine hoş geldin!', `<p class="goal">${tile('house')} Matematik görevlerini çözerek şehrini büyüt!</p>`,
+  message('Şehrine hoş geldin!', `<p class="goal">${tile('house')} Matematik görevlerini çözerek şehrini büyüt!</p>${first?'':'<p>Yapı kaldır ile yer açıp harcadığın altını geri alabilirsin.</p>'}`,
     'Öğreticiyle Başla', () => {
       cityHelp(true)
       if (!dialog.open) (first ? board.querySelector<HTMLButtonElement>('.W')! : button('help')).focus()
@@ -170,6 +172,7 @@ function enter(fresh: boolean) {
   byId('map').append(game.canvas)
   cursor = 11
   placing = null
+  removing = false
   city.events.once(Phaser.Scenes.Events.CREATE, () => {
     render()
     if (fresh) tutorial(true)
@@ -197,7 +200,30 @@ button('home').onclick = () => {
   button('resume').focus()
 }
 button('help').onclick = () => tutorial(false)
-button('progress').onclick = () => {
+button('goals').onclick = () => {
+  message('Şehir hedefleri',goalPanel(state()),'Tamam',()=>button('goals').focus())
+  const again = document.getElementById('again')
+  if (again) again.onclick = () => celebrate(false)
+}
+function celebrate(first: boolean) {
+  dialog.innerHTML = victory(state(),first)
+  if (!dialog.open) dialog.showModal()
+  const done = () => { dialog.close(); button('goals').focus() }
+  dialog.oncancel = e => { e.preventDefault(); done() }
+  button('free').onclick = done
+  button('review').onclick = () => { done(); showProgress() }
+  button('free').focus()
+}
+
+button('remove').onclick = () => {
+  placing = null
+  removing = !removing
+  render()
+  if (removing) board.querySelector<HTMLButtonElement>('button:enabled')!.focus()
+}
+
+button('progress').onclick = showProgress
+function showProgress() {
   screen('report')
   showReport(byId('report'), state(), () => {
     screen('city')
@@ -219,20 +245,48 @@ function openTask(topic: Topic, replaceId?: number) {
     return
   }
   placing = null
+  removing = false
   render()
+  const rank = state().city.rank
   const opener = document.activeElement
   if (!(opener instanceof HTMLButtonElement && opener.closest('#city'))) button(tasks[topic]).focus()
   missionPanel(dialog, store, earned => {
     render()
     audio.updateMusic()
-    if (earned) audio.play('soundSuccess')
+    if (earned) {
+      audio.play('soundSuccess')
+      const next = state().city.rank
+      if (next > rank) highlight(next)
+    }
   }, notify)
   audio.updateMusic()
 }
 
+function highlight(rank: 1|2|3|4) {
+  if (rank === 4) celebrate(true)
+  else button(rank===2?'park':'market').classList.add('unlocked')
+}
+
 function pick(index: number) {
   if (dialog.open) return
-  const cell = state().city.cells[index]
+  const before = state().city
+  const cell = before.cells[index]
+  if (removing) {
+    const building = removable(before,index)
+    if (!building) return
+    message('Yapıyı kaldır?', `<p class="goal">${tile(building)} ${labels[building]} · ${prices[building]} altın geri alacaksın.</p>`,
+      'Kaldır', () => {
+        if (!removing) return
+        removing = false
+        const result = store.dispatch({type:'remove',index,building})
+        notify()
+        if (result.outcome !== 'ok') return render('Yapı kaldırılamadı.')
+        city.draw()
+        render(prices[building]+' altın geri aldın.',before.rank)
+        button('goals').focus()
+      },true)
+    return
+  }
   if (!placing) {
     if (cell === 'W' || cell === 'G' || cell === 'M') openTask(cell)
     return
@@ -246,7 +300,12 @@ function pick(index: number) {
     placing = null
     city.draw()
     render(guided ? `${name} hazır! Harika! Artık şehrini kendi başına geliştirebilirsin.`
-      : `${name} hazır! Şehrine yeni bir yapı ekledin.`)
+      : `${name} hazır! ${suggestion(state().city,state().rows)}`,before.rank)
+    if (guided && before.rank===state().city.rank) {
+      button('goals').classList.add('intro')
+      button('goals').querySelector('span')!.textContent = 'Hedeflerini buradan takip et'
+      button('goals').title = 'Şehrini büyütmek için sıradaki hedeflerini buradan takip et.'
+    }
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const pop = document.createElement('div')
       pop.className = 'pop'
@@ -256,8 +315,8 @@ function pick(index: number) {
       pop.onanimationend = () => pop.remove()
       pop.addEventListener('animationcancel', () => pop.remove())
     }
-    button(building).focus()
-    audio.play('soundBuild')
+    if (!dialog.open) button(building).focus()
+    audio.play(state().city.rank > before.rank ? 'soundSuccess' : 'soundBuild')
   } else {
     render(cell === null ? 'Altının yetersiz. Bir görev çözerek altın kazan.' : `Buraya ${name.toLowerCase()} yapılamaz. Boş bir kare seç.`)
   }
@@ -286,17 +345,28 @@ for (let i = 0; i < 100; i++) {
   board.append(cell)
 }
 
-function render(note = '') {
-  const { city: map, active, guides } = state()
-  const rank = level(map.xp)
-  byId('level').textContent = levelNames[rank - 1]!
-  const target = rank === 1 ? unlockXP.park : unlockXP.market
+function render(note = '', previous?: number) {
+  const current = state()
+  const {city:map,active,guides,rows} = current
+  const rank = map.rank
+  const promoted = previous !== undefined && previous < rank
+  byId('level').textContent = levelNames[rank-1]!
+  const target = rank === 4 ? 750 : targets[rank].xp
+  const overview = button('goals')
+  overview.classList.remove('intro')
+  overview.innerHTML = goalSummary(current)
+  overview.title = 'Şehir hedefleri ve hizmetler'
+  const remove = button('remove')
+  remove.disabled = !map.cells.some((_,i)=>removable(map,i))
+  remove.setAttribute('aria-pressed',String(removing))
+  remove.textContent = removing ? 'İptal et' : 'Yapı kaldır'
+  board.classList.toggle('removing',removing)
   const xp = byId('xp')
   xp.setAttribute('aria-valuemax', String(target))
   xp.setAttribute('aria-valuenow', String(Math.min(map.xp, target)))
   xp.querySelector('i')!.style.width = Math.min(100, map.xp / target * 100) + '%'
-  byId('growth').querySelector('span')!.textContent = rank === 3 ? 'En yüksek seviye' :
-    `${levelNames[rank]} için ${target - map.xp} XP`
+  byId('growth').querySelector('span')!.textContent = rank===4 ? 'Büyük Şehir' :
+    Math.min(map.xp,target)+'/'+target+' XP'
   byId('stats').innerHTML = `<span>${icon('coin')} ${map.coins} altın</span><span>${icon('star')} ${map.xp} XP</span>`
   for (const topic of topics) {
     const item = button(tasks[topic])
@@ -309,10 +379,14 @@ function render(note = '') {
   for (const type of buildings) {
     const item = button(type)
     const selected = placing === type
-    item.disabled = !unlocked(type, map.xp)
-    const cost = item.disabled ? unlockXP[type] + ' XP' : prices[type] + ' altın'
-    item.innerHTML = `${tile(type)}<span>${selected ? 'İptal' : labels[type]}</span>
-      <small>${item.disabled ? icon('lock') : ''}${cost}</small>`
+    item.classList.remove('unlocked')
+    item.disabled = !unlocked(type,map.rank)
+    const benefit = '+' + contribution[type] + (type==='house'?' nüfus':' kişilik')
+    const lock = levelNames[requiredRank[type]-1]!
+    item.title = item.disabled ? lock+' gerekli. Şehir hedeflerine bak.' : benefit
+    item.innerHTML = `${tile(type)}<span>${selected?'İptal':labels[type]}</span>
+      <small>${prices[type]} altın</small><small>${benefit}</small>
+      ${item.disabled ? '<small>'+icon('lock')+lock+'</small>' : ''}`
     item.setAttribute('aria-label', selected ? 'İnşaatı iptal et' : labels[type] + ' inşa et')
     item.setAttribute('aria-pressed', String(selected))
   }
@@ -321,14 +395,19 @@ function render(note = '') {
   const row = byId(buildNext || placing ? 'house' : 'water').parentElement!
   const bar = byId('cityGuide')
   if (bar.nextElementSibling !== row) row.before(bar)
-  guide(byId('city'), guides.includes('city') || active?.open ? null :
+  guide(byId('city'), guides.includes('city') || removing || active?.open ? null :
     placing ? ['#board', 'Haritada boş bir kare seç. Ok tuşları ve Enter da çalışır.'] :
     buildNext ? ['#house', 'İnşaata başlamak için Ev düğmesine bas.'] :
     active ? ['.choices', '↩ işaretiyle yarım görevine dön.'] :
     ['#reservoir', 'İlk görevine başlamak için su deposuna tıkla!'], () => cityHelp(false))
-  byId('notice').hidden = !bar.hidden && !note
-  byId('notice').textContent = note || (placing ? `${labels[placing]} için boş bir kare seç. Oklar ve Enter ile de yerleştirebilirsin.`
-    : active ? `${names[active.topic]} görevine ↩ ile dönebilirsin.` : 'Görev çöz, altın kazan, şehrini büyüt!')
+  const notice = byId('notice')
+  notice.hidden = !bar.hidden && !note
+  notice.classList.toggle('celebrate',promoted && rank!==4)
+  notice.textContent = promoted && rank!==4 ? promotion(rank) :
+    note || (removing ? 'Kaldırmak için işaretli bir yapı seç.' :
+    placing ? 'Boş bir kare seç. Oklar ve Enter da çalışır.' :
+    active ? names[active.topic]+' görevine ↩ ile dönebilirsin.' : suggestion(map,rows))
+  if (promoted) highlight(rank)
   board.classList.toggle('placing', !!placing)
   if (!placing) cursor = 11
   const cellNames = { ...labels, road: 'Yol', W: 'Su görevi', G: 'Park görevi', M: 'Market görevi' }
@@ -336,8 +415,9 @@ function render(note = '') {
     const value = map.cells[i]!
     const pin = value === 'G' || value === 'M' || value === 'W'
     const name = value ? cellNames[value] : 'Boş'
-    button.tabIndex = (placing ? cursor === i : pin) ? 0 : -1
-    button.disabled = !placing && !pin
+    const canRemove = !!removable(map,i)
+    button.tabIndex = (removing ? canRemove : placing ? cursor === i : pin) ? 0 : -1
+    button.disabled = removing ? !canRemove : !placing && !pin
     button.className = value === null ? 'empty' : value
     if (pin) {
       // Pin labels extend below the cell and can span three columns at 1×.
@@ -352,12 +432,18 @@ function render(note = '') {
 for (const topic of topics) button(tasks[topic]).onclick = () => openTask(topic)
 for (const type of buildings) {
   button(type).onclick = () => {
+    removing = false
     placing = placing === type ? null : type
     render()
     if (placing) focusCell(0)
   }
 }
 document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && removing && !dialog.open && !byId('city').hidden) {
+    removing = false
+    render()
+    button('remove').focus()
+  }
   if (event.key === 'Escape' && placing && !dialog.open && !byId('city').hidden) {
     const item = button(placing)
     placing = null

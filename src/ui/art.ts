@@ -17,7 +17,7 @@ export function icon(name: keyof typeof shapes) {
   return `<svg class="icon ${name}" aria-hidden="true" viewBox="0 0 16 16" shape-rendering="crispEdges">${shapes[name]}</svg>`
 }
 
-export const levelNames = ['Köy', 'Kasaba', 'Küçük şehir'] as const
+export const levelNames = ['Köy', 'Kasaba', 'Küçük Şehir', 'Büyük Şehir'] as const
 export const badgeNames = { first: 'İlk görev', builder: 'İlk inşaat', all: 'Üç görev türü', city: 'Küçük şehir' }
 
 export function tile(name: 'house' | 'park' | 'market') {
