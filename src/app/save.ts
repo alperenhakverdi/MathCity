@@ -1,4 +1,4 @@
-import { legacyRank, validCity, type City } from '../domain/city'
+import { legacyRank, prices, targets, validCity, type City } from '../domain/city'
 import { check, validTask } from '../domain/math'
 import { generate } from '../domain/missions'
 import { badges, develop, winningCounts } from '../domain/progress'
@@ -44,12 +44,13 @@ function validMission(m: unknown, rows: Topics, id: number): boolean {
 function validWin(city: City, rows: Topics) {
   const w = city.win
   if (!w) return true
+  const min = targets[3]
   if (!record(w) || !keys(w,'house','park','market','W','G','M') ||
-      !integer(w.house,6,87) || !integer(w.park,3,87) || !integer(w.market,2,87) ||
-      !topics.every(k=>integer(w[k],5,rows[k].completed))) return false
+      !integer(w.house,min.house,87) || !integer(w.park,min.park,87) || !integer(w.market,min.market,87) ||
+      !topics.every(k=>integer(w[k],min.each,rows[k].completed))) return false
   const {tasks,population,green,shop}=winningCounts(w)
   return w.house+w.park+w.market<=87 && green>=population && shop>=population &&
-    100*(w.house-1)+150*w.park+250*w.market<=200+tasks*100
+    prices.house*(w.house-1)+prices.park*w.park+prices.market*w.market<=200+tasks*100
 }
 
 export function validSave(data: unknown): data is GameState {
@@ -64,8 +65,13 @@ export function validSave(data: unknown): data is GameState {
   const { rows, nextId, lastCompletedId, active } = data
   const total = rows.W.completed + rows.G.completed + rows.M.completed
   if (lastCompletedId < total || (total === 0) !== (lastCompletedId === 0) ||
-      !validCity(data.city, total) || !validWin(data.city,rows) || !Array.isArray(data.badges) ||
-      JSON.stringify(data.badges) !== JSON.stringify(badges(data.city, rows, data.badges))) return false
+      !validCity(data.city, total) || !validWin(data.city,rows) || !Array.isArray(data.badges)) return false
+  const expected = badges(data.city, rows, data.badges)
+  // A refund can unlock rank 3. The next build or correct submission grants its badge.
+  if (data.city.rank === 3 && !data.badges.includes('city') && !data.city.cells.includes('market') &&
+      data.badges.includes('builder') && topics.every(k => rows[k].completed >= targets[2].each))
+    expected.pop()
+  if (JSON.stringify(data.badges) !== JSON.stringify(expected)) return false
   return active === null ? lastCompletedId === nextId - 1 :
     lastCompletedId < nextId - 1 && validMission(active, rows, nextId - 1)
 }
@@ -95,7 +101,8 @@ function parse(raw: string | null) {
       }
       if (old.active && !old.guides.includes(old.active.task.kind)) old.guides.push(old.active.task.kind)
     }
-    return {...value,...develop(value.city,value.rows,value.badges)}
+    const next = develop(value.city, value.rows, value.badges)
+    return next.city === value.city ? value : {...value,...next}
   } catch {
     return 'corrupt'
   }

@@ -201,6 +201,7 @@ button('home').onclick = () => {
 }
 button('help').onclick = () => tutorial(false)
 button('goals').onclick = () => {
+  if (button('goals').classList.contains('intro')) render()
   message('Şehir hedefleri',goalPanel(state()),'Tamam',()=>button('goals').focus())
   const again = document.getElementById('again')
   if (again) again.onclick = () => celebrate(false)
@@ -283,7 +284,8 @@ function pick(index: number) {
         if (result.outcome !== 'ok') return render('Yapı kaldırılamadı.')
         city.draw()
         render(prices[building]+' altın geri aldın.',before.rank)
-        button('goals').focus()
+        if (!dialog.open) button('goals').focus()
+        if (state().city.rank > before.rank) audio.play('soundSuccess')
       },true)
     return
   }
@@ -351,7 +353,7 @@ function render(note = '', previous?: number) {
   const rank = map.rank
   const promoted = previous !== undefined && previous < rank
   byId('level').textContent = levelNames[rank-1]!
-  const target = rank === 4 ? 750 : targets[rank].xp
+  const target = rank === 4 ? targets[3].xp : targets[rank].xp
   const overview = button('goals')
   overview.classList.remove('intro')
   overview.innerHTML = goalSummary(current)

@@ -1,4 +1,4 @@
-import { build, remove, initialCity, type Building, type City } from '../domain/city'
+import { advance, build, remove, initialCity, type Building, type City } from '../domain/city'
 import { check } from '../domain/math'
 import { generate } from '../domain/missions'
 import { develop, reward, type Badge } from '../domain/progress'
@@ -82,7 +82,7 @@ export function transition(state: GameState, action: GameAction): Result {
     case 'remove': {
       if (active?.open) return reject
       const city = remove(state.city,action.index,action.building)
-      return city === state.city ? reject : change(develop(city,rows,state.badges))
+      return city === state.city ? reject : change({ city: advance(city,rows) })
     }
     case 'build': {
       if (active?.open) return reject

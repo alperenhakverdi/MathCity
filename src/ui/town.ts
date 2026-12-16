@@ -4,14 +4,14 @@ import { winningCounts } from '../domain/progress'
 import { badgeNames, icon, levelNames, tile } from './art'
 
 export function promotion(rank: Rank) {
-  return rank === 2 ? 'Kasaba seviyesine ulaştın! Her park 20 kişiye hizmet eder.' :
-    'Küçük Şehir seviyesine ulaştın! Her market 30 kişiye hizmet eder.'
+  return rank === 2 ? 'Kasaba oldun! Park inşaatı açıldı. Her park 20 kişiye hizmet eder.' :
+    'Küçük Şehir oldun! Market inşaatı açıldı. Her market 30 kişiye hizmet eder.'
 }
 
 export function goalSummary({city, rows}: GameState) {
   const list = goals(city,rows)
   const heading = city.rank === 4 ? 'Serbest oyun' : levelNames[city.rank] + ' · ' + list.filter(g=>g.done).length + '/' + list.length
-  return icon('star') + '<span>Hedefler · ' + heading + '</span><b>' + needs(city).population + ' kişi ›</b>'
+  return icon('star') + '<span>Hedefler · ' + heading + '</span><b>· ' + needs(city).population + ' kişi ›</b>'
 }
 
 export function goalPanel({city,rows}:GameState) {

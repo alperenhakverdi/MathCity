@@ -1,5 +1,4 @@
 import { integer, keys, record, type Topic } from './types'
-
 import type { Topics } from './rules'
 
 export const prices = { house: 100, park: 150, market: 250 }

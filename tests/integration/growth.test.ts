@@ -121,6 +121,49 @@ it('v2.0 kayıtlarında eski XP kilitleri ve tercihler korunur',()=>{
   }
 })
 
+it('fazla evi kaldırma seviye açsa bile yalnızca maliyeti iade eder',()=>{
+  const s=add(play(7),'house','house','house','house','park','park')
+  expect(s.city.rank).toBe(2)
+  expect(needs(s.city).green).toMatchObject({capacity:40,percent:80,extra:1})
+  const result=transition(s,{type:'remove',index:3,building:'house'}).state
+  expect(result.city).toMatchObject({rank:3,xp:350,coins:300})
+  expect(result.rows).toEqual(s.rows)
+  expect(result.badges).toEqual(s.badges)
+  expect(load(result).state).toEqual(result)
+  const next=add(result,'market')
+  expect(next.badges).toEqual(['first','builder','all','city'])
+  expect(next.city.coins).toBe(50)
+})
+
+it('erken seviye, bozuk zafer, yanlış bildirilmiş görev geçmişi ve kimlik reddedilir',()=>{
+  const s=play(15)
+  for(const rank of [0,5,2.5,4]) expect(validSave({...s,city:{...s.city,rank}})).toBe(false)
+  const w=add(s,'house','house','house','park','park','house','house','market','market','park')
+  for(const patch of [{park:2},{market:1},{market:99},{W:6},{house:7},{park:6},{other:1}])
+    expect(load({...w,city:{...w.city,win:{...w.city.win,...patch}}}).status).toBe('corrupt')
+  const {cells,coins,xp}=s.city
+  const legacy={...s,city:{cells,coins,xp},schemaVersion:1,badges:['first','all','city']}
+  expect(load({...legacy,rows:{W:s.rows.W}}).status).toBe('corrupt')
+  expect(load({...legacy,badges:[...legacy.badges,'builder']}).status).toBe('corrupt')
+  expect(load({...legacy,city:{...legacy.city,rank:4}}).status).toBe('corrupt')
+  expect(load({...s,city:{...s.city,rank:2},nextId:0}).status).toBe('corrupt')
+})
+
+it('eski yedekten açık görev, bekleyen destek, rozet ve müzik aynen döner',()=>{
+  let s=add(play(7),'house','park')
+  s=transition(s,{type:'open',topic:'G'}).state
+  const id=s.active!.id
+  const answer=Array.from({length:36},(_,i)=>i)
+  s=transition(s,{type:'select',id,answer}).state
+  for(const attempt of [0,1])s=transition(s,{type:'submit',id,attempt}).state
+  expect(s.rows.G.pending).toBe(true)
+  const {cells,coins,xp}=s.city
+  const old={...s,city:{cells,coins,xp},schemaVersion:1,badges:[...s.badges,'city'],settings:{mute:true,volume:30,music:10}}
+  const backup=readSave({getItem:k=>k===primaryKey?'{':JSON.stringify(old),setItem:()=>{throw Error()}})
+  expect(backup.status).toBe('backup')
+  expect(backup.backup).toEqual({...old,schemaVersion:2,city:{cells,coins,xp,rank:3,win:null}})
+})
+
 it('öneri kilit, bütçe, boş hücre ve eksik hedefleri izler',()=>{
   const s=play(3)
   expect(suggestion(s.city,s.rows)).toContain('ev')
