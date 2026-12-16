@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { build, initialCity, level, validCity } from '../../src/domain/city'
+import { build, initialCity, legacyRank, validCity } from '../../src/domain/city'
 import { badges, reward } from '../../src/domain/progress'
 import { initialTopics } from '../../src/domain/rules'
 
@@ -20,7 +20,7 @@ it('10×10 başlangıç yerleşimi, yol, görev noktaları, ev ve sınırlar', (
 
 it('tam ve yetersiz bakiye, dolu hücre ve seviye sınırları', () => {
   for (const [type, cost, xp] of [['house', 100, 0], ['park', 150, 150], ['market', 250, 350]] as const) {
-    const city = { ...initialCity(), coins: cost, xp }
+    const city = { ...initialCity(), coins: cost, xp, rank:legacyRank(xp) }
     const built = build(city, 0, 0, type)
     expect(built.coins).toBe(0)
     expect(built.xp).toBe(xp)
@@ -28,12 +28,12 @@ it('tam ve yetersiz bakiye, dolu hücre ve seviye sınırları', () => {
     expect(city.cells[0]).toBeNull()
     expect(build({ ...built, coins: 500 }, 0, 0, type).coins).toBe(500)
     expect(build({ ...city, coins: cost - 1 }, 0, 0, type).cells[0]).toBeNull()
-    if (xp) expect(build({ ...city, xp: xp - 1 }, 0, 0, type).cells[0]).toBeNull()
+    if (xp) expect(build({ ...city, xp: xp - 1, rank:legacyRank(xp-1) }, 0, 0, type).cells[0]).toBeNull()
   }
-  expect([0, 149, 150, 349, 350, 400].map(level)).toEqual([1, 1, 2, 2, 3, 3])
+  expect([0, 149, 150, 349, 350, 400].map(legacyRank)).toEqual([1, 1, 2, 2, 3, 3])
 })
 
-it('yedi görev ve üç konudan sonra dört rozet, ek ödül yok', () => {
+it('yedi görev ve eksik yapılarla üç rozet, ek ödül yok', () => {
   const rows = initialTopics()
   let city = initialCity()
   expect(badges(city, rows)).toEqual([])
@@ -43,7 +43,7 @@ it('yedi görev ve üç konudan sonra dört rozet, ek ödül yok', () => {
   rows.G.completed = rows.M.completed = 1
   for (let i = 0; i < 7; i++) city = reward(city)
   expect(city).toMatchObject({ coins: 800, xp: 350 })
-  expect(badges(city, rows)).toEqual(['first', 'builder', 'all', 'city'])
+  expect(badges(city, rows)).toEqual(['first', 'builder', 'all'])
   expect(badges(reward(city), rows)).toEqual(badges(city, rows))
   expect(validCity(city, 7)).toBe(true)
 })
