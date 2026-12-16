@@ -79,6 +79,10 @@ it('100 pratikte benzersiz kimlik, tek ödül, dört rozet ve üç konu', () => 
     s = finish(started)
     expect(s.city).toMatchObject({ coins: i * 100, xp: i * 50 })
   }
+  expect(s.city.rank).toBe(2)
+  for (const [x,building] of [[2,'house'],[3,'park'],[4,'park']] as const)
+    s=transition(s,{type:'build',building,x,y:0}).state
+  expect(s.city.rank).toBe(3)
   expect(s.badges).toEqual(['first', 'builder', 'all', 'city'])
   expect(s.rows.M.recent).toHaveLength(5)
 })

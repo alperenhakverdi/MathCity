@@ -51,7 +51,7 @@ it('geçersiz gönderim anlatımı sürdürür, ilk geçerli gönderim veya onay
 
 it('v2.0.0 ana kayıt ve yedeği, yarım görev ile ses tercihlerini koruyarak açılır', () => {
   const old = { ...start(), settings: { mute: true, volume: 40 } }
-  const json = JSON.stringify(old, (key, value) => key === 'guides' ? undefined : value)
+  const json = JSON.stringify({...old,schemaVersion:1}, (key, value) => ['guides','rank','win'].includes(key) ? undefined : value)
   for (const key of [primaryKey, backupKey]) {
     const result = readSave({ getItem: k => k === key ? json : null, setItem: () => { throw Error('write') } })
     expect(result.status).toBe(key === primaryKey ? 'ready' : 'backup')

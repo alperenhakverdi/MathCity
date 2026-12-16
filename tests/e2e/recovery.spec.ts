@@ -16,7 +16,7 @@ test('seçimden hemen önce ileri sürüm yazılırsa eski görev yeniden çizil
   await start(page)
   await button(page, 'Su yönetimi').click()
   // Model a newer write before the storage notification reaches this document.
-  const future = '{"schemaVersion":2}'
+  const future = '{"schemaVersion":3}'
   await page.evaluate(([key, value]) => localStorage.setItem(key!, value!), [primary, future])
   await page.locator('#tank button').first().click()
   await expect(page.getByRole('dialog')).toContainText('Daha yeni kayıt')

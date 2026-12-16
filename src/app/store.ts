@@ -1,7 +1,7 @@
-import { build, initialCity, type Building, type City } from '../domain/city'
+import { build, remove, initialCity, type Building, type City } from '../domain/city'
 import { check } from '../domain/math'
 import { generate } from '../domain/missions'
-import { badges, reward, type Badge } from '../domain/progress'
+import { develop, reward, type Badge } from '../domain/progress'
 import { assess, basicHint, complete, initialTopics, takeLevel, topics, type Hint, type Topics } from '../domain/rules'
 import { integer, type Answer, type Kind, type Task, type Topic, type Verdict } from '../domain/types'
 import { backupKey, primaryKey, readSave, writeSave, type StoragePort } from './save'
@@ -19,7 +19,7 @@ export interface ActiveMission {
 }
 
 export interface GameState {
-  schemaVersion: 1
+  schemaVersion: 2
   guides: ('city' | Kind)[]
   city: City
   rows: Topics
@@ -36,6 +36,7 @@ export type GameAction =
   | { type: 'select'; id: number; answer: unknown }
   | { type: 'submit'; id: number; attempt: number }
   | { type: 'close' | 'hint' | 'clearPark'; id: number }
+  | { type: 'remove'; index: number; building: Building }
   | { type: 'build'; x: number; y: number; building: Building }
   | { type: 'settings'; mute: boolean; volume: number; music?: number }
 
@@ -47,7 +48,7 @@ interface Result {
 }
 
 export function initialState(): GameState {
-  return { schemaVersion: 1, guides: [], city: initialCity(), rows: initialTopics(), badges: [],
+  return { schemaVersion: 2, guides: [], city: initialCity(), rows: initialTopics(), badges: [],
     active: null, nextId: 1, lastCompletedId: 0, settings: { mute: false, volume: 100 } }
 }
 
@@ -78,10 +79,15 @@ export function transition(state: GameState, action: GameAction): Result {
       if (music !== undefined && !integer(music, 0, 100)) return reject
       return change({ settings: music === undefined ? { mute, volume } : { mute, volume, music } })
     }
+    case 'remove': {
+      if (active?.open) return reject
+      const city = remove(state.city,action.index,action.building)
+      return city === state.city ? reject : change(develop(city,rows,state.badges))
+    }
     case 'build': {
       if (active?.open) return reject
       const city = build(state.city, action.x, action.y, action.building)
-      return city === state.city ? reject : change({ city, badges: badges(city, rows), guides: finish('city') })
+      return city === state.city ? reject : change({ ...develop(city,rows,state.badges), guides: finish('city') })
     }
     case 'open': {
       const topic = action.topic
@@ -126,7 +132,7 @@ export function transition(state: GameState, action: GameAction): Result {
       try {
         const city = reward(state.city)
         const updated = { ...rows, [topic]: complete(rows[topic], wrong, hinted) }
-        return { outcome: 'correct', state: { ...state, guides: finish(task.kind), city, rows: updated, badges: badges(city, updated),
+        return { outcome: 'correct', state: { ...state, guides: finish(task.kind), rows: updated, ...develop(city,updated,state.badges),
           active: null, lastCompletedId: active.id } }
       } catch (error) {
         if (error instanceof RangeError) return limit

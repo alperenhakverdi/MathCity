@@ -143,13 +143,13 @@ it('iki bozuk kayıt, sıfırlama iptal ve onay, eski oyun geri dönmez', () => 
 
 it.each([primaryKey, backupKey])('ileri sürümü korur %s', key => {
   const f = fixture()
-  f.data.set(key, '{"schemaVersion":2}')
+  f.data.set(key, '{"schemaVersion":3}')
   const s = f.load()
   expect(s.status).toBe('newer')
   s.reset(true)
   s.restore(true)
   expect(s.dispatch({ type: 'open', topic: 'W' }).outcome).toBe('blocked')
-  expect(f.data.get(key)).toBe('{"schemaVersion":2}')
+  expect(f.data.get(key)).toBe('{"schemaVersion":3}')
 })
 
 it.each([primaryKey, backupKey])('yazma hatasında önceki ana kayıt ve RAM korunur %s', key => {

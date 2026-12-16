@@ -137,6 +137,9 @@ test('v2.0.0 kaydındaki yarım göreve dokunarak yardım açılır ve yeni şeh
     await p.locator('#garden button').first().tap()
     await p.evaluate(() => {
       const old = JSON.parse(localStorage.getItem('mathcity.primary')!)
+      old.schemaVersion = 1
+      delete old.city.rank
+      delete old.city.win
       delete old.guides
       localStorage.setItem('mathcity.primary', JSON.stringify(old))
     })

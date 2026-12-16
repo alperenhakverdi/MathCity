@@ -1,7 +1,7 @@
-import { validCity } from '../domain/city'
+import { legacyRank, validCity, type City } from '../domain/city'
 import { check, validTask } from '../domain/math'
 import { generate } from '../domain/missions'
-import { badges } from '../domain/progress'
+import { badges, develop, winningCounts } from '../domain/progress'
 import { topics, type Topics, type TopicProgress } from '../domain/rules'
 import { integer, keys, record } from '../domain/types'
 import type { GameState } from './store'
@@ -41,9 +41,20 @@ function validMission(m: unknown, rows: Topics, id: number): boolean {
     (m.selection === null || check(params, m.selection) !== 'invalid')
 }
 
+function validWin(city: City, rows: Topics) {
+  const w = city.win
+  if (!w) return true
+  if (!record(w) || !keys(w,'house','park','market','W','G','M') ||
+      !integer(w.house,6,87) || !integer(w.park,3,87) || !integer(w.market,2,87) ||
+      !topics.every(k=>integer(w[k],5,rows[k].completed))) return false
+  const {tasks,population,green,shop}=winningCounts(w)
+  return w.house+w.park+w.market<=87 && green>=population && shop>=population &&
+    100*(w.house-1)+150*w.park+250*w.market<=200+tasks*100
+}
+
 export function validSave(data: unknown): data is GameState {
   if (!record(data) || !keys(data, 'schemaVersion', 'city', 'rows', 'badges', 'active', 'nextId',
-    'lastCompletedId', 'settings', 'guides') || data.schemaVersion !== 1 || !validTopics(data.rows) ||
+    'lastCompletedId', 'settings', 'guides') || data.schemaVersion !== 2 || !validTopics(data.rows) ||
     !Array.isArray(data.guides) || data.guides.length > 10 || new Set(data.guides).size !== data.guides.length ||
     !data.guides.every(k => k === 'city' || (typeof k === 'string' && /^[WGM][123]$/.test(k))) ||
     !integer(data.nextId, 1) || !integer(data.lastCompletedId, 0, data.nextId - 1) ||
@@ -53,7 +64,8 @@ export function validSave(data: unknown): data is GameState {
   const { rows, nextId, lastCompletedId, active } = data
   const total = rows.W.completed + rows.G.completed + rows.M.completed
   if (lastCompletedId < total || (total === 0) !== (lastCompletedId === 0) ||
-      !validCity(data.city, total) || JSON.stringify(data.badges) !== JSON.stringify(badges(data.city, rows))) return false
+      !validCity(data.city, total) || !validWin(data.city,rows) || !Array.isArray(data.badges) ||
+      JSON.stringify(data.badges) !== JSON.stringify(badges(data.city, rows, data.badges))) return false
   return active === null ? lastCompletedId === nextId - 1 :
     lastCompletedId < nextId - 1 && validMission(active, rows, nextId - 1)
 }
@@ -61,21 +73,29 @@ export function validSave(data: unknown): data is GameState {
 function parse(raw: string | null) {
   if (raw === null) return null
   try {
-    const value: unknown = JSON.parse(raw)
-    if (record(value) && typeof value.schemaVersion === 'number' && value.schemaVersion > 1) return 'newer'
-    // v2.0.0 had no guide history. Only infer use from a validated snapshot.
-    if (record(value) && !Object.hasOwn(value, 'guides')) {
-      const old: unknown = { ...value, guides: ['city'] }
-      if (!validSave(old)) return 'corrupt'
+    let value: unknown = JSON.parse(raw)
+    if (!record(value)) return 'corrupt'
+    if (typeof value.schemaVersion === 'number' && value.schemaVersion > 2) return 'newer'
+    const legacy = value.schemaVersion === 1
+    const infer = legacy && !Object.hasOwn(value,'guides')
+    if (legacy) {
+      const c = value.city
+      if (!record(c) || !keys(c,'cells','coins','xp') || !integer(c.xp)) return 'corrupt'
+      value = {...value,schemaVersion:2,city:{...c,rank:legacyRank(c.xp),win:null},
+        guides:infer ? ['city'] : value.guides}
+    }
+    if (!validSave(value)) return 'corrupt'
+    if (legacy && JSON.stringify(value.badges) !== JSON.stringify(badges(value.city,value.rows))) return 'corrupt'
+    if (infer) {
+      const old = value
       for (const topic of topics) {
         const row = old.rows[topic]
         if (row.completed) old.guides.push(`${topic}1`)
         if (row.level === 3) old.guides.push(`${topic}2`)
       }
       if (old.active && !old.guides.includes(old.active.task.kind)) old.guides.push(old.active.task.kind)
-      return old
     }
-    return validSave(value) ? value : 'corrupt'
+    return {...value,...develop(value.city,value.rows,value.badges)}
   } catch {
     return 'corrupt'
   }
