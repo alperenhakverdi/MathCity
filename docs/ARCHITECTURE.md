@@ -44,11 +44,25 @@ Aynı görevde iki geçerli yanlış olduğunda bu tur kalıcı düzey değişme
 
 [Ses yöneticisi](../src/game/audio.ts) tek yerel müzik oynatıcısını sahneler arasında korur. Görev açıldığında müzik düzeyini yarıya indirir. Genel sessizlik iki kanalı da kapsar. Efektler `settings.volume`, müzik `settings.music` değerini kullanır. Müzik alanı olmayan kayıtlarda başlangıç değeri %20 olur. [v2.0.2 doğrulaması](v2.0.2/REVIEW.md)
 
+## Şehir hedefleri ve zafer
+
+[Şehir modülü](../src/domain/city.ts) hücreleri sayar. Ev başına 10 kişi, park başına 20, market başına 30 kişilik kapasite hesaplanır. Başlangıç evi 62. indiste korunur. Görev işaretleri, yol ve boş kareler katkı sağlamaz. [Hedef penceresi](../src/ui/town.ts) ile otomatik yükselme aynı koşulları kullanır. Gösterilen yüzde yükselme hesabına girmez. Öneri kuralları matematik uzman sisteminden ayrıdır.
+
+| Ulaşılacak seviye | XP | Her konudan görev | Toplam ev | Park | Market | Hizmet koşulu |
+|---|---:|---:|---:|---:|---:|---|
+| Kasaba | 150 | 1 | 2 | — | — | Yok |
+| Küçük Şehir | 350 | 2 | 4 | 2 | — | Park kapasitesi tüm nüfusa yeter |
+| Büyük Şehir | 750 | 5 | 6 | 3 | 2 | Her iki kapasite de tüm nüfusa yeter |
+
+Geçerli tamamlama, inşaat, iade ve yükleme sırasında seviye sırayla ilerler. Şehir seviyesi 1–4, konu zorluğu 1–3 aralığındadır. 100, 150 ve 250 altın olan maliyetler kaldırma sırasında tam olarak geri ödenir. Kalan bakiye ile haritadaki ücretli yapıların maliyet toplamı 200 + 100 × tamamlanan görev sayısıdır. Eski inşaat rozeti tüm yapılar kaldırılsa bile saklanır. İade yeni rozet üretmez. Yalnız ev kaldırarak Küçük Şehir’e geçilmişse bir sonraki başarılı inşaat veya görev rozet verir.
+
+`city.rank` kazanılmış en yüksek seviyedir. Dördüncü seviyede `city.win` ilk zaferdeki üç yapı sayısını ve üç konu sayısını tutar. İlk zafer XP ve kapasiteleri bu sayılardan türetilir. Serbest oyunda rapor ve ihtiyaçlar güncel kalır. Kazanma penceresi geçiş anında açılır, daha sonra Hedefler üzerinden erişilir.
+
 ## Kayıt ve hata yönetimi
 
 v2.0.1 ile eklenen `guides` dizisi, otomatik anlatımı kapatılmış şehir ve görev türlerini tutar. En fazla on benzersiz değer alır. `guide` komutu yalnız görünür ekranın kaydını değiştirir. Matematiksel `hint` komutunu çağırmaz. İlk geçerli gönderim, onaylı konu değişimi veya başarılı inşaat ilgili anlatımı aynı durum geçişinde bitirir. [Önceki sürümden geçiş ve örnekler](v2.0.1/REVIEW.md)
 
-`mathcity.primary` ve `mathcity.backup` aynı origin'de, sürüm 1 anlık görüntülerini saklar. Normal yazmada önce önceki geçerli ana kayıt yedeklenir. Onaylı sıfırlama iki kopyayı yeni şehirle değiştirir ve ses tercihlerini korur. Açılışta iki kopyadan birinde ileri sürüm varsa yazma durur. Geçersiz ana kayıtta sağlam yedek onayla geri yüklenir. İki bozuk kopya için onaylı yeni oyun gerekir.
+`mathcity.primary` ve `mathcity.backup` aynı origin'de, şema 2 anlık görüntülerini saklar. Şema 1 kayıtları doğrulanarak bellekte dönüştürülür ve ilk olağan yazmada yeni biçim kaydedilir. Eski XP eşikleri kazanılmış seviyeyi korur. Büyük Şehir yalnızca tam koşullarla açılır. Geçmiş için konu toplamları kullanılır. Eksik veya çelişkili sayaçlar uydurulmaz, kurtarma akışı çalışır. Normal yazmada önce önceki geçerli ana kayıt yedeklenir. Onaylı sıfırlama iki kopyayı yeni şehirle değiştirir ve ses tercihlerini korur. Açılışta iki kopyadan birinde ileri sürüm varsa yazma durur. Geçersiz ana kayıtta sağlam yedek onayla geri yüklenir. İki bozuk kopya için onaylı yeni oyun gerekir.
 
 Yazma engellenirse eski görev penceresinin olay işleyicisi koruma penceresini değiştiremez. Kota veya erişim hatasında oyun uyarı vererek bellekte sürer. Diğer sekmeden depolama değişikliği gelirse yeniden yükleme istenir. Tarayıcı sekmeleri arasında tam eşzamanlı kilitleme garantisi yoktur.
 

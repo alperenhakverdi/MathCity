@@ -1,19 +1,35 @@
-# MathCity — sade nihai kapsam (v2.0)
-13 Aralık 2026. Bu tasarım önceki v1.0 planının yerine geçer. Onaylı uygulama sırası IMPLEMENTATION_PLAN.md, aşama kanıtları PROGRESS.md içindedir. Kapsam değişikliği yalnız kullanıcı onayıyla.
+# MathCity — şehir gelişimi (v2.1.0)
+16 Aralık 2026. Bu tasarım önceki v1.0 planının yerine geçer. Onaylı uygulama sırası IMPLEMENTATION_PLAN.md, aşama kanıtları PROGRESS.md içindedir. Kapsam değişikliği yalnız kullanıcı onayıyla.
 
 ## 1. Amaç
 Türkçe, 5–6. sınıf öncelikli, tek oyunculu, tarayıcıda çalışan 2D şehir kurma ve matematik oyunu. Öğrenci görsel matematik problemlerini çözer, altın/XP kazanır ve şehrini büyütür. Kural tabanlı uzman sistem olası hata örüntülerini saptar, ipucu ve sonraki görev önerir. Matematiksel doğruluk ile eğitimsel etkinlik ayrı konudur; teknik test için gerçek öğrenci verisi gerekmez, öğrenme etkisi doğrulanmış değildir. 2025 Eğitim Teknolojileri şartnamesi 2.4.1/2.4.2 ve 2.2.1 ile konu ilişkisi vardır; 2027 uygunluğu, özgünlük ve güncel müfredat eşleştirmesi ayrıca incelenir.
 
 ## 2. Sabit kapsam (yeni özellik ekleme)
 - 10×10 kare harita, sabit kamera, 3 inşa edilebilir tür (ev, park, market), 3 sabit görev noktası, başlangıç evi ve sabit yol. Tek grafik stili (2D top-down pixel art).
-- 3 mini oyun, her biri 3 zorluk şablonu = 9 şablon; parametreler deterministik olarak değişir. 3 şehir seviyesi, 4 rozet, yalnız altın ve XP.
+- 3 mini oyun, her biri 3 zorluk şablonu = 9 şablon; parametreler deterministik olarak değişir. 4 şehir seviyesi, 4 rozet, yalnız altın ve XP.
 - 3 ana ekran: başlangıç (yeni oyun/devam/ayar), şehir (inşa, görev penceresi, mini öğretici, ayarlar), gelişim (yerel performans raporu). Görevler ayrı ekran değil modal/panel. Bir yerel anonim kayıt; tek kullanıcı, tek aktif sekme. Öğretmen raporu aynı cihazda okunur; merkezi sınıf paneli yok.
-- Yok: Unity, 3D, Blender, izometrik, Tiled, fizik, karakter, trafik, kamera kaydırma/zoom, dinamik ekonomi, NPC, multiplayer, online hesap, React, backend, DB, LLM, BKT, API, reklam, telemetri, PWA, karmaşık sürükle-bırak, yıkma/taşıma, dışa/içe aktarma, çoklu profil. Yeni varlık türü, oyun ekranı, sistem ekleme yok.
-- Ana döngü: görev noktası seç → etkileşim → kontrol/ipucu → tamamla → altın/XP → isteğe bağlı inşa → sonraki görev. Görev erişimi bina sahipliğine, para miktarına veya şehir doluluğuna bağlı değil. Yanlış cevap cezasız; süre sınırı yok. Kapatınca görev, seçimler, denemeler ve ipucu korunur. Konu değişikliği onayla gerçekleşir. Bırakılan görev ödüle veya rapora girmez. Üçüncü seviyeden sonra serbest pratik devam eder. Oyun seviyesi öğrenme seviyesi değildir.
+- Yok: Unity, 3D, Blender, izometrik, Tiled, fizik, karakter, trafik, kamera kaydırma/zoom, dinamik ekonomi, NPC, multiplayer, online hesap, React, backend, DB, LLM, BKT, API, reklam, telemetri, PWA, karmaşık sürükle-bırak, toplu yıkma/taşıma, dışa/içe aktarma, çoklu profil. Yeni varlık türü, oyun ekranı, sistem ekleme yok.
+- Ana döngü: görev noktası seç → etkileşim → kontrol/ipucu → tamamla → altın/XP → isteğe bağlı inşa → sonraki görev. Görev erişimi bina sahipliğine, para miktarına veya şehir doluluğuna bağlı değil. Yanlış cevap cezasız; süre sınırı yok. Kapatınca görev, seçimler, denemeler ve ipucu korunur. Konu değişikliği onayla gerçekleşir. Bırakılan görev ödüle veya rapora girmez. Dördüncü seviyede oyun kazanılır ve serbest oyun açılır. Oyun seviyesi öğrenme seviyesi değildir.
 
 ## 3. Harita ve ekonomi
 Koordinatlar sıfır tabanlı (x,y), 0..9. Sabit yol y=4, tüm x. Görev noktaları (1,1) su, (4,1) park/geometri, (7,1) market; tıklanabilir ve inşaya kapalı. Başlangıç evi (2,6), ücretsiz. Diğer 86 hücre başlangıçta boş. Görev noktaları grafik yoksa etiketli pin, şehir yapısı sayılmaz. Yapılar tek hücre. Haritadan bağımsız mini oyun grid'i. Görev noktaları her zaman erişilir; kilitli inşaat türleri görev açılmasını etkilemez.
-Başlangıç 200 altın / 0 XP. Ev 100, park 150, market 250. Ev köyde, park kasabada, market küçük şehirde açılır. Köy 0 XP; kasaba 150 XP; küçük şehir 350 XP. XP yalnız ilk kez bitirilen benzersiz görevden +50; altın +100. İpucuyla çözüm aynı oyun ödülü, fakat raporda destekli. Tek aktif göreve dönüş aynı kimliği korur. Yinelenen gönderime ödül yok. Tamamlanan görevi tekrar açma yok. Yeni ücretsiz pratik oluşturulduğunda monoton sayaçtan kimlik ayrılır. Bırakılan kimlik yeniden kullanılmaz. Görev başlatmak para harcamaz. İnşaat atomik: boş, sınır içi, uygun ve kilitsiz hücre + yeterli altın. Geçersiz işlemde state değişmez. XP geri gitmez. Para ve sayaçlar güvenli tamsayı; güvenli üst sınırda yeni ödül verilmeden açık hata/oturum sıfırlama seçeneği. Rozetler: ilk görev, ilk yeni inşaat, üç mini oyunda en az bir tamamlanmış görev, 350 XP. Bir defa, ek ödül yok. Sabit başlangıç evi inşaat rozeti kazandırmaz.
+Başlangıç 200 altın / 0 XP. Ev 100, park 150, market 250. Ev köyde, park kasabada, market küçük şehirde açılır. Başlangıç seviyesi Köy. XP yalnız ilk kez bitirilen benzersiz görevden +50; altın +100. İpucuyla çözüm aynı oyun ödülü, fakat raporda destekli. Tek aktif göreve dönüş aynı kimliği korur. Yinelenen gönderime ödül yok. Tamamlanan görevi tekrar açma yok. Yeni ücretsiz pratik oluşturulduğunda monoton sayaçtan kimlik ayrılır. Bırakılan kimlik yeniden kullanılmaz. Görev başlatmak para harcamaz. İnşaat atomik: boş, sınır içi, uygun ve kilitsiz hücre + yeterli altın. Geçersiz işlemde state değişmez. XP geri gitmez. Para ve sayaçlar güvenli tamsayı; güvenli üst sınırda yeni ödül verilmeden açık hata/oturum sıfırlama seçeneği. Rozetler: ilk görev, ilk yeni inşaat, üç mini oyunda en az bir tamamlanmış görev, Küçük Şehir. Bir defa, ek ödül yok. Sabit başlangıç evi inşaat rozeti kazandırmaz.
+
+### Dört kalıcı seviye
+
+Amaç matematik görevleriyle köyü Büyük Şehir'e dönüştürmek. Eşikler birikimli alt sınırlardır. Su, park ve market görevleri en baştan erişilebilir. Her tamamlanma, ipucu kullanımından bağımsız olarak kendi konusuna bir kez eklenir. Açık, bırakılmış veya yanlış cevaplanmış görev sayılmaz.
+
+| Ulaşılacak seviye | XP | Her konudan görev | Toplam ev | Park | Market | Hizmet koşulu |
+|---|---:|---:|---:|---:|---:|---|
+| Kasaba | 150 | 1 | 2 | — | — | Yok |
+| Küçük Şehir | 350 | 2 | 4 | 2 | — | Park kapasitesi tüm nüfusa yeter |
+| Büyük Şehir | 750 | 5 | 6 | 3 | 2 | Her iki kapasite de tüm nüfusa yeter |
+
+Başlangıç evi dahil her ev 10 kişi, park 20 ve market 30 kişilik hizmet sağlar. Eksik kapasite sıfırın altına inmez. Gereken ek bina sayısı açığın birim kapasiteye bölünüp yukarı yuvarlanmasıyla bulunur. Sıfır nüfusta oran sıfırdır. Diğer durumlarda yüzde en yakın tamsayıya yuvarlanır ve 100 ile sınırlanır. Geçişte gerçek kapasite karşılaştırılır. Nüfus evden hesaplandığından ikinci kez hedef sayılmaz. İlerleme göstergesi farklı koşulları sayar. Hedefler menüsü bir sonraki erişilebilir eylemi önerir.
+
+Park Kasaba’da, market Küçük Şehir’de açılır. Yalnız sonradan yerleştirilen yapılar onayla kaldırılır. Tam fiyat aynı işlemde iade edilir. Görev, XP, rozet veya ek gelir üretilmez. İade sırasında Küçük Şehir açılırsa seviye hemen korunur, rozeti sonraki başarılı inşaat veya görev verir. Kazanılmış hiçbir seviye ya da rozet geri alınmaz.
+
+İlk Büyük Şehir zaferi yapı sayıları ve üç tamamlanma sayısıyla saklanır. Zaferi tekrar görüntülemek serbest oyunun güncel verilerini değiştirmez. 15 görev ve 5 yeni ev, 3 park, 2 market ile 750 XP ve 250 altın kalır.
 
 ## 4. Mini oyunlar ve matematik sözleşmesi
 Üç ekran şablonu, tıklama, +/- ve klavye erişimi; drag gerekmez. Görevleri tamamlamak için ekranda nesne/alan/miktar seçimi gerekir; salt çoktan seçmeli test değil. Aşağıdaki değerler eğitim tasarım önerisidir, şablonları uygulamadan önce güncel resmî 5–6. sınıf kazanımlarıyla kaynaklı eşleştirme zorunlu.
@@ -62,7 +78,7 @@ Tek GameState, dispatch ile saf domain geçişleri, doğrulanmış action. UI sa
 ## 8. Kayıt ve kurtarma
 v2.0.1 kontrol öğreticisi için aynı kayıtta tamamlanan ve geçilen anlatımlar da tutulur. Eski kayıtlarda bu alan yükleme sırasında oluşturulur. [Yönlendirme davranışı](docs/v2.0.1/REVIEW.md)
 
-Tek anonim profil, schemaVersion=1, primary+backup LocalStorage; tam snapshot: city, coins, xp, activeMission (kimlik, seed, parametre, geçerli görsel seçim, deneme/ipucu ve iki yanlış durumu), next id, son biten id, konu özetleri ve bekleyen destekler, rozet, ayar. Yeni görev, geçerli seçim, ipucu, geçerli gönderim, kapatma, bırakma, başarı, inşa ve ayar sonrası kaydet. Geçerli seçimi yeniden yükle. İlk önce eski geçerli primary'yi backup'a yaz, ardından yeni primary'yi tek setItem; backup yazımı hatasında eski primary korunur, açık uyarı, RAM'de devam. Load: primary şema+invariant kontrolü, geçersizse geçerli backup'ı açık uyarıyla sun; ikisi geçersizse onaylı yeni oyun. İleri schema sürümü ezilmez. Reset onaylı; önceki kayıt silineceği açık. Storage disabled/quota hatasında bellekte devam, yenilemeden önce uyarı; kaydedilemeyen veriyi kurtaracağımızı iddia etme. Bir aktif sekme sözleşmesi: storage event ile ikinci sekmeden değişiklik algılanırsa yazmayı durdur ve yeniden yükleme iste; tam eşzamanlı sekmeler arası atomiklik kapsam dışı, kullanıcıya tek sekme uyarısı. Sabit origin korunmalı. Export/import yok. Testlerde bozuk kayıt, eski yedek, ileri sürüm ve başarısız yazma zorunlu.
+Tek anonim profil, schemaVersion=2 (v2.0.x şema 1 kayıtlarını toplam sayaçlarla taşır, kazanılmış XP seviyesini korur), primary+backup LocalStorage; tam snapshot: city, coins, xp, activeMission (kimlik, seed, parametre, geçerli görsel seçim, deneme/ipucu ve iki yanlış durumu), next id, son biten id, konu özetleri ve bekleyen destekler, rozet, ayar. Yeni görev, geçerli seçim, ipucu, geçerli gönderim, kapatma, bırakma, başarı, inşa ve ayar sonrası kaydet. Geçerli seçimi yeniden yükle. İlk önce eski geçerli primary'yi backup'a yaz, ardından yeni primary'yi tek setItem; backup yazımı hatasında eski primary korunur, açık uyarı, RAM'de devam. Load: primary şema+invariant kontrolü, geçersizse geçerli backup'ı açık uyarıyla sun; ikisi geçersizse onaylı yeni oyun. İleri schema sürümü ezilmez. Reset onaylı; önceki kayıt silineceği açık. Storage disabled/quota hatasında bellekte devam, yenilemeden önce uyarı; kaydedilemeyen veriyi kurtaracağımızı iddia etme. Bir aktif sekme sözleşmesi: storage event ile ikinci sekmeden değişiklik algılanırsa yazmayı durdur ve yeniden yükleme iste; tam eşzamanlı sekmeler arası atomiklik kapsam dışı, kullanıcıya tek sekme uyarısı. Sabit origin korunmalı. Export/import yok. Testlerde bozuk kayıt, eski yedek, ileri sürüm ve başarısız yazma zorunlu.
 
 ## 9. Test sözleşmesi
 Komutlar Aşama 0'da tanımlanır: `npm run typecheck`, `npm run check:assets`, `npm run test` (Vitest run), `npm run build`, `npm run test:e2e` (Playwright Chromium, üretim build üzerinde). `npm run check` ilk dört komutun tamamı. CI temiz npm ci + check + E2E; Linux case-sensitive kontrol, yerel Windows hedef smoke. Test fixture'ları anonim/sentetik, sabit seed. Matematik beklentileri elle veya bağımsız oracle ile; test edilen fonksiyonu beklenen sonucu üretmek için kullanma. Kritik domain branch coverage >=90% hedef; sayı tek başına kalite kanıtı değil.
@@ -82,11 +98,11 @@ Komutlar Aşama 0'da tanımlanır: `npm run typecheck`, `npm run check:assets`, 
 
 Yayın kapısı: zorunlu testlerin tümü yeşil, kritik/yüksek bilinen hata 0 (çökme, yanlış matematik, kayıt/ödül kaybı, erişilemeyen görev, zorunlu lisans eksikliği). Skip/fixme, flaky retry ile gizleme yok. Görsel kalite, ses, gerçek referans Windows cihazda elle prova; ölçümler raporda, kanıtlanmadan performans iddiası yok. Test raporu komut, tarih, sürüm, ortam, geçiş/başarısızlık, açık sorun ve yeniden üretim adımları. Öğrenciler üzerinde eğitim etkisi testi teknik kabul koşulu değil.
 
-## 10. Geliştirme aşamaları ve geçiş kapıları
+## 10. Tamamlanan v2.0 aşamaları ve geçiş kapıları
 0. İskelet, uyumlu bağımlılıkların sabitlenmesi, test scripts, asset indir/manifest/kontakt sayfası, boot smoke. Gerçek asset görmeden kod yolu yazma.
 1. Önce kazanım eşleştirmesi. Saf domain matematik 9 şablon, görev üretici, kurallar, ekonomi ve kayıt. Önce birim testleri, sonra uygulama.
 2. Dikey dilim: şehir + ev inşa + W mini oyunu + ödül + kayıt + yerel rapor. İlk uçtan uca akış yeşil olmadan ek özellik yok.
-3. G ve M mini oyunları, 3 seviye/3 yapı/4 rozet; tüm görevleri test et.
+3. G ve M mini oyunları, 3 matematik zorluğu/3 yapı/4 rozet; tüm görevleri test et.
 4. CSS görsel düzen, dört efekt, üç ses, klavye/dokunma ve hata uyarıları. Yeni özellik ekleme.
 5. Final check, E2E, offline prova, gerçek test raporu, kaynak/lisans listesi, build ve Git etiketi. Yalnız doğrulanmış özellikleri sun.
 Her aşamada küçük değişiklik ve ilgili test, npm run check, ilgili E2E, Git commit. Her aşama sonunda açık sorun raporu. Kullanıcı onayı olmadan sonraki aşamaya geçme. Kritik engel çözülmeden devam etme. Son aşama öncesi görsel cilaya takılma; öncelik matematik doğruluğu ve çalışan döngü.

@@ -1,4 +1,16 @@
-# MathCity v2.0 — Onaylı teknik denetim ve uygulama planı
+# MathCity v2.1.0 — Uygulama planı
+
+16 Aralık 2026. [Şehir kuralları](PLAN.md) bu sürüm için geçerlidir. Süreç aşağıdaki sırayla yürütülür.
+
+1. Temiz Git durumunu, v2.0.x kayıtlarını ve önceki testleri doğrula.
+2. Nüfus, kapasite, hedef ve önerileri saf fonksiyonlarla hesapla. Şehir seviyesini matematik zorluğundan ayrı tut.
+3. Yapı kaldırma ve tam iadeyi tek işlemde uygula. Şema 2 ile seviye ve ilk zafer sayılarını koru.
+4. Hedefleri, öğreticiyi, inşaat katkılarını ve kutlamaları mevcut üç ekrana bağla. Serbest oyunu aynı haritada sürdür.
+5. Sınır kayıtlarını bağımsız test et. Gerçek arayüzle 15 görevde zaferi, üç çözünürlüğü ve en az 20 dakikalık çevrim dışı provayı doğrula. Kontroller geçerse yerel paket oluştur.
+
+## v2.0 geliştirme geçmişi
+
+Aşağıdaki altı aşama önceki sürümün tarihsel kabul koşullarını açıklar.
 
 13 Aralık 2026. PLAN.md ürün ve matematik sözleşmesini, AGENTS.md çalışma kurallarını, PROGRESS.md gerçekleşen işleri ve kanıtları tutar. Bu plan onaylı altı aşamanın sırasını ve geçiş koşullarını tanımlar. Her sonraki aşama için kullanıcı onayı gerekir.
 

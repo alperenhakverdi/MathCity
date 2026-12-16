@@ -1,10 +1,12 @@
 # MathCity
 
-**v2.0.2** · [Kurulum](#kurulum) · [Oynanış](#oyuna-başla) · [Ekran görüntüleri](docs/v2.0.2/REVIEW.md) · [Demo akışı](docs/DEMO_GUIDE.md) · [Test sonuçları](PROGRESS.md)
+**v2.1.0** · [Kurulum](#kurulum) · [Oynanış](#oyuna-başla) · [Ekran görüntüleri](docs/v2.1.0/REVIEW.md) · [Demo akışı](docs/DEMO_GUIDE.md) · [Test sonuçları](PROGRESS.md)
 
 MathCity, 5. ve 6. sınıf öğrencilerinin bir şehir kurarken kesirler, alan, çevre ve para işlemleriyle pratik yapabildiği Türkçe bir tarayıcı oyunudur. Tek oyunculudur. Hesap açılmaz, öğrenci adı istenmez. İlerleme kullanılan tarayıcıda kalır.
 
-![MathCity şehir haritası ve ilk su görevi](docs/v2.0.2/1366-arrow.png)
+**Amacın köyünü Büyük Şehir’e dönüştürmek.** Matematik görevleriyle altın ve XP kazan. Evlerle nüfusu artır, park ve marketlerle herkesin ihtiyacını karşıla.
+
+![Küçük Şehir ve Büyük Şehir hedefi](docs/v2.1.0/1366-small.png)
 
 | Su yönetimi | Park tasarımı | Market yönetimi |
 |:---:|:---:|:---:|
@@ -25,7 +27,21 @@ MathCity, 5. ve 6. sınıf öğrencilerinin bir şehir kurarken kesirler, alan, 
 
 **Kontrol et** cevabını değerlendirir. Takılırsan **İpucu** kullan. Görevi kapatırsan aynı seçimlere dönebilirsin. Başka konuya geçişi onaylarsan yarım görev bırakılır ve rapora eklenmez.
 
-Her tamamlanan yeni görev 100 altın ve 50 XP kazandırır. Başlangıçta 200 altın ve bir ev vardır. Ev 100 altın, park 150 altın, market 250 altındır. 150 XP ile kasaba ve park inşaatı, 350 XP ile küçük şehir ve market inşaatı açılır. Yapı seçip boş bir kareye yerleştir. Altın bitse veya harita dolsa da görevler sürer.
+### Şehrini büyüt
+
+Köyde 200 altın, bir ev ve 10 kişiyle başlarsın. Her yeni görevi tamamladığında 100 altın ve 50 XP kazanırsın. İpucuyla bitirilen görevler de hedeflere sayılır. **Hedefler** düğmesi eksikleri ve sıradaki öneriyi gösterir.
+
+| Ulaşılacak seviye | XP | Her konudan görev | Toplam ev | Park | Market | Hizmet koşulu |
+|---|---:|---:|---:|---:|---:|---|
+| Kasaba | 150 | 1 | 2 | — | — | Yok |
+| Küçük Şehir | 350 | 2 | 4 | 2 | — | Park kapasitesi tüm nüfusa yeter |
+| Büyük Şehir | 750 | 5 | 6 | 3 | 2 | Her iki kapasite de tüm nüfusa yeter |
+
+Her satırdaki koşullar birlikte sağlanınca seviye kendiliğinden yükselir. Ev 100 altın ve 10 kişi, park 150 altın ve 20 kişilik hizmet, market 250 altın ve 30 kişilik hizmet sağlar. Park Kasaba’da, market Küçük Şehir’de açılır. Nüfus arttıkça daha fazla hizmet gerekebilir.
+
+**Yapı kaldır** ile kendi eklediğin bir yapıyı seçip onayla. Bedelini geri alırsın. Başlangıç evi, yollar ve görev noktaları korunur. Harita doluyken ve altının yokken de görev çözebilirsin.
+
+**Büyük Şehir** ilk zaferindir. En kısa yollardan biri her konudan beşer görev, beş yeni ev, üç park ve iki markettir. Sonunda 250 altın kalır. **Serbest Oyuna Devam Et** ile aynı haritada oynayabilirsin. Hedefler → **Zaferi göster** ilk başarı anını açar. Hizmet açığı oluşsa da seviye ve rozetler korunur.
 
 **Gelişim raporu** konu bazında gözlemleri, bir pratik önerisini ve dört rozeti gösterir. Menüdeki veya şehirdeki hoparlörle müzik ve efektleri ayrı ayarlayabilirsin. Müzik %20 ile başlar ve görevlerde yarıya iner. Tarayıcı otomatik çalmaya izin vermezse ilk etkileşimi bekler. Klavye için Tab, Enter ve Boşluk tuşlarını kullan. Park ve yapı yerleştirmede yön tuşları çalışır. Esc görev penceresini kapatır veya yerleştirmeyi iptal eder. Sistem hareket azaltma tercihi desteklenir.
 
@@ -77,7 +93,7 @@ Phaser 3.90.0 haritayı ve açılış manzarasını çizer. HTML/CSS kontrolleri
 
 Kural tabanlı uzman sistem önce matematiksel doğruluğu denetler. İpucu ve bağımsız çözüm bilgilerini her konuda ayrı tutar. Son beş tamamlamayı kullanır. Bir görevde iki geçerli yanlış olduğunda o konunun sonraki yeni görevine bir defalık destek sağlar. Bu gözlemler öğrenme düzeyi veya kavram yanılgısı teşhisi değildir.
 
-[Mimari ve kayıt kuralları](docs/ARCHITECTURE.md) · [Matematik sözleşmesi](PLAN.md) · [Müfredat eşleştirmesi](docs/MEB.md)
+v2.0.x kayıtları eski seviye ve tercihlerini koruyarak şema 2’ye geçer. Yeni kaydı eski sürümle açma. [Mimari ve kayıt kuralları](docs/ARCHITECTURE.md) · [Matematik sözleşmesi](PLAN.md) · [Müfredat eşleştirmesi](docs/MEB.md)
 
 ## Depo düzeni
 
@@ -114,7 +130,7 @@ Linux'ta `npm.cmd` yerine `npm` kullan.
 | `node tests/rehearsal.ts` | Dış istekler engellenmiş yeni Chromium profilinde tüm şablonlar ve tarayıcıyı yeniden açma |
 | `node tests/rehearsal.ts --endurance` | Gerçek zamanlı en az 20 dakikalık oyun provası |
 
-E2E ve kısa prova kendi yerel sunucularını başlatır. Önce 4173 portunu serbest bırak. Uzun prova 4186 kullanır. Prova profilleri Git dışında `.work/` altında oluşturulur. Normal tarayıcı profiline yazılmaz.
+E2E 4173, kısa prova 4187 ve uzun prova 4186 portunda kendi sunucusunu başlatır. Önce ilgili portu boşalt. `node tests/rehearsal.ts --shots` görünür Chromium ile üç boyutta görüntü alır. Prova profilleri Git dışında `.work/` altında oluşturulur. Normal tarayıcı profiline yazılmaz.
 
 ## Kaynaklar ve sınırlar
 

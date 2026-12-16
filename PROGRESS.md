@@ -1,8 +1,36 @@
-# MathCity v2.0 — İlerleme ve test raporu
+# MathCity v2.1.0 — İlerleme ve test raporu
 
-**15 Aralık 2026 · v2.0.2 doğrulandı. v2.0.0 paketi ve etiketi ile v2.0.1 geçmişi korundu.**
+**16 Aralık 2026 · v2.1.0 doğrulandı. Önceki sürümler korundu.**
 
-Kapsam [PLAN.md](PLAN.md), aşama koşulları [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), çalışma kuralları [AGENTS.md](AGENTS.md). Son doğrulanan uygulama commit'i `2fbd2d4`. Bu raporun kendi commit'i `git log -1 -- PROGRESS.md` ile bulunabilir.
+Kapsam [PLAN.md](PLAN.md), aşama koşulları [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), çalışma kuralları [AGENTS.md](AGENTS.md). Son doğrulanan uygulama commit'i `6f22316`. Bu raporun kendi commit'i `git log -1 -- PROGRESS.md` ile bulunabilir.
+
+## 16 Aralık 2026 · v2.1.0
+
+Köy, Kasaba, Küçük Şehir ve Büyük Şehir için kalıcı seviye, türetilen nüfus ve hizmet ihtiyacı, tam bedelle yapı kaldırma, hedef önerileri, ilk zafer özeti ve serbest oyun tamamlandı. [Ekonomi, geçişler, doğrulama ve 69 ekran görüntüsü](docs/v2.1.0/REVIEW.md)
+
+- `7827d64` şehir ve ilerleme kuralları, `f5bab69` merkezi kayıt ve işlem yönetimi, `071635d` arayüz ve öğretici, `940801d` testler ve üretim provası, `6f22316` iade, rozet ve kayıt sınırları.
+- Kaynak değişiklikleri index.html, src/main.ts, src/style.css, domain/city ve progress, app/save ve store, ui/art, missionPanel ve yeni town modülü. Matematik, üretici ve uzman sistem korunuyor. Paket ve kilit dosyasında yalnız uygulama sürümü değişti.
+- Yeni tests/integration/growth.test.ts, tests/e2e/growth.spec.ts ve tests/play.ts eklendi. Şehir, kayıt, öğretici ve sunum testleri, tests/rehearsal.ts ve tsconfig.json uyarlandı. PLAN, AGENTS, IMPLEMENTATION_PLAN, README, mimari, demo, sınırlar ve test raporları güncellendi.
+- Üç eski sürümden geçiş ve yedek kurtarma kontrol edildi. 15 görevde 250 altın ve 750 XP ile zafer doğrulandı. 1200 saniyelik provada yeniden açılışla 62 görev, son kısa provada 22 görev tamamlandı. Uzun prova son rozet ve yerleşim düzeltmelerinden önceydi.
+- Yerel teslim yolu `delivery/MathCity-v2.1.0.zip`. Önceki paketler ve geçmiş korundu. Harici yayın yok. Sonraki adım kullanıcı incelemesi.
+
+### Nihai teknik kontrol
+
+16 Aralık 2026'da uygulama değişiklikleri `6f22316` ile kaydedildi. Başlangıçta 983 Vitest ve 58 Playwright testi geçti. Yeni şehir kuralları için 9 Vitest ve 2 Playwright senaryosu eklendi. Eski yalnızca XP ile yükselme beklentileri yeni kurala uyarlandı. Tek konuyla 350 XP almanın yeni oyunda yeterli olmadığı ayrıca sınandı.
+
+| npm.cmd run | Sonuç |
+|---|---|
+| typecheck | Strict TypeScript geçti |
+| check:assets | 8 kimlik, 5 PNG doğrulandı |
+| test | 11 dosyada 992/992 |
+| test:coverage | 992/992, dallar %97,28 (681/700), ifadeler %95,95, fonksiyonlar %97,97, satırlar %96,75 |
+| build | Üretim derlemesi geçti. Vite büyük paket uyarısı sürüyor. |
+| test:e2e | Üretim Chromium 60/60, 3,4 dakika |
+| check | Tip, varlık, 992 test ve derleme geçti |
+
+Altı domain dosyasında dal kapsamı %100 (318/318). Şehir 96, matematik 128, görevler 16, ilerleme 19, kurallar 48 ve türler 11 dal. 900 sabit seed, 441 dikdörtgen, eş değer cevaplar, geçersiz girişler, ipucu, konuya özgü geçici destek ve son beş görev testleri korundu.
+
+İlk kontrollerde eski seviye çağrıları, Node altında JSON içe aktaran test kurulumu, iki iptal düğmesinin aynı adı taşıması ve zaferi yeniden açma adımı düzeltildi. İlk tam tarayıcı koşusunda 59/60 geçti. Yol uyarısı 800×600 ekranda taşmıştı. Dar görünümdeki hedef paneliyle birlikte yerleşim düzeltildi. Kaldırma yoluyla seviye geçişinde hatalı rozet kazanımı ayrıca test edilip giderildi. Altı odaklı tarayıcı testi ve ardından tam seri geçti. Bilinen açık kritik veya yüksek öncelikli uygulama hatası yok.
 
 ## Aşama 0 — Gerçekleştirilen işler
 

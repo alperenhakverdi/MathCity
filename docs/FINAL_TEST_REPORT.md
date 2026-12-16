@@ -1,5 +1,7 @@
 # MathCity v2.0 · Nihai teknik denetim
 
+Bu belge v2.0.0 arşividir. [v2.1.0 kabul provası ve görselleri](v2.1.0/REVIEW.md)
+
 14 Aralık 2026 · Windows 11 x64, ASUS ROG Strix G614JU, 1920×1200 masaüstü. Node 24.11.1, npm 11.6.2, Phaser 3.90.0, Playwright 1.66.0 ve Chromium. İnceleme noktası `0790cb4`, uygulama düzeltmesi `e3135ff`, son test kodu `63ec61d`. [Kurulum ve komutlar](../README.md) · [Demo](DEMO_GUIDE.md) · [Sınırlar](KNOWN_LIMITATIONS.md).
 
 ## Denetimin kapsamı
